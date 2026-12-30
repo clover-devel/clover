@@ -187,10 +187,6 @@ LOCAL_ICONS = {
         "/usr/share/icons/hicolor/256x256/apps/wolf-fi-logo.png",
         "/usr/share/icons/hicolor/128x128/apps/wolf-fi-logo.png",
     ),
-    "wolf-fi-tux": (
-        "/usr/share/pixmaps/wolf-fi-tux.png",
-        "/usr/share/icons/hicolor/256x256/apps/wolf-fi-tux.png",
-    ),
 }
 
 # When GTK cannot decode SVG icons (gdk-pixbuf SVG loader missing, i.e.
@@ -222,8 +218,8 @@ SEMANTIC_PNG = {
     "drive-harddisk": ("wolf-fi-rescue",),
     "drive-harddisk-root": ("wolf-fi-rescue",),
     "drive-removable-media": ("wolf-fi-rescue",),
-    "user-home": ("wolf-fi-tux",),
-    "system-users": ("wolf-fi-tux",),
+    "user-home": ("wolf-fi-logo",),
+    "system-users": ("wolf-fi-logo",),
     "computer": ("wolf-fi-logo",),
 }
 PNG_CONTEXTS = ("apps", "devices", "actions", "places", "status", "mimetypes", "categories")

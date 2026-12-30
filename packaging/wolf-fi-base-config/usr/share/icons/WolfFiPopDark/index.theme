@@ -1,7 +1,7 @@
 [Icon Theme]
 Name=Wolf-Fi Pop Dark
 Comment=Dark icon theme for Wolf-Fi OS
-Inherits=breeze-dark,hicolor
+Inherits=Pop-Extended-dark,Pop-Extended,breeze-dark,hicolor
 Directories=scalable/apps
 
 [scalable/apps]

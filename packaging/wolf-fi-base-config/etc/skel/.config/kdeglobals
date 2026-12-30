@@ -1,6 +1,6 @@
-# Wolf-Fi OS - tema Pop Dark (base Breeze, paleta Pop!_OS)
+# Wolf-Fi OS - Pop!_OS 22.04 Dark theme (official Pop!_OS palette)
 [KDE]
-widgetStyle=kvantum
+widgetStyle=Breeze
 
 [General]
 ColorScheme=Pop-Dark

@@ -114,7 +114,6 @@ chrony
 firmware-sof-signed
 firmware-amd-graphics
 kde-plasma-desktop
-qt-style-kvantum
 plasma-desktop
 plasma-workspace
 kwin-x11

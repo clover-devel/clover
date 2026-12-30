@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "Wolf-Fi-Unsplash-Benjamin-Voros-250200",
+        "Name": "Snowy Peaks (Benjamin Voros)",
+        "Description": "Unsplash photo by Benjamin Voros, public domain / Unsplash License",
+        "License": "Public-Domain",
+        "Authors": [
+            "Benjamin Voros"
+        ]
+    }
+}

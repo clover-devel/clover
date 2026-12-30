@@ -1,9 +1,0 @@
-[Desktop Entry]
-Name=Wolf-Fi Pop Light
-Type=Service
-ServiceTypes=KWin/Decorations
-X-KDE-PluginInfo-Name=Pop-Light
-X-KDE-PluginInfo-Author=Wolf-Fi OS
-X-KDE-PluginInfo-Version=27.01
-X-KDE-PluginInfo-License=CC-BY-SA-4.0
-X-Plasma-API=declarativescript

@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "Wolf-Fi-Unsplash-NASA-89127",
+        "Name": "Nebula (NASA)",
+        "Description": "NASA photo via Unsplash, public domain / Unsplash License",
+        "License": "Public-Domain",
+        "Authors": [
+            "NASA"
+        ]
+    }
+}

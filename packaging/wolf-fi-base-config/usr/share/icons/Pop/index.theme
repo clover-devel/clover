@@ -1,0 +1,4 @@
+[Icon Theme]
+Name=Pop
+Comment=System76 Pop cursor theme (Pop!_OS 22.04)
+Inherits=Pop-Extended,hicolor

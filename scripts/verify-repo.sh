@@ -286,14 +286,6 @@ for component in \
     plasma/look-and-feel/org.wolf-fi.pop-dark.desktop/contents/defaults \
     plasma/look-and-feel/org.wolf-fi.pop-light.desktop/metadata.json \
     plasma/look-and-feel/org.wolf-fi.pop-light.desktop/contents/defaults \
-    aurorae/themes/WolfFiPopDark/metadata.desktop \
-    aurorae/themes/Pop-Dark/metadata.desktop \
-    aurorae/themes/Pop-Dark/Pop-Darkrc \
-    aurorae/themes/Pop-Light/metadata.desktop \
-    aurorae/themes/Pop-Light/Pop-Lightrc \
-    Kvantum/WolfFiPopDark/WolfFiPopDark.kvconfig \
-    Kvantum/Pop-Dark/Pop-Dark.kvconfig \
-    Kvantum/Pop-Light/Pop-Light.kvconfig \
     themes/Pop-Dark/gtk-3.0/gtk.css themes/Pop-Dark/gtk-4.0/gtk.css \
     themes/Pop-Dark/gtk-2.0/gtkrc themes/Pop-Dark/index.theme \
     themes/Pop-Light/gtk-3.0/gtk.css themes/Pop-Light/gtk-4.0/gtk.css \
@@ -336,18 +328,21 @@ grep -q '^Icon=audio-volume-high-symbolic$' "$BASE/etc/xdg/autostart/wolf-fi-aud
 grep -q '^gtk-icon-theme-name=Pop-Extended-dark$' "$BASE/etc/gtk-3.0/settings.ini" \
     && grep -q '^gtk-theme-name=Pop-Dark$' "$BASE/etc/gtk-3.0/settings.ini" \
     && ok "GTK 3/4 defaults: Pop-Dark + Pop-Extended-dark" || fail "GTK defaults not aligned"
-grep -q '^theme=Pop-Dark$' "$BASE/etc/xdg/Kvantum/kvantum.kvconfig" \
-    && grep -q '^theme=Pop-Dark$' "$BASE/etc/skel/.config/Kvantum/kvantum.kvconfig" \
-    && ok "Kvantum global theme: Pop-Dark" || fail "Kvantum global theme invalid"
+[ ! -e "$SHARE/Kvantum" ] && [ ! -e "$SHARE/aurorae" ] \
+    && ok "Kvantum and Aurorae theme trees removed (Breeze only)" \
+    || fail "Kvantum or Aurorae theme trees still shipped"
+grep -q '^widgetStyle=Breeze$' "$BASE/etc/skel/.config/kdeglobals" \
+    && ok "skel kdeglobals: Breeze widget style" || fail "skel kdeglobals widget style not Breeze"
 cmp -s "wolf-fi-ascii.txt" "$SHARE/wolf-fi/wolf-fi-ascii.txt" \
     && grep -q '/usr/share/wolf-fi/wolf-fi-ascii.txt' "$BASE/etc/xdg/fastfetch/config.jsonc" \
     && ok "fastfetch uses wolf-fi-ascii.txt (project-root ASCII logo)" || fail "fastfetch ASCII logo missing"
 [ ! -e "$SHARE/wolf-fi/wolf-fi-logo.txt" ] \
     && ok "old fastfetch wolf-fi-logo.txt removed" || fail "old fastfetch logo file still present"
-grep -q '^theme=__aurorae__svg__Pop-Dark$' "$BASE/etc/skel/.config/kwinrc" \
+grep -q '^library=org.kde.breeze$' "$BASE/etc/skel/.config/kwinrc" \
+    && grep -q '^theme=Breeze$' "$BASE/etc/skel/.config/kwinrc" \
     && grep -q '^kwin_autotilingEnabled=true$' "$BASE/etc/skel/.config/kwinrc" \
     && grep -q '^Enabled=true$' "$BASE/etc/skel/.config/kwinrc" \
-    && ok "skel kwinrc: Pop Dark Aurorae + KWin auto-tiling" || fail "skel kwinrc missing Pop Dark or auto-tiling"
+    && ok "skel kwinrc: Breeze decoration + KWin auto-tiling" || fail "skel kwinrc missing Breeze or auto-tiling"
 grep -q '^AutoTilingToggle=Meta+Y' "$BASE/etc/skel/.config/kglobalshortcutsrc" \
     && grep -q '^WindowLeft=Meta+Left' "$BASE/etc/skel/.config/kglobalshortcutsrc" \
     && grep -q '^Overview=Meta,Meta' "$BASE/etc/skel/.config/kglobalshortcutsrc" \

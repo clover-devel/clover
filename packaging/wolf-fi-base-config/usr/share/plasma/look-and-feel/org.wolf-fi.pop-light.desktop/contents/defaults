@@ -1,5 +1,5 @@
 [kdeglobals][KDE]
-widgetStyle=kvantum
+widgetStyle=Breeze
 
 [kdeglobals][General]
 ColorScheme=Pop-Light
@@ -14,11 +14,11 @@ name=WolfFiPopLight
 Image=Wolf-Fi-System76-Geometric-by-Kate-Hazen-of-System76
 
 [kcminputrc][Mouse]
-cursorTheme=breeze_cursors
+cursorTheme=Pop
 
 [kwinrc][org.kde.kdecoration2]
-library=org.kde.kwin.aurorae
-theme=__aurorae__svg__Pop-Light
+library=org.kde.breeze
+theme=Breeze
 
 [ksplashrc][KSplash]
 Theme=org.wolf-fi.pop-light.desktop

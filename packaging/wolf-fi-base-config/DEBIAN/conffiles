@@ -9,7 +9,6 @@
 /etc/xdg/kdeglobals
 /etc/xdg/kwalletrc
 /etc/xdg/ksplashrc
-/etc/skel/.config/Kvantum/kvantum.kvconfig
 /etc/skel/.config/autostart/wolf-fi-welcome.desktop
 /etc/skel/Desktop/central-wolf-fi.desktop
 /etc/skel/Desktop/wolf-fi-help.desktop
@@ -38,4 +37,3 @@
 /etc/gtk-3.0/settings.ini
 /etc/gtk-4.0/settings.ini
 /etc/sysctl.d/99-wolf-fi-foundation.conf
-/etc/xdg/Kvantum/kvantum.kvconfig

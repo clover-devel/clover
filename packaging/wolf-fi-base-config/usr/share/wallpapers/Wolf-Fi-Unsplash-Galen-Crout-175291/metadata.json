@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "Wolf-Fi-Unsplash-Galen-Crout-175291",
+        "Name": "Radio Telescope (Galen Crout)",
+        "Description": "Unsplash photo by Galen Crout, public domain / Unsplash License",
+        "License": "Public-Domain",
+        "Authors": [
+            "Galen Crout"
+        ]
+    }
+}

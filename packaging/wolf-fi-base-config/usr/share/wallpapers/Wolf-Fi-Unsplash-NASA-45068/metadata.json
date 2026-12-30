@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "Wolf-Fi-Unsplash-NASA-45068",
+        "Name": "Moon Surface (NASA)",
+        "Description": "NASA photo via Unsplash, public domain / Unsplash License",
+        "License": "Public-Domain",
+        "Authors": [
+            "NASA"
+        ]
+    }
+}

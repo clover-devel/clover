@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "Wolf-Fi-Unsplash-Jake-Hills-36605",
+        "Name": "Lunar Eclipse (Jake Hills)",
+        "Description": "Unsplash photo by Jake Hills, public domain / Unsplash License",
+        "License": "Public-Domain",
+        "Authors": [
+            "Jake Hills"
+        ]
+    }
+}

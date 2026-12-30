@@ -1,7 +1,7 @@
 # Wolf-Fi OS - KWin 6 com auto-tiling (Pop!_OS-style) e bordas produtivas
 [org.kde.kdecoration2]
-library=org.kde.kwin.aurorae
-theme=__aurorae__svg__Pop-Dark
+library=org.kde.breeze
+theme=Breeze
 ButtonsOnLeft=MS
 ButtonsOnRight=IAX
 

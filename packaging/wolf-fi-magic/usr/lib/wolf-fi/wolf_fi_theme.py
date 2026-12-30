@@ -14,9 +14,9 @@ Applies one Wolf-Fi look to every Wolf-Fi ecosystem, without logout:
 
 Look modes (canonical): light, dark, breeze, breeze-dark.
 The two Wolf-Fi looks are Pop Light and Pop Dark. Both use the Breeze layout
-with the Pop!_OS palette (color-schemes/Pop-Light.colors and Pop-Dark.colors,
-Plasma styles WolfFiPopLight / WolfFiPopDark, Aurorae decorations Pop-Light /
-Pop-Dark, Kvantum Pop-Light / Pop-Dark) and the Pop-Extended icon family.
+with the official Pop!_OS 22.04 palette (color-schemes/Pop-Light.colors and
+Pop-Dark.colors, Plasma styles WolfFiPopLight / WolfFiPopDark, Breeze window
+decoration) and the Pop-Extended icon family.
 The GTK themes Pop-Light and Pop-Dark are built from the Pop!_OS gtk-theme
 CSS. Breeze and Breeze Dark keep the original KDE colours and icons.
 """
@@ -34,16 +34,16 @@ VERSION = "27.01.9~alfa"
 # Colours shared by the shell integrations (Polybar, Rofi, Dunst, Conky).
 PALETTES = {
     "light": {
-        "bg": "#f6f8fa", "bg_alt": "#eef2f6", "base": "#ffffff",
-        "fg": "#1a222d", "muted": "#5b6675", "border": "#c8d2dc",
-        "accent": "#2f80ed", "accent_alt": "#1d6fd6",
-        "alert": "#c93a3a", "alert_bg": "#fbe9e9", "alert_fg": "#7a1f1f",
+        "bg": "#f6f6f6", "bg_alt": "#e6e6e6", "base": "#ffffff",
+        "fg": "#222222", "muted": "#666666", "border": "#cccccc",
+        "accent": "#63b1bc", "accent_alt": "#2e8a95",
+        "alert": "#e56a54", "alert_bg": "#fbe9e9", "alert_fg": "#7a1f1f",
     },
     "dark": {
-        "bg": "#191d26", "bg_alt": "#222732", "base": "#222732",
-        "fg": "#f2f5f8", "muted": "#a7b1c0", "border": "#3a4354",
-        "accent": "#48b9c7", "accent_alt": "#2f80ed",
-        "alert": "#eb6f6f", "alert_bg": "#3a2024", "alert_fg": "#ffffff",
+        "bg": "#2b2928", "bg_alt": "#33302f", "base": "#222222",
+        "fg": "#ffffff", "muted": "#cccccc", "border": "#403c3a",
+        "accent": "#6acad8", "accent_alt": "#ffad00",
+        "alert": "#ea9090", "alert_bg": "#3a2024", "alert_fg": "#ffffff",
     },
     "breeze": {
         "bg": "#eff0f1", "bg_alt": "#dce0e3", "base": "#ffffff",

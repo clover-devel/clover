@@ -387,7 +387,7 @@ fi
 
 say "$(t "Saving /etc and the package list to $BACKUP_DIR" "Salvando /etc e a lista de pacotes em $BACKUP_DIR")"
 mkdir -p "$BACKUP_DIR"
-if ! tar -C "$ROOT" -czf "$BACKUP_FILE" etc >/dev/null 2>&1; then
+if ! tar -C "${ROOT:-/}" -czf "$BACKUP_FILE" etc >/dev/null 2>&1; then
     t "ERROR: could not save the /etc backup. Nothing changed." \
       "ERRO: nao foi possivel salvar o backup de /etc. Nada foi alterado." >&2
     exit 1
