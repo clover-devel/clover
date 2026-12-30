@@ -28,7 +28,6 @@
 /etc/skel/.config/kdeglobals
 /etc/xdg/fastfetch/config.jsonc
 /etc/xdg/kcm-about-distrorc
-/etc/sysctl.d/99-wolf-fi-gaming.conf
 /etc/modprobe.d/wolf-fi-macbook.conf
 /etc/initramfs-tools/hooks/wolf-fi-hardware
 /etc/skel/.config/konsolerc

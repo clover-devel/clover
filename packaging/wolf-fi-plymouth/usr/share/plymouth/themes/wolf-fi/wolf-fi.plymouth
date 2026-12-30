@@ -1,8 +1,58 @@
 [Plymouth Theme]
 Name=Wolf-Fi
-Description=Wolf-Fi OS boot splash with Wolf-Fi logo and SysVinit/runit commands
-ModuleName=script
+Description=Wolf-Fi OS boot splash (Pop!_OS pop-basic layout with the Wolf-Fi logo)
+ModuleName=two-step
 
-[script]
+[two-step]
+Font=DejaVu Sans 11
+TitleFont=DejaVu Sans 11
 ImageDir=/usr/share/plymouth/themes/wolf-fi
-ScriptFile=/usr/share/plymouth/themes/wolf-fi/wolf-fi.script
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.5
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.382
+HorizontalAlignment=.5
+VerticalAlignment=.5
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.5
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x1b1b1b
+BackgroundEndColor=0x1b1b1b
+ProgressBarBackgroundColor=0x606060
+ProgressBarForegroundColor=0xffffff
+DialogClearsFirmwareBackground=true
+MessageBelowAnimation=true
+MessageBelowAnimationDistance=10
+CursorAnimation=breath
+CursorAnimationSpeed=7
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[reboot]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing Updates...
+SubTitle=Do not turn off your computer
+
+[system-upgrade]
+SuppressMessages=false
+ProgressBarShowPercentComplete=false
+UseProgressBar=true
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading Firmware...
+SubTitle=Do not turn off your computer

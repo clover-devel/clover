@@ -83,7 +83,9 @@ apply_gaming() {
     local user
     user="$(target_user)"
     say "$(t "Applying Wolf-Fi Gaming settings..." "Aplicando os ajustes do Wolf-Fi Gaming...")"
-    if [ -w /proc/sys/vm/max_map_count ] || [ "$DRY" -eq 1 ]; then
+    if [ -r /etc/sysctl.d/99-wolf-fi-gaming.conf ] && [ "$DRY" -eq 0 ]; then
+        run sysctl -p /etc/sysctl.d/99-wolf-fi-gaming.conf >/dev/null 2>&1 || true
+    elif [ -w /proc/sys/vm/max_map_count ] || [ "$DRY" -eq 1 ]; then
         run sysctl -w vm.max_map_count=2147483642
     fi
     if [ -n "$user" ]; then
@@ -119,6 +121,10 @@ status_gaming() {
     if [ -r /etc/security/limits.d/99-wolf-fi-gaming.conf ]; then
         printf '%s: %s\n' "$(t "Limits file" "Arquivo de limites")" \
             "/etc/security/limits.d/99-wolf-fi-gaming.conf"
+    fi
+    if [ -r /etc/sysctl.d/99-wolf-fi-gaming.conf ]; then
+        printf '%s: %s\n' "$(t "Sysctl file" "Arquivo sysctl")" \
+            "/etc/sysctl.d/99-wolf-fi-gaming.conf"
     fi
     if [ -n "$user" ]; then
         local groups

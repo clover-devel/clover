@@ -649,18 +649,16 @@ class BootThemeTests(unittest.TestCase):
 
     def test_plymouth_theme_assets(self):
         ply = (self.THEME / "wolf-fi.plymouth").read_text()
-        self.assertIn("ModuleName=script", ply)
-        self.assertIn("ScriptFile=/usr/share/plymouth/themes/wolf-fi/wolf-fi.script", ply)
-        script = (self.THEME / "wolf-fi.script").read_text()
-        for token in ("logo.png", "SetUpdateStatusFunction", "SetDisplayMessageFunction",
-                      "spinner_frames", "Image.Text", "sysvinit", "runit"):
-            self.assertIn(token, script)
-        for forbidden in ("progress-", "loop-progress-", "box.png", "bullet.png",
-                          "entry.png", "lock.png", "biglinux"):
-            self.assertNotIn(forbidden, script)
-        imgs = self.THEME / "images"
-        self.assertEqual(sorted(p.name for p in imgs.iterdir()), ["logo.png"])
-        self.assertGreater((imgs / "logo.png").stat().st_size, 1000)
+        self.assertIn("ModuleName=two-step", ply)
+        self.assertIn("ImageDir=/usr/share/plymouth/themes/wolf-fi", ply)
+        self.assertFalse((self.THEME / "wolf-fi.script").exists())
+        header = self.THEME / "header-image.png"
+        self.assertTrue(header.is_file())
+        self.assertGreater(header.stat().st_size, 1000)
+        for asset in ("bgrt-fallback.png", "bullet.png", "capslock.png", "cursor.png",
+                      "endcap.png", "entry.png", "lock.png", "progress_bar.png",
+                      "return.png"):
+            self.assertTrue((self.THEME / asset).is_file(), asset)
         self.assertFalse((self.PLY / "usr/share/licenses").exists())
         for path in self.PLY.rglob("*"):
             if path.is_file() and path.suffix in (".md", ".py", ".sh", ".script"):

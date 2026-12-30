@@ -49,17 +49,15 @@
   <main id="content">
     <!-- ================================================================ HERO -->
     <section class="hero" id="home">
-      <div class="container hero-grid">
-        <div class="hero-copy">
+      <div class="hero-band">
+        <div class="container hero-center">
+          <img class="hero-logo" src="../assets/wolf-fi-logo.png" alt="Wolf-Fi OS" width="112" height="112">
           <p class="hero-meta">Version {{WOLF_FI_VERSION}} &middot; Devuan Excalibur &middot; SysVinit &middot; No telemetry</p>
-          <h1>Your computer,<br>simple and free.</h1>
-          <p class="hero-text">Wolf-Fi OS is a light, free and open Linux distribution based on <strong>Devuan Excalibur without systemd</strong>, with <strong>KDE Plasma 6 on X11</strong>, SysVinit and the <strong>Wolf-Fi Pop</strong> look, which uses Breeze as the base with the Pop!_OS palette, in light and dark modes. Its own tools handle packages, audio, diagnostics, recovery, power and backups, and every action shows the command before it runs.</p>
+          <h1>You're in control</h1>
+          <p class="hero-text">A light, free Linux distribution made for you to work and play on your own terms: <strong>Devuan Excalibur without systemd</strong>, <strong>KDE Plasma 6 on X11</strong>, SysVinit and the <strong>Wolf-Fi Pop</strong> look, Breeze as the base with the Pop!_OS palette. We do not sell computers: Wolf-Fi is free for the machine you already own.</p>
           <div class="hero-actions">
-            <a class="btn btn-lg btn-primary" href="#download">
-              <span>Download Wolf-Fi OS</span>
-            </a>
-            <a class="btn btn-lg btn-hero-outline" href="#install">How to install</a>
-            <a class="btn btn-lg btn-hero-outline" href="#migrate">Migrate from Clover</a>
+            <a class="btn btn-lg btn-orange" href="#download">Download Wolf-Fi OS</a>
+            <a class="btn btn-lg btn-orange" href="https://github.com/wolf-fi-os-maintainers/wolf-fi">Contribute on GitHub</a>
           </div>
           <ul class="hero-points">
             <li>Zero telemetry and no tracking</li>
@@ -68,9 +66,9 @@
             <li>We do not sell computers: install it on your machine</li>
           </ul>
         </div>
-        <div class="hero-media">
-          <img src="../assets/screenshot-central.png" alt="Sucuri open on the Wolf-Fi desktop with the Wolf-Fi Pop Dark theme and the system overview" width="1280" height="720">
-        </div>
+      </div>
+      <div class="container hero-shot">
+        <img src="../assets/screenshot-central.png" alt="Sucuri open on the Wolf-Fi desktop with the Wolf-Fi Pop Dark theme and the system overview" width="1280" height="720">
       </div>
     </section>
 
@@ -86,48 +84,70 @@
       </div>
     </section>
 
-    <!-- ===================================================== DIFFERENCE -->
-    <section class="section section-alt" id="difference">
+    <!-- ======================================================= EXPLORE / TINKER -->
+    <section class="section" id="explore">
       <div class="container">
-        <div class="section-head">
-          <span class="badge badge-primary">In practice</span>
-          <h2>Think about your computer, not ours</h2>
-          <p>Wolf-Fi exists to keep your computer under your control: what it does, what it installs and what it sends (nothing). What changes day to day:</p>
-        </div>
-        <div class="feature-row">
-          <div class="feature-text">
-            <h2>Privacy without fine print</h2>
-            <p>No telemetry, no "usage reports" and no mandatory account. Firewall and AppArmor come installed, the <strong>Wolf-Fi APT Guard</strong> stops an accidental install from bringing systemd or snapd back, and the <strong>Wolf-Fi Doctor</strong> reports system health without changing anything. The Sucuri audit is read-only.</p>
-            <ul class="ticks">
-              <li>Zero telemetry, zero analytics, zero tracking</li>
-              <li>Firewall, AppArmor and a security audit in the menu</li>
-              <li>Default browser Firefox ESR, PDF readers and adblock to choose from</li>
-            </ul>
-            <a class="btn btn-primary" href="#features">See features</a>
-          </div>
-          <div class="feature-media">
-            <img src="../assets/screenshot-auditoria.png" alt="Sucuri read-only security audit of the system" width="1280" height="720" loading="lazy">
-          </div>
-        </div>
-        <div class="feature-row media-left">
-          <div class="feature-text">
-            <h2>A system you can understand</h2>
-            <p>No systemd: init and services are SysVinit (with optional runit), and Wolf-Fi has no hidden processes. Its own tools are readable, show the command before running and also work from the command line: <strong>Wolf-Fi</strong>, <strong>Yogurt</strong>, <strong>Sucuri</strong>, <strong>Firewatch</strong> and <strong>Wolf-Fi Sound</strong>.</p>
-            <ul class="ticks">
-              <li>Devuan Excalibur with its own pinning and backports only when you ask</li>
-              <li>Signed APT repository, with priority 600 for Wolf-Fi packages</li>
-              <li>Pop Light, Pop Dark or Breeze in one click, applied live to Qt and GTK</li>
-            </ul>
-            <a class="btn btn-primary" href="#editions">Meet the editions</a>
-          </div>
-          <div class="feature-media">
-            <img src="../assets/screenshot-tela-inicial.png" alt="Wolf-Fi desktop with the Wolf-Fi Pop Dark theme" width="1280" height="720" loading="lazy">
-          </div>
+        <h2 class="tinker-title">EXPLORE AND TINKER</h2>
+        <div class="tinker-grid">
+          <article class="tinker-card">
+            <div class="tinker-body">
+              <h3>Computers for every day</h3>
+              <p>Bring an old machine back to life or use a new PC: Wolf-Fi uses zram, the Summit LTS kernel and no hidden services, so the system fits in less RAM and small disks.</p>
+              <a class="btn tinker-btn" href="#editions">SEE EDITIONS</a>
+            </div>
+          </article>
+          <article class="tinker-card">
+            <div class="tinker-body">
+              <h3>Developers and work</h3>
+              <p>GCC/Clang, Rust, Python, Node, VS Code or VSCodium and containers with Podman or Docker without systemd (<code>wolf-fi-dev setup podman</code>).</p>
+              <a class="btn tinker-btn" href="#features">SEE FEATURES</a>
+            </div>
+          </article>
+          <article class="tinker-card">
+            <div class="tinker-body">
+              <h3>Gaming and multimedia</h3>
+              <p>Steam, Lutris, MangoHud, GameMode, GOverlay, vkBasalt, Vulkan/Mesa and Wine 10 with <code>wolf-fi-gaming apply</code>, plus VLC, MPV, Audacity, FFmpeg and HandBrake.</p>
+              <a class="btn tinker-btn" href="https://github.com/wolf-fi-os-maintainers/wolf-fi">LEARN MORE</a>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================== FEATURES -->
+    <!-- ===================================================== THE WOLF-FI DIFFERENCE -->
+    <section class="section" id="difference">
+      <div class="container">
+        <h2 class="tinker-title">THE WOLF-FI DIFFERENCE</h2>
+        <div class="diff-grid">
+          <article class="diff-col">
+            <span class="diff-badge">★★★★★</span>
+            <h3>Privacy without fine print</h3>
+            <p>No telemetry, no "usage report" and no mandatory account. The firewall and AppArmor come installed, and the <strong>Wolf-Fi APT Guard</strong> stops an accidental install from bringing systemd or snapd back.</p>
+            <p class="diff-by">Pop Light and Pop Dark themes, applied live to Qt and GTK.</p>
+          </article>
+          <article class="diff-col">
+            <span class="diff-badge">★★★★★</span>
+            <h3>A system you can understand</h3>
+            <p>No systemd: init and services are SysVinit (runit optional). Our own tools show the command before it runs and also work from the command line: <strong>Wolf-Fi</strong>, <strong>Yogurt</strong>, <strong>Sucuri</strong>, <strong>Firewatch</strong> and <strong>Wolf-Fi Sound</strong>.</p>
+            <p class="diff-by">Devuan Excalibur with its own pinning and backports only when you ask.</p>
+          </article>
+          <article class="diff-col">
+            <span class="diff-badge">★★★★★</span>
+            <h3>Useful tools from the first hour</h3>
+            <p><strong>Sucuri</strong> brings the system actions together, <strong>Yogurt</strong> handles APT, Flatpak, AppImage and GitHub builds, and <strong>Wolf-Fi Rescue</strong> has GParted, TestDisk and Timeshift when something goes wrong.</p>
+            <p class="diff-by">All installed out of the box on the Desktop and Summit editions.</p>
+          </article>
+          <article class="diff-col">
+            <span class="diff-badge">★★★★★</span>
+            <h3>No computer sales</h3>
+            <p>Wolf-Fi does not sell hardware: the software is free for the computer you have sitting idle (or a new one). That is how we reduce new hardware consumption and extend the life of what you already own.</p>
+            <p class="diff-by">No e-waste: just a light base and small, regular updates.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+<!-- ============================================================== FEATURES -->
     <section class="section" id="features">
       <div class="container">
         <div class="section-head">
