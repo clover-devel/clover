@@ -50,6 +50,7 @@ MODULES = {
     "look": "clover-look",
     "zram": "clover-zram",
     "snapshot": "clover-snapshot",
+    "presnapshot": "clover-presnapshot",
     "update": "clover-update",
     "update-check": "clover-update-check",
     "welcome": "clover-welcome",
@@ -122,7 +123,7 @@ TOOL_TEXT_FLAGS = {
     "clover-hardening": True,
     "clover-sandbox": True,
 }
-TOOL_JSON_FLAGS = {"clover-hardening", "clover-sandbox"}
+TOOL_JSON_FLAGS = {"clover-hardening", "clover-sandbox", "clover-presnapshot"}
 
 TEXT_FLAGS = ("--help", "-h", "--version", "-V", "--json", "--dry-run", "--text",
               "--quiet", "-q", "--fun", "--no-color")
@@ -251,7 +252,7 @@ Global options:
   compat status           elogind/tmpfiles/sysusers ecosystem readiness
 
 Module commands (route to the legacy tools, same flags and exit codes):
-  init power thermal doctor services look zram snapshot update welcome
+  init power thermal doctor services look zram snapshot presnapshot update welcome
   settings central hardware firewall apparmor enterprise backup migrate
   profile dev rescue manual am store yogurt sound themes conky safety
   hardening sandbox server desktop-sync terminal init-gui doctor-gui store-gui

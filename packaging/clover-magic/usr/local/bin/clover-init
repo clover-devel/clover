@@ -178,6 +178,9 @@ case "$CMD" in
             exit 1
         fi
         export DEBIAN_FRONTEND=noninteractive
+        if [ -x /usr/local/bin/clover-presnapshot ]; then
+            /usr/local/bin/clover-presnapshot create --reason "clover-init-$TARGET" --quiet >/dev/null 2>&1 || true
+        fi
         if [ "$(pkg_state "$PKG")" != "installed" ]; then
             echo "==> $(t "Installing $PKG (init: $TARGET)" "Instalando $PKG (init: $TARGET)")"
             apt-get update && apt-get install -y --no-install-recommends "$PKG" || {

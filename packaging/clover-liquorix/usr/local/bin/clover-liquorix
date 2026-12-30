@@ -114,6 +114,9 @@ if [ "$ACTION" = "install" ]; then
         for c in "${CMDS[@]}"; do echo "$c"; done
         exit 0
     fi
+    if [ -x /usr/local/bin/clover-presnapshot ]; then
+        /usr/local/bin/clover-presnapshot create --reason clover-liquorix --quiet >/dev/null 2>&1 || true
+    fi
     for c in "${CMDS[@]}"; do
         echo "==> $c"
         if ! bash -c "$c"; then

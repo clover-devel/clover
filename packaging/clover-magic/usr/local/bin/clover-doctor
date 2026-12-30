@@ -18,6 +18,7 @@
 # Usage:
 #   clover-doctor            show in the Medictwo GTK 3 window (or text without GUI)
 #   clover-doctor --text     plain text; exit 1 if any FAILURE
+#   clover-doctor --bundle [FILE]  write a sanitized support bundle (.tar.gz)
 # ---------------------------------------------------------------------------
 set -u
 
@@ -43,7 +44,23 @@ lang_is_pt() {
 }
 
 TEXT=0
-[ "${1:-}" = "--text" ] && TEXT=1
+BUNDLE=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --text) TEXT=1; shift ;;
+        --bundle)
+            TEXT=1
+            shift
+            if [ "$#" -gt 0 ] && [ "${1#-}" = "$1" ]; then
+                BUNDLE="$1"
+                shift
+            else
+                BUNDLE="/tmp/clover-doctor-bundle-$(date +%Y%m%d-%H%M%S).tar.gz"
+            fi
+            ;;
+        *) shift ;;
+    esac
+done
 
 OUT=""
 FAILS=0
@@ -78,6 +95,18 @@ sanitize() {
         -e 's/([0-9]{1,3}\.){3}[0-9]{1,3}/0.0.0.0/g' \
         -e 's#/home/[^/[:space:]]+#/home/usuario#g' \
         -e 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#usuario@exemplo.invalid#g'
+}
+sanitize_bundle() {
+    local _txt
+    _txt="$(cat)"
+    sanitize "$_txt" | sed -E \
+        -e '/^[[:space:]]*#/!s/^([[:space:]]*(psk|password|passwd|secret|passphrase|token|private[_-]?key|pre[_-]?shared[_-]?key)[[:space:]]*[:=]).*/\1 ***REDACTED***/I' \
+        -e 's/(([0-9A-Fa-f]{1,4}:){3,7}[0-9A-Fa-f]{0,4}|[0-9A-Fa-f]{0,4}::([0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{0,4})/[IPv6]/g' \
+    | awk '
+        /-----BEGIN [A-Z ]*PRIVATE KEY-----/ { print "[REDACTED PRIVATE KEY]"; skip=1; next }
+        /-----END [A-Z ]*PRIVATE KEY-----/ { skip=0; next }
+        !skip { print }
+    '
 }
 ok()   { add "[ OK ]    $*"; }
 warn() { add "[ WARN ]  $*"; WARNS=$((WARNS + 1)); }
@@ -967,6 +996,53 @@ FULL="$RESUMO
 $OUT
 $TIP
 Init: clover-init status | list | set sysvinit|runit"
+
+if [ -n "$BUNDLE" ]; then
+    BUNDLE_DIR="$(mktemp -d /tmp/clover-doctor-bundle-XXXXXX 2>/dev/null || true)"
+    if [ -n "$BUNDLE_DIR" ]; then
+        mkdir -p "$BUNDLE_DIR/logs" "$BUNDLE_DIR/services" "$BUNDLE_DIR/hardware"
+        printf '%s\n' "$FULL" | sanitize_bundle > "$BUNDLE_DIR/doctor-report.txt"
+        {
+            cat /etc/os-release 2>/dev/null || true
+            uname -a 2>/dev/null || true
+            printf 'pid1='
+            ps -p 1 -o comm= 2>/dev/null || true
+            printf '\n'
+        } | sanitize_bundle > "$BUNDLE_DIR/system.txt"
+        {
+            echo "== /etc/init.d =="
+            ls -1 /etc/init.d 2>/dev/null || true
+            echo "== rc*.d links =="
+            ls -l /etc/rc*.d 2>/dev/null || true
+            if [ -x /usr/local/bin/clover-init ]; then
+                echo "== clover-init status =="
+                /usr/local/bin/clover-init status 2>&1 || true
+            fi
+        } | sanitize_bundle > "$BUNDLE_DIR/services/services.txt"
+        {
+            if command -v lspci >/dev/null 2>&1; then lspci -nnk 2>/dev/null || true; fi
+            if command -v lsusb >/dev/null 2>&1; then lsusb 2>/dev/null || true; fi
+            if command -v lsblk >/dev/null 2>&1; then lsblk -o NAME,SIZE,FSTYPE,LABEL,UUID,MOUNTPOINTS,MODEL 2>/dev/null || true; fi
+            free -h 2>/dev/null || true
+            df -hT 2>/dev/null || true
+        } | sanitize_bundle > "$BUNDLE_DIR/hardware/hardware.txt"
+        dmesg 2>/dev/null | tail -n 200 | sanitize_bundle > "$BUNDLE_DIR/logs/dmesg-tail.txt" || true
+        LOG_INDEX=0
+        for log in /var/log/Xorg.0.log /var/log/sddm.log /var/log/lightdm/* /var/log/apt/history.log /var/log/apt/term.log /var/log/clover/*.log /var/log/syslog; do
+            [ -f "$log" ] || continue
+            LOG_INDEX=$((LOG_INDEX + 1))
+            tail -n 300 "$log" 2>/dev/null | sanitize_bundle > "$BUNDLE_DIR/logs/${LOG_INDEX}-$(basename "$log").txt"
+        done
+        if tar -czf "$BUNDLE" -C "$BUNDLE_DIR" . >/dev/null 2>&1; then
+            chmod 600 "$BUNDLE" 2>/dev/null || true
+            FULL="${FULL}
+Bundle: $BUNDLE"
+        else
+            echo "clover-doctor: could not create bundle $BUNDLE" >&2
+        fi
+        rm -rf "$BUNDLE_DIR"
+    fi
+fi
 
 SELF_DIR="$(dirname "$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")")"
 DOCTOR_GUI="$SELF_DIR/clover-doctor-gui"

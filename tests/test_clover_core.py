@@ -423,6 +423,76 @@ class SecurityPhase3Tests(unittest.TestCase):
         self.assertIn("clover-sandbox", profile_tool)
 
 
+class RecoveryPhase4Tests(unittest.TestCase):
+    def test_presnapshot_create_list_restore_dryrun(self):
+        tool = (REPO_ROOT / "packaging" / "clover-core" / "usr" / "local" / "bin"
+                / "clover-presnapshot")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "root"
+            (root / "etc").mkdir(parents=True)
+            (root / "etc" / "fstab").write_text("UUID=abc / ext4 defaults 0 1\n", encoding="utf-8")
+            env = dict(os.environ, CLOVER_ROOT=str(root),
+                       CLOVER_PRESNAPSHOT_DIR=str(Path(tmp) / "snaps"),
+                       CLOVER_LANG="en", PYTHONDONTWRITEBYTECODE="1")
+            proc = subprocess.run([sys.executable, str(tool), "create", "--reason", "test",
+                                   "--json"], capture_output=True, text=True, env=env, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            data = json.loads(proc.stdout)
+            sid = data["snapshot"]["id"]
+            self.assertTrue((Path(tmp) / "snaps" / sid / "files" / "etc" / "fstab").is_file())
+            proc = subprocess.run([sys.executable, str(tool), "list", "--json"],
+                                  capture_output=True, text=True, env=env, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(len(json.loads(proc.stdout)["snapshots"]), 1)
+            proc = subprocess.run([sys.executable, str(tool), "restore", sid, "--dry-run",
+                                   "--json"], capture_output=True, text=True, env=env, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertTrue(any("restore etc/fstab" in a for a in json.loads(proc.stdout)["actions"]))
+            hook = (REPO_ROOT / "packaging" / "clover-core" / "etc" / "apt" / "apt.conf.d"
+                    / "99clover-presnapshot").read_text(encoding="utf-8")
+            self.assertIn("clover-presnapshot", hook)
+            for rel in ("packaging/clover-liquorix/usr/local/bin/clover-liquorix",
+                        "packaging/clover-magic/usr/local/bin/clover-init"):
+                self.assertIn("clover-presnapshot",
+                              (REPO_ROOT / rel).read_text(encoding="utf-8"))
+
+    def test_doctor_bundle_sanitized(self):
+        import tarfile
+        tool = REPO_ROOT / "packaging" / "clover-magic" / "usr" / "local" / "bin" / "clover-doctor"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "bundle.tar.gz"
+            env = dict(os.environ, HOME=tmp, CLOVER_LANG="en", XDG_CONFIG_HOME=tmp)
+            proc = subprocess.run(["bash", str(tool), "--bundle", str(out)],
+                                  capture_output=True, text=True, env=env, check=False, timeout=120)
+            self.assertTrue(out.is_file(), proc.stderr)
+            with tarfile.open(out, "r:gz") as tf:
+                names = tf.getnames()
+                self.assertTrue(any(name.endswith("doctor-report.txt") for name in names))
+                report = tf.extractfile("./doctor-report.txt").read().decode("utf-8", "replace")
+            self.assertIn("Medictwo", report)
+            self.assertRegex(report, r"0\.0\.0\.0|Clover|OK|WARN")
+            self.assertNotIn("-----BEGIN ", report)
+
+    def test_rescue_scan_and_repair_dry_run(self):
+        tool = REPO_ROOT / "packaging" / "clover-magic" / "usr" / "local" / "bin" / "clover-rescue"
+        env = dict(os.environ, CLOVER_LANG="en", PYTHONDONTWRITEBYTECODE="1")
+        proc = subprocess.run([sys.executable, str(tool), "--scan", "--json"],
+                              capture_output=True, text=True, env=env, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertIn("partitions", data)
+        self.assertIn("root_candidate", data)
+        proc = subprocess.run([sys.executable, str(tool), "--repair", "--dry-run",
+                               "--json", "--target", "/dev/sda2"],
+                              capture_output=True, text=True, env=env, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        plan = json.loads(proc.stdout)
+        self.assertTrue(plan["dry_run"])
+        self.assertTrue(any("mount /dev/sda2" in a for a in plan["actions"]))
+        self.assertTrue(any("update-grub" in a for a in plan["actions"]))
+        self.assertTrue(any("rc2.d" in a or "rc*.d" in a or "fstab" in a for a in plan["actions"]))
+
+
 class BootThemeTests(unittest.TestCase):
     """GRUB (EndeavourOS layout + Coast of Emerald + Clover logo) and Plymouth."""
 
