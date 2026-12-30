@@ -489,6 +489,8 @@ ACTION_PT = {
     "office": ("LibreOffice Fresh", "Instala o LibreOffice Fresh dos backports: Writer, Calc, Impress, Draw, GTK3, com suporte a inglês e português.", "Escritório"),
     "kernel": ("Kernel atual (backports)", "Instala o kernel mais novo do excalibur-backports com headers. O kernel LTS continua no GRUB.", "Backports"),
     "zram": ("zram (mais swap)", "Usa zram com lz4, 75% da RAM e prioridade 100 pelo serviço SysVinit do Clover. Rápido em CPUs antigas e notebooks com pouca RAM.", "Pouca RAM"),
+    "sandbox": ("Navegador isolado (Firejail)", "Mostra os perfis Firejail do Clover para Firefox ESR, Chromium e Thunderbird e prepara o uso isolado no X11. Opcional: instala o firejail quando selecionado.", "Sandbox"),
+    "sandbox-status": ("Status do sandbox (Firejail + AppArmor)", "Verifica se o firejail, o AppArmor e os perfis de navegador do Clover estao prontos.", "Status"),
     "rescue": ("Ferramentas de recuperação", "Abre o clover-rescue: GParted, TestDisk, smartctl, ddrescue/fsarchiver, Timeshift e diagnóstico.", "Resgate"),
     "hardware-auto": ("Instalar drivers de hardware (automático)", "Detecta CPU, GPU, Wi-Fi e Bluetooth e instala os drivers, firmware e microcódigo certos: NVIDIA pelos backports, vídeo AMD/Intel e Wi-Fi Broadcom, Intel, Realtek, Atheros ou MediaTek. O instalador Calamares roda o mesmo detector no sistema novo.", "Auto"),
     "hardware-report": ("Relatório de drivers de hardware", "Mostra a CPU, GPU, Wi-Fi e Bluetooth detectados e quais pacotes de driver, firmware ou microcódigo faltam.", "Relatório"),
