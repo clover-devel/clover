@@ -45,7 +45,7 @@ if [ "$1" = "configure" ]; then
     [ -x /etc/init.d/apparmor ] && update-rc.d apparmor defaults >/dev/null 2>&1 || true
     update-rc.d wolf-fi-bootcheck defaults >/dev/null 2>&1 || true
     update-rc.d wolf-fi-shutdown defaults >/dev/null 2>&1 || true
-    [ -x /etc/init.d/tlp ] && update-rc.d tlp defaults >/dev/null 2>&1 || true
+    [ -x /etc/init.d/power-profiles-daemon ] && update-rc.d power-profiles-daemon defaults >/dev/null 2>&1 || true
 
     # Flathub (Flatpak system-wide, sem systemd): o arquivo .flatpakrepo em
     # /etc/flatpak/remotes.d é lido pelo flatpak; registra explicitamente se

@@ -180,7 +180,7 @@ mapfile -t PKGS < <(grep -vE '^\s*(#|$)' config/packages.list | sed 's/#.*//' | 
 BAD=()
 for p in "${PKGS[@]}"; do echo "$p" | grep -qE "$FORBIDDEN" && BAD+=("$p"); done
 [ "${#BAD[@]}" -eq 0 ] && ok "packages.list without systemd/snapd/PIM suite (${#PKGS[@]} packages)" || fail "forbidden packages in packages.list: ${BAD[*]}"
-for need in sysvinit-core live-config-sysvinit eudev elogind kdialog konsole python3-gi gir1.2-gtk-3.0 zenity kinfocenter breeze-gtk-theme kscreen powerdevil bluedevil kde-config-updates kgamma kde-config-gtk-style-preview flatpak plasma-discover-backend-flatpak tlp tlp-rdw firmware-linux firmware-linux-nonfree nvidia-detect build-essential git cmake python3-dev kwin-addons; do
+for need in sysvinit-core live-config-sysvinit eudev elogind kdialog konsole python3-gi gir1.2-gtk-3.0 zenity kinfocenter breeze-gtk-theme kscreen powerdevil bluedevil kde-config-updates kgamma kde-config-gtk-style-preview flatpak plasma-discover-backend-flatpak power-profiles-daemon firmware-linux firmware-linux-nonfree nvidia-detect build-essential git cmake python3-dev kwin-addons; do
     printf '%s\n' "${PKGS[@]}" | grep -qx "$need" >/dev/null && ok "packages.list includes $need" || fail "packages.list missing $need"
 done
 grep -qE 'flatpak --system remote-add --if-not-exists flathub https://dl\.flathub\.org/repo/flathub\.flatpakrepo' scripts/02-chroot-setup.sh \
@@ -188,8 +188,13 @@ grep -qE 'flatpak --system remote-add --if-not-exists flathub https://dl\.flathu
 [ -s packaging/wolf-fi-base-config/etc/flatpak/remotes.d/flathub.flatpakrepo ] \
     && grep -q '^Url=https://dl.flathub.org/repo/' packaging/wolf-fi-base-config/etc/flatpak/remotes.d/flathub.flatpakrepo \
     && ok "Flathub .flatpakrepo shipped in wolf-fi-base-config" || fail "Flathub .flatpakrepo missing/invalid"
-grep -q 'update-rc.d tlp defaults' scripts/02-chroot-setup.sh packaging/wolf-fi-base-config/DEBIAN/postinst \
-    && ok "TLP enabled via SysVinit update-rc.d" || fail "TLP SysVinit enablement missing"
+printf '%s\n' "${PKGS[@]}" | grep -qxE 'tlp|tlp-rdw' \
+    && fail "packages.list lists tlp: it conflicts with power-profiles-daemon" \
+    || ok "no tlp/tlp-rdw with power-profiles-daemon (they conflict)"
+printf '%s\n' "${PKGS[@]}" | grep -qx 'power-profiles-daemon' \
+    && ok "power-profiles-daemon in packages.list" || fail "power-profiles-daemon missing from packages.list"
+grep -q 'update-rc.d power-profiles-daemon defaults' scripts/02-chroot-setup.sh packaging/wolf-fi-base-config/DEBIAN/postinst \
+    && ok "power-profiles-daemon enabled via SysVinit update-rc.d" || fail "power-profiles-daemon SysVinit enablement missing"
 grep -q 'systemd-standalone-tmpfiles' config/layers/00-base-core/packages.list \
     && ok "systemd-standalone helpers kept for Flatpak/rootless (not PID 1)" || fail "systemd-standalone helpers missing"
 

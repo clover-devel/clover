@@ -288,10 +288,9 @@ fi
 # --- Serviços (SysVinit: update-rc.d, sem systemctl) ---
 if [ "$WOLF_FI_DESKTOP" = "1" ]; then
     DM_SERVICE="sddm"
-    log "Habilitando serviços do desktop com update-rc.d ($DM_SERVICE, tlp, network-manager, zramswap, live-config)..."
+    log "Habilitando serviços do desktop com update-rc.d ($DM_SERVICE, power-profiles-daemon, network-manager, zramswap, live-config)..."
     in_chroot update-rc.d network-manager defaults || true
     in_chroot update-rc.d "$DM_SERVICE" defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/tlp" ] && in_chroot update-rc.d tlp defaults || true
     in_chroot update-rc.d zramswap defaults || true
     in_chroot update-rc.d wolf-fi-bootcheck defaults || true
     in_chroot update-rc.d wolf-fi-shutdown defaults || true

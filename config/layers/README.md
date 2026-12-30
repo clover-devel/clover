@@ -10,7 +10,7 @@ Lite were removed.
 | `00-base-core` | Devuan Excalibur, SysVinit, eudev, elogind, non-free firmware, live, Calamares, Wolf-Fi tools | all editions |
 | `10-kernel-standard` | current kernel from `excalibur-backports` (+ base LTS in GRUB) | Desktop |
 | `10-kernel-lts` | LTS kernel from the Devuan Excalibur archive only | Summit LTS, Server, Netinstall |
-| `20-de-plasma6` | KDE Plasma 6, SDDM, Wolf-Fi Pop Dark, Flatpak/Discover, TLP, NVIDIA/AMD/Intel, dev toolchain | Desktop, Summit |
+| `20-de-plasma6` | KDE Plasma 6, SDDM, Wolf-Fi Pop Dark, Flatpak/Discover, power-profiles-daemon/wolf-fi-power, NVIDIA/AMD/Intel, dev toolchain | Desktop, Summit |
 | `20-headless-server` | Servermaster, minimal X11 for Calamares | Server |
 | `25-netinstall` | Netinstall live KDE environment | Netinstall |
 
