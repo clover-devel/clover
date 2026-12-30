@@ -8,7 +8,7 @@
     "cat": "security",
     "icon": "security-high",
     "badge": "Sandbox",
-    "profiles": ["desktop", "summit", "trinity", "openbox", "summit-trinity", "summit-openbox", "lite", "summit-lite"],
+    "profiles": ["desktop", "summit", "trinity", "openbox", "summit-trinity", "summit-openbox"],
     "pkgs": ["firejail"],
     "tool": "/usr/local/bin/clover-sandbox"
   },
@@ -21,7 +21,7 @@
     "cat": "security",
     "icon": "security-high",
     "badge": "Status",
-    "profiles": ["desktop", "summit", "trinity", "openbox", "summit-trinity", "summit-openbox", "lite", "summit-lite"],
+    "profiles": ["desktop", "summit", "trinity", "openbox", "summit-trinity", "summit-openbox"],
     "cmd": "/usr/local/bin/clover-sandbox status"
   }
 ]
