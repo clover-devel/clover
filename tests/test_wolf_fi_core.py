@@ -831,5 +831,77 @@ class CloverMigrationTests(unittest.TestCase):
         self.assertIn("clover|clover-*)", guard)
 
 
+class PopExtendedDarkIconsTests(unittest.TestCase):
+    """The dark icon theme must resolve the panel icons to light or currentColor art."""
+
+    THEME_PATH = (REPO_ROOT / "packaging" / "wolf-fi-base-config" / "usr" / "share"
+                  / "icons" / "Pop-Extended-dark" / "index.theme")
+    ICONS_ROOT = Path("/usr/share/icons")
+    PANEL_ICONS = {
+        "klipper": "klipper-symbolic",
+        "org.kde.plasma.clipboard": "org.kde.plasma.clipboard",
+        "kdeconnect": "kdeconnect-symbolic",
+        "preferences-system-power": "preferences-system-power-symbolic",
+        "org.kde.plasma.battery": "org.kde.plasma.battery",
+        "org.kde.plasma.bluetooth": "org.kde.plasma.bluetooth",
+        "preferences-system-bluetooth-symbolic": "preferences-system-bluetooth-symbolic",
+    }
+
+    def _inherits(self, theme):
+        index = self.ICONS_ROOT / theme / "index.theme"
+        if theme == "Pop-Extended-dark":
+            index = self.THEME_PATH
+        if not index.is_file():
+            return []
+        for line in index.read_text(errors="ignore").splitlines():
+            if line.startswith("Inherits="):
+                return [name.strip() for name in line.split("=", 1)[1].split(",") if name.strip()]
+        return []
+
+    def _chain(self):
+        seen, todo = [], ["Pop-Extended-dark"]
+        while todo:
+            theme = todo.pop(0)
+            if theme in seen or not (self.ICONS_ROOT / theme).is_dir():
+                continue
+            seen.append(theme)
+            todo.extend(self._inherits(theme))
+        return seen
+
+    def _lookup(self, name):
+        """Follow the theme chain like the icon loader: each theme, then its dirs."""
+        for theme in self._chain():
+            for ext in (".svg", ".svgz", ".png"):
+                candidate = self.ICONS_ROOT / theme / "symbolic" / "apps" / (name + ext)
+                if candidate.exists():
+                    return candidate
+            for size in ("16", "22", "24", "32", "48", "64", "symbolic"):
+                for sub in ("apps", "actions", "devices", "status", "preferences"):
+                    candidate = self.ICONS_ROOT / theme / size / sub / (name + ".svg")
+                    if candidate.exists():
+                        return candidate
+        return None
+
+    def test_dark_theme_inherits_dark_breeze_before_light_papirus(self):
+        inherits = self._inherits("Pop-Extended-dark")
+        self.assertEqual(inherits, ["Pop-Extended", "breeze-dark", "Pop", "Papirus", "hicolor"])
+        self.assertLess(inherits.index("breeze-dark"), inherits.index("Papirus"))
+
+    def test_panel_icons_resolve_to_light_or_current_color(self):
+        if not (self.ICONS_ROOT / "breeze-dark").is_dir() or not (self.ICONS_ROOT / "Papirus").is_dir():
+            self.skipTest("/usr/share/icons themes not installed on this machine")
+        for plain, expected in self.PANEL_ICONS.items():
+            with self.subTest(icon=plain):
+                path = self._lookup(expected)
+                self.assertIsNotNone(path, f"{expected} not found in the Pop-Extended-dark chain")
+                text = path.read_text(errors="ignore")
+                light_or_current = ("currentColor" in text
+                                    or "#f2f2f2" in text or "#fcfcfc" in text or "#ffffff" in text)
+                self.assertTrue(light_or_current,
+                                f"{expected} resolved to {path} which uses dark colours")
+                self.assertNotIn("Papirus", path.parts,
+                                 f"{expected} resolved to the light Papirus theme: {path}")
+
+
 if __name__ == "__main__":
     unittest.main()
