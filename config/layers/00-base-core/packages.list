@@ -68,6 +68,8 @@ live-config-sysvinit
 live-tools
 user-setup
 fonts-dejavu-core
+fonts-inter
+fonts-jetbrains-mono
 xserver-xorg-video-intel
 xserver-xorg-video-amdgpu
 xserver-xorg-video-nouveau

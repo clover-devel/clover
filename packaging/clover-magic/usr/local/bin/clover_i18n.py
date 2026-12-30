@@ -382,7 +382,7 @@ UI_PT.update({
     "Web browser (Firefox)": "Navegador (Firefox)",
     "Firefox ESR with the Clover work and study bookmarks.": "Firefox ESR com os favoritos de trabalho e estudo do Clover.",
     "Terminal (Konsole)": "Terminal (Konsole)",
-    "Open the Clover Konsole profile with the DejaVu Sans Mono 10 font.": "Abre o perfil Clover do Konsole com a fonte DejaVu Sans Mono 10.",
+    "Open the Clover Konsole profile with the JetBrains Mono 10 font.": "Abre o perfil Clover do Konsole com a fonte JetBrains Mono 10.",
     "Open Clover Store (Yogurt)": "Abrir o Clover Store (Yogurt)",
     "Updates center": "Central de atualizações",
     "Repositories": "Repositórios",
@@ -563,8 +563,8 @@ ACTION_PT = {
     "default-apps": ("Aplicativos padrão", "Abre as configurações de Aplicativos Padrão: navegador, e-mail, gerenciador de arquivos e mais.", "Configurações"),
     "terminal": ("Terminal da Sucuri e dos apps", "Escolhe o terminal usado pela Sucuri e por outras ferramentas do Clover: padrão do sistema (x-terminal-emulator), Konsole, Xfce Terminal, LXTerminal, GNOME Terminal, MATE Terminal, Ptyxis, Alacritty, Kitty, Foot, WezTerm ou XTerm. O clover-magic-cmd usa a escolha automaticamente.", "Terminal"),
     "look": ("Estilo do desktop (fontes, ícones, cursores, efeitos)", "Abre as configurações de Estilo do Plasma para ícones, cursores, fontes, decoração de janelas e efeitos. Use Aparência aqui para temas em um clique.", "Configurações"),
-    "fonts": ("Fontes", "Abre as configurações de Fontes (kcm_fonts): muda fontes geral, largura fixa, pequena, barra de ferramentas e menu. O padrão do Clover é Noto Sans 10 e DejaVu Sans Mono 10 em 96 DPI.", "Configurações"),
-    "tipografia": ("Aplicar tipografia aos perfis", "Aplica Noto Sans 10, 96 DPI, hinting leve e RGB subpixel no seu perfil do KDE e do GTK, sem sobrescrever preferências que você já definiu. Use depois de atualizar o sistema ou ao abrir um perfil antigo.", "Sincronizar"),
+    "fonts": ("Fontes", "Abre as configurações de Fontes (kcm_fonts): muda fontes geral, largura fixa, pequena, barra de ferramentas e menu. O padrão do Clover é Inter 10 e JetBrains Mono 10 em 96 DPI.", "Configurações"),
+    "tipografia": ("Aplicar tipografia aos perfis", "Aplica Inter 10, 96 DPI, hinting leve e RGB subpixel no seu perfil do KDE e do GTK, sem sobrescrever preferências que você já definiu. Use depois de atualizar o sistema ou ao abrir um perfil antigo.", "Sincronizar"),
     "hardwareinfo": ("Informações de hardware", "Abre o KInfoCenter: CPU, memória, discos, GPU, rede e dispositivos.", "Info"),
     "services": ("Serviços (init)", "Gerenciador gráfico de serviços: status, iniciar, parar, reiniciar, habilitar ou desabilitar no boot.", "Serviços"),
     "help": ("Helper", "Guia rápido: internet, apps, atualizações, temas, liberdade de init, drivers e instalação.", "Ajuda"),
@@ -641,9 +641,9 @@ Daytime/Nighttime, Noronha, Snowfall e Sugarloaf), no seletor do Trinity e no
 do OpenBox (e o clover-wave é o padrão do Trinity). Os temas CloverBreath
 usam o Coast of Emerald como padrão.
 
-A tipografia é alinhada de propósito: Noto Sans 10 no Qt e no GTK, DejaVu
-Sans Mono 10 no perfil Clover do Konsole, hinting hintslight/RGB e 96 DPI
-em /etc/fonts/conf.d/99-clover-hinting.conf, /etc/gtk-3.0/settings.ini,
+A tipografia é alinhada de propósito: Inter 10 no Qt e no GTK, JetBrains Mono
+10 no perfil Clover do Konsole, hinting hintslight/RGB e 96 DPI
+em /etc/fonts/conf.d/99-clover-hinting.conf, /etc/fonts/conf.d/99-clover-fonts.conf, /etc/gtk-3.0/settings.ini,
 /etc/gtk-4.0/settings.ini e kdeglobals.
 O clover-typography-sync adiciona só as chaves que faltam no perfil.
 

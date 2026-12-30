@@ -753,18 +753,31 @@ fi
 [ "$THEME_OK" -eq 1 ] && ok "Clover Fluent default: Fluent look-and-feel, Kvantum, Aurorae and GTK; Clover Breath (Manjaro Breath original colours) and Breeze remain available (no duplicate Breath entries in KDE)" \
     || fail "Clover Fluent/Clover Breath theme integration incomplete"
 if [ -s packaging/clover-base-config/etc/fonts/conf.d/99-clover-hinting.conf ] \
+    && [ -s packaging/clover-base-config/etc/fonts/conf.d/99-clover-fonts.conf ] \
     && [ -s packaging/clover-base-config/etc/gtk-3.0/settings.ini ] \
     && [ -s packaging/clover-base-config/etc/gtk-4.0/settings.ini ] \
     && [ -s packaging/clover-base-config/usr/share/konsole/Clover.profile ] \
     && grep -q '^DefaultProfile=Clover.profile$' packaging/clover-base-config/etc/skel/.config/konsolerc \
+    && grep -q '^font=Inter,10,' packaging/clover-base-config/etc/skel/.config/kdeglobals \
+    && grep -q '^fixed=JetBrains Mono,10,' packaging/clover-base-config/etc/skel/.config/kdeglobals \
+    && grep -q '^gtk-font-name=Inter 10$' packaging/clover-base-config/etc/gtk-3.0/settings.ini \
+    && grep -q '^gtk-font-name=Inter 10$' packaging/clover-base-config/etc/gtk-4.0/settings.ini \
+    && grep -q '^Font=JetBrains Mono,10,' packaging/clover-base-config/usr/share/konsole/Clover.profile \
+    && grep -q '<family>Inter</family>' packaging/clover-base-config/etc/fonts/conf.d/99-clover-fonts.conf \
+    && grep -q '<family>JetBrains Mono</family>' packaging/clover-base-config/etc/fonts/conf.d/99-clover-fonts.conf \
+    && grep -qx 'fonts-inter' config/layers/00-base-core/packages.list \
+    && grep -qx 'fonts-jetbrains-mono' config/layers/00-base-core/packages.list \
+    && grep -qx 'fonts-inter' config/packages.list \
+    && grep -qx 'fonts-jetbrains-mono' config/packages.list \
     && grep -q '^XftHintStyle=hintslight$' packaging/clover-base-config/etc/skel/.config/kdeglobals \
     && grep -q '^gtk-xft-hintstyle=hintslight$' packaging/clover-base-config/etc/gtk-3.0/settings.ini \
     && grep -q 'breeze-light breeze-dark' packaging/clover-base-config/DEBIAN/preinst \
     && grep -q 'breeze-light breeze-dark' packaging/clover-base-config/DEBIAN/postrm \
     && grep -q '^/etc/fonts/conf.d/99-clover-hinting.conf$' packaging/clover-base-config/DEBIAN/conffiles \
+    && grep -q '^/etc/fonts/conf.d/99-clover-fonts.conf$' packaging/clover-base-config/DEBIAN/conffiles \
     && grep -q '^/etc/gtk-3.0/settings.ini$' packaging/clover-base-config/DEBIAN/conffiles \
     && grep -q '^/etc/gtk-4.0/settings.ini$' packaging/clover-base-config/DEBIAN/conffiles; then
-    ok "typography: fontconfig hinting, global GTK 3/4, KDE/GTK skel keys, Konsole Clover profile and Breeze plasma theme contrast (diverted)"
+    ok "typography: fontconfig hinting and Inter/JetBrains Mono aliases, global GTK 3/4 in Inter, KDE/GTK skel keys, Konsole Clover profile in JetBrains Mono, fonts-inter and fonts-jetbrains-mono in the ISO base layer, and Breeze plasma theme contrast (diverted)"
 else
     fail "typography/Konsole/plasma theme setup incomplete"
 fi
@@ -990,9 +1003,18 @@ def check_embedded(p, src):
     m=re.search(r'data:image/png;base64,([A-Za-z0-9+/=]+)', t)
     assert m, p
     assert base64.b64decode(m.group(1)) == (root/src).read_bytes(), p
+def check_clover_logo_svg(p):
+    # The new logo is a pure vector SVG from the project root (no embedded PNG).
+    assert (root/p).is_file(), p
+    t=(root/p).read_text(encoding='utf-8')
+    ET.fromstring(t)
+    src=Path('clover-logo.svg').read_text(encoding='utf-8')
+    assert t == src, p
+    assert 'viewBox="0 0 512 512"' in t, p
+    assert '<polygon' in t and '#55e2ad' in t and '#0c7464' in t, p
 for n in ('clover-logo.svg','distributor-logo.svg'):
     for base in ('usr/share/icons/hicolor/scalable/apps','usr/share/pixmaps'):
-        check_embedded(f'{base}/{n}', 'usr/share/icons/hicolor/512x512/apps/clover-logo.png')
+        check_clover_logo_svg(f'{base}/{n}')
 for base in ('usr/share/icons/hicolor/scalable/apps',):
     check_embedded(f'{base}/clover-tux.svg', 'usr/share/icons/hicolor/512x512/apps/clover-tux.png')
 for n in ('clover-logo-symbolic.svg','distributor-logo-symbolic.svg'):
@@ -1007,7 +1029,7 @@ for icon in ('clover-help','clover-rescue','clover-install','clover-doctor','clo
         assert (root/f'usr/share/icons/hicolor/{s}x{s}/apps/{icon}.png').is_file(), (icon, s)
 PYS
 then
-    ok "SVG logos: clover-logo/distributor-logo embed clover-logo.png, clover-tux embeds clover-tux.png; no symbolic logo variant (color PNG/SVG only, symbolic start-here names use the color logo); 5 distinct tool icons (clover-center removed)"
+    ok "SVG logos: clover-logo/distributor-logo use the new vector clover-logo.svg from the project root, clover-tux embeds clover-tux.png; no symbolic logo variant (color PNG/SVG only, symbolic start-here names use the color logo); 5 distinct tool icons (clover-center removed)"
 else
     fail "SVG logos missing or wrong (embedded PNG, or symbolic logo variant left)"
 fi
@@ -2208,7 +2230,8 @@ if mkdir -p "$TMP/typo/.config/gtk-3.0" \
     && grep -q '^gtk-theme-name=Clover$' "$TMP/typo/.config/gtk-3.0/settings.ini" \
     && grep -q '^gtk-xft-hintstyle=hintslight$' "$TMP/typo/.config/gtk-3.0/settings.ini" \
     && grep -q '^XftHintStyle=hintslight$' "$TMP/typo/.config/kdeglobals" \
-    && grep -q '^font=Noto Sans' "$TMP/typo/.config/kdeglobals"; then
+    && grep -q '^font=Inter,10' "$TMP/typo/.config/kdeglobals" \
+    && grep -q '^fixed=JetBrains Mono,10' "$TMP/typo/.config/kdeglobals"; then
     ok "clover-typography-sync: adds missing typography/hinting/DPI keys without overwriting user preferences"
 else
     fail "clover-typography-sync did not merge keys correctly"

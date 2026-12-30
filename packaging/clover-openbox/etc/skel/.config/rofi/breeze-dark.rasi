@@ -5,7 +5,7 @@
     accent: #3daee9;
     muted: #a0a6ab;
     urgent: #da4453;
-    font: "Noto Sans 10";
+    font: "Inter 10";
 }
 
 window {

@@ -5,6 +5,7 @@
 QWidget {
     color: #16242f;
     background-color: transparent;
+    font-family: "Inter";
 }
 
 QMainWindow, QDialog, QWidget#mainApp, QWidget#mainApp QWidget,
@@ -38,10 +39,10 @@ QWidget#sidebarApp QTreeView::item {
 QWidget#sidebarApp QListView::item:selected,
 QWidget#sidebarApp QListWidget::item:selected,
 QWidget#sidebarApp QTreeView::item:selected {
-    background-color: #35bfa4;
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #35bfa4, stop:1 #12b174);
     color: #ffffff;
     font-weight: 700;
-    border-left: 3px solid #1f7a6b;
+    border-left: 3px solid #f2b134;
 }
 
 QWidget#sidebarApp QListView::item:hover,
@@ -107,13 +108,13 @@ QPushButton:pressed {
 }
 
 QPushButton:default, QPushButton:focus {
-    background-color: #35bfa4;
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #35bfa4, stop:1 #16a085);
     color: #ffffff;
-    border-color: #35bfa4;
+    border-color: #16a085;
 }
 
 QPushButton:default:hover, QPushButton:focus:hover {
-    background-color: #2aa88f;
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #2cae95, stop:1 #128a73);
 }
 
 QProgressBar {
@@ -127,7 +128,7 @@ QProgressBar {
 }
 
 QProgressBar::chunk {
-    background-color: #35bfa4;
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #35bfa4, stop:0.5 #2f9bd6, stop:1 #12b174);
     border-radius: 7px;
 }
 
@@ -190,4 +191,8 @@ QTreeView::item:selected, QTableView::item:selected {
 
 QListWidget::item:hover, QListView::item:hover {
     background-color: #f0fbf8;
+}
+
+QPlainTextEdit, QTextEdit, QLineEdit {
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
 }

@@ -1070,7 +1070,7 @@ ACTIONS = [
     {
         "id": "fonts",
         "title": "Fonts",
-        "desc": "Opens Font settings (kcm_fonts): change the general, fixed width, small, toolbar and menu fonts. The Clover defaults are Noto Sans 10 and DejaVu Sans Mono 10 at 96 DPI.",
+        "desc": "Opens Font settings (kcm_fonts): change the general, fixed width, small, toolbar and menu fonts. The Clover defaults are Inter 10 and JetBrains Mono 10 at 96 DPI.",
         "cat": "settings",
         "icon": "preferences-desktop-font",
         "badge": "Settings",
@@ -1081,7 +1081,7 @@ ACTIONS = [
     {
         "id": "tipografia",
         "title": "Aplicar tipografia aos perfis",
-        "desc": "Aplica Noto Sans 10, 96 DPI, hinting leve e RGB subpixel no seu perfil do KDE e do GTK, sem sobrescrever preferências que você já definiu. Use depois de atualizar o sistema ou ao abrir um perfil antigo.",
+        "desc": "Aplica Inter 10, 96 DPI, hinting leve e RGB subpixel no seu perfil do KDE e do GTK, sem sobrescrever preferências que você já definiu. Use depois de atualizar o sistema ou ao abrir um perfil antigo.",
         "cat": "settings",
         "icon": "preferences-desktop-font",
         "badge": "Synchronize",
