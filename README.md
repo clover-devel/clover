@@ -40,7 +40,6 @@ Todas as ISOs são offline: instalam sem internet e sem `netinstall`.
 
 - **floatingskies** — fundador e desenvolvedor principal
 - **Gugamineyt13** — cofundador e testador
-- **Narayanls** — testador
 - **Casual Knowledge Group** — divulgação e comunidade no [Fluxer](https://fluxer.gg/EFkj5lJ9)
 
 Veja [Equipe e créditos](docs/creditos.md).

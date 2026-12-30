@@ -40,7 +40,6 @@ Every ISO is offline: installs work without internet and without `netinstall`.
 
 - **floatingskies** — founder and lead developer
 - **Gugamineyt13** — co-founder and tester
-- **Narayanls** — tester
 - **Casual Knowledge Group** — outreach and community on [Fluxer](https://fluxer.gg/EFkj5lJ9)
 
 See [Team and credits](docs/en/creditos.md).

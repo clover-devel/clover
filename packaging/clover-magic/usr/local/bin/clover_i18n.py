@@ -1003,7 +1003,6 @@ A ISO inicia em BIOS e em UEFI.
 
   - floatingskies: fundador e desenvolvedor principal
   - Gugamineyt13: co-fundador e tester
-  - Narayanls: tester
   - Casual Knowledge Group (Fluxer): principal divulgador
 
 Comunidade no Fluxer: https://fluxer.gg/EFkj5lJ9

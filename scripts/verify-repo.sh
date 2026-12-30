@@ -4337,7 +4337,6 @@ else
 fi
 if grep -q 'floatingskies' README.md \
     && grep -q 'Gugamineyt13' README.md \
-    && grep -q 'Narayanls' README.md \
     && grep -q 'Casual Knowledge Group' README.md \
     && grep -q 'https://fluxer.gg/EFkj5lJ9' README.md docs/creditos.md site/index.html site/en/index.html \
     && grep -q 'Gugamineyt13' docs/creditos.md site/index.html site/en/index.html packaging/clover-ui/usr/lib/clover/ui/clover_ui.py \
@@ -4347,7 +4346,7 @@ if grep -q 'floatingskies' README.md \
     && grep -q 'FLUXER_URL' packaging/clover-ui/usr/lib/clover/ui/clover_ui.py \
     && CLOVER_LANG=en python3 packaging/clover-magic/usr/local/bin/clover-help --text credits 2>/dev/null | grep -q 'founder and lead developer' \
     && CLOVER_LANG=pt-BR python3 packaging/clover-magic/usr/local/bin/clover-help --text credits 2>/dev/null | grep -q 'fundador e desenvolvedor principal'; then
-    ok "team credits: floatingskies (founder/lead dev), Gugamineyt13 (co-founder/tester), Narayanls (tester) and Casual Knowledge Group Fluxer link in README, docs, site, Central/UI and clover-help"
+    ok "team credits: floatingskies (founder/lead dev), Gugamineyt13 (co-founder/tester) and Casual Knowledge Group Fluxer link in README, docs, site, Central/UI and clover-help"
 else
     ADAPT_OK=0; fail "team credits missing in docs, site, help or UI"
 fi
