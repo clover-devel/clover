@@ -84,6 +84,13 @@ class ActionSchemaTests(unittest.TestCase):
         self.assertTrue(report["ok"], report["errors"])
         self.assertEqual(report["actions"], 3)
 
+    def test_schema_document_matches_validator(self):
+        schema = actions.schema_document()
+        props = set(schema["$defs"]["action"]["properties"])
+        self.assertEqual(props, actions.ALLOWED_FIELDS)
+        self.assertTrue(set(actions.REQUIRED_FIELDS).issubset(props))
+        self.assertIsInstance(actions.schema_path(), Path)
+
 
 class EditionTests(unittest.TestCase):
     def test_detect_profile_from_env(self):

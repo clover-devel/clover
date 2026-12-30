@@ -91,3 +91,5 @@ grub2-common
 grub-pc-bin
 grub-efi-amd64-bin
 efibootmgr
+systemd-standalone-tmpfiles
+systemd-standalone-sysusers

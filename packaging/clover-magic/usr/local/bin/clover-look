@@ -26,8 +26,10 @@ set -u
 
 # Session mode switch: clover-look session x11|wayland delegates to the
 # reversible SDDM session helper (Plasma X11 stays the default).
-if [ "${1:-}" = "session" ]; then
-    shift
+if [ "${1:-}" = "session" ] || [ "${1:-}" = "x11" ] || [ "${1:-}" = "wayland" ]; then
+    if [ "${1:-}" = "session" ]; then
+        shift
+    fi
     if command -v clover >/dev/null 2>&1; then
         exec clover session "$@"
     elif [ -x /usr/lib/clover/clover-session-mode ]; then
@@ -103,6 +105,7 @@ if [ -z "$MODE" ] || [ "$MODE" = "help" ]; then
         echo "  dark | breath-dark      Clover Dark (base Clover Breath Dark)"
         echo "  breeze | breeze-dark    Breeze Light / Breeze Dark"
         echo "  fluent | fluent-dark    Clover Fluent / Dark (Fluent KDE, Aurorae, icones e GTK com cores Breath)"
+        echo "  session x11|wayland     Alterna a sessao do SDDM (X11 padrao; Wayland opcional)"
         echo "  Aplica em Plasma, Trinity, OpenBox, GTK 2/3/4 (Sucuri, Yogurt e ferramentas) e login (root)"
     else
         echo "clover-look - Clover GNU/Linux look (Clover Light/Dark and Breeze), live"
@@ -112,6 +115,7 @@ if [ -z "$MODE" ] || [ "$MODE" = "help" ]; then
         echo "  dark | breath-dark      Clover Dark (Clover Breath Dark base)"
         echo "  breeze | breeze-dark    Breeze Light / Breeze Dark"
         echo "  fluent | fluent-dark    Clover Fluent / Dark (Fluent KDE, Aurorae, icons and GTK with Breath colours)"
+        echo "  session x11|wayland     Switch the SDDM session (X11 default; Wayland optional)"
         echo "  Applies to Plasma, Trinity, OpenBox, GTK 2/3/4 (Sucuri, Yogurt and tools) and login (root)"
     fi
     exit 0

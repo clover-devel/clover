@@ -92,6 +92,8 @@ grub2-common
 grub-pc-bin
 grub-efi-amd64-bin
 efibootmgr
+systemd-standalone-tmpfiles
+systemd-standalone-sysusers
 linux-image-amd64
 linux-headers-amd64
 initramfs-tools

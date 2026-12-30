@@ -241,7 +241,7 @@ Global options:
 """ + i18n._("Core commands:") + """
   status                  edition, profile, init, kernel and tool status
   edition                 detected edition and profile
-  actions validate|list   validate/list central actions.d JSON packs
+  actions validate|list|schema validate/list central actions.d JSON packs or print the schema
   session status|x11|wayland  SDDM session mode (X11 default, Wayland optional)
   compat status           elogind/tmpfiles/sysusers ecosystem readiness
 
@@ -446,8 +446,21 @@ def cmd_actions(opts, args, _out):
                 print("%-28s %s" % (item["id"], item["title"]))
         return ExitCode.OK
 
+    if sub == "schema":
+        try:
+            schema = actions_mod.schema_document()
+        except actions_mod.ActionPackError as exc:
+            if opts["json"]:
+                _print_json({"ok": False, "error": str(exc)})
+            else:
+                print("clover actions: %s" % exc, file=sys.stderr)
+            return ExitCode.FAIL
+        if opts["json"] or True:
+            _print_json(schema)
+        return ExitCode.OK
+
     if sub != "validate":
-        print("clover actions: unknown subcommand: %s (use validate, list or dirs)" % sub,
+        print("clover actions: unknown subcommand: %s (use validate, list, dirs or schema)" % sub,
               file=sys.stderr)
         return ExitCode.USAGE
 

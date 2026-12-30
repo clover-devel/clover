@@ -23,6 +23,7 @@ CATEGORIES = (
 PROFILES = (
     "desktop", "summit", "server", "netinstall",
     "trinity", "openbox", "summit-trinity", "summit-openbox",
+    "lite", "summit-lite",
 )
 REQUIRED_FIELDS = ("id", "title", "desc")
 ALLOWED_FIELDS = {
@@ -139,6 +140,33 @@ def validate_action_pack(data, source="<memory>", categories=None, profiles=None
                     errors.append("%s[%d]: duplicate id '%s'" % (source, index, action_id))
                 seen.add(action_id)
     return errors
+
+
+def schema_path():
+    """Return the installed or repository path of the action pack schema."""
+    candidates = [
+        Path("/usr/share/clover/schemas/actions-pack.schema.json"),
+    ]
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        candidates.append(parent / "share" / "clover" / "schemas" / "actions-pack.schema.json")
+        candidates.append(parent / "packaging" / "clover-core" / "usr" / "share"
+                          / "clover" / "schemas" / "actions-pack.schema.json")
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    return None
+
+
+def schema_document():
+    """Load the JSON Schema document (raises ActionPackError if missing)."""
+    path = schema_path()
+    if path is None:
+        raise ActionPackError("actions schema file not found")
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ActionPackError("cannot load actions schema: %s" % exc) from exc
 
 
 def load_pack(path):
