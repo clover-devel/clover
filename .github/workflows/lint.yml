@@ -124,15 +124,17 @@ jobs:
           set -euo pipefail
           count=0
           listing="$RUNNER_TEMP/deb-contents.list"
+          cur="$(sed -n 's/^CLOVER_VERSION="\(.*\)"$/\1/p' VERSION | head -n 1)"
+          [ -n "$cur" ]
           for deb in "$RUNNER_TEMP"/pkgs/*.deb; do
             pkg="$(dpkg-deb -f "$deb" Package)"
             ver="$(dpkg-deb -f "$deb" Version)"
             arch="$(dpkg-deb -f "$deb" Architecture)"
-            [ -n "$pkg" ] && [ "$ver" = "26.12.40" ] && [ -n "$arch" ]
+            [ -n "$pkg" ] && [ "$ver" = "$cur" ] && [ -n "$arch" ]
             dpkg-deb -c "$deb" > "$listing"
             while IFS= read -r cf; do
               [ -z "$cf" ] && continue
-              grep -qxF ".$cf" "$listing"
+              awk '{print $NF}' "$listing" | grep -qxF ".$cf"
             done < <(dpkg-deb -I "$deb" conffiles 2>/dev/null || true)
             count=$((count + 1))
           done
@@ -143,10 +145,11 @@ jobs:
           deb="$(ls "$RUNNER_TEMP"/pkgs/clover-core_*.deb)"
           listing="$RUNNER_TEMP/clover-core.list"
           dpkg-deb -c "$deb" > "$listing"
-          grep -qxF './usr/local/bin/clover' "$listing"
-          grep -qxF './usr/lib/clover/libclover.sh' "$listing"
-          grep -qxF './usr/lib/clover/clover_core/cli.py' "$listing"
-          grep -qxF './usr/share/man/man8/clover.8' "$listing"
+          awk '{print $NF}' "$listing" > "$RUNNER_TEMP/clover-core.paths"
+          grep -qxF './usr/local/bin/clover' "$RUNNER_TEMP/clover-core.paths"
+          grep -qxF './usr/lib/clover/libclover.sh' "$RUNNER_TEMP/clover-core.paths"
+          grep -qxF './usr/lib/clover/clover_core/cli.py' "$RUNNER_TEMP/clover-core.paths"
+          grep -qxF './usr/share/man/man8/clover.8' "$RUNNER_TEMP/clover-core.paths"
       - name: Old and new packaging layers stay consistent
         run: |
           set -euo pipefail
