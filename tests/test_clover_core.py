@@ -368,6 +368,61 @@ class LayerCompositionTests(unittest.TestCase):
         self.assertEqual(len(pkgs), len(set(pkgs)))
 
 
+class SecurityPhase3Tests(unittest.TestCase):
+    def test_firejail_profiles_and_action_pack(self):
+        profiles = REPO_ROOT / "packaging" / "clover-core" / "etc" / "firejail"
+        for name in ("clover-firefox-esr.profile", "clover-chromium.profile",
+                     "clover-thunderbird.profile"):
+            text = (profiles / name).read_text(encoding="utf-8")
+            self.assertIn("include /etc/firejail/default.profile", text)
+            self.assertIn("netfilter", text)
+            self.assertIn("caps.drop all", text)
+        pack = (REPO_ROOT / "packaging" / "clover-magic" / "usr" / "share"
+                / "clover" / "central" / "actions.d" / "60-clover-sandbox.json")
+        report = actions.validate_action_file(pack)
+        self.assertTrue(report["ok"], report["errors"])
+        self.assertGreaterEqual(report["actions"], 2)
+
+    def test_hardening_tool_status_and_dry_run(self):
+        tool = (REPO_ROOT / "packaging" / "clover-core" / "usr" / "local" / "bin"
+                / "clover-hardening")
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, CLOVER_ROOT=tmp, CLOVER_PROFILE="server",
+                       CLOVER_LANG="en", PYTHONDONTWRITEBYTECODE="1")
+            proc = subprocess.run([sys.executable, str(tool), "apply", "--dry-run", "--json"],
+                                  capture_output=True, text=True, env=env, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            data = json.loads(proc.stdout)
+            self.assertTrue(data["ok"])
+            self.assertTrue(data["dry_run"])
+            self.assertTrue(any("99-clover-hardening.conf" in item for item in data["actions"]))
+            self.assertFalse((Path(tmp) / "etc/sysctl.d/99-clover-hardening.conf").exists())
+            proc = subprocess.run([sys.executable, str(tool), "status", "--json"],
+                                  capture_output=True, text=True, env=env, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            status = json.loads(proc.stdout)["data"]
+            self.assertEqual(status["profile"], "server")
+            self.assertIn("sysctl_values", status)
+
+    def test_sandbox_tool_and_profile_integration(self):
+        tool = (REPO_ROOT / "packaging" / "clover-core" / "usr" / "local" / "bin"
+                / "clover-sandbox")
+        env = dict(os.environ, CLOVER_LANG="en", PYTHONDONTWRITEBYTECODE="1")
+        proc = subprocess.run([sys.executable, str(tool), "status", "--json"],
+                              capture_output=True, text=True, env=env, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)["data"]
+        self.assertTrue(all(item["present"] for item in data["profiles"]))
+        proc = subprocess.run([sys.executable, str(tool), "run", "firefox-esr",
+                               "--dry-run"], capture_output=True, text=True, env=env, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("firejail --profile=", proc.stdout)
+        profile_tool = (REPO_ROOT / "packaging" / "clover-magic" / "usr" / "local"
+                        / "bin" / "clover-profile").read_text(encoding="utf-8")
+        self.assertIn('"sandbox"', profile_tool)
+        self.assertIn("clover-sandbox", profile_tool)
+
+
 class BootThemeTests(unittest.TestCase):
     """GRUB (EndeavourOS layout + Coast of Emerald + Clover logo) and Plymouth."""
 

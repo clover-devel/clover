@@ -12,6 +12,7 @@ packages from the official Clover, Devuan and Debian repositories.
   musician   audio production (Ardour, Audacity, JACK, LV2 plugins)
   gamer      gaming kit, Wine, GameMode, Vulkan and native SysVinit tuning
   infra      sysadmin and network tools (Clover Server is the server OS)
+  sandbox    optional Firejail profiles for browsers on X11
 
 Usage:
   clover-profile --list             list profiles
@@ -112,6 +113,16 @@ PROFILES = {
             ["/usr/local/bin/clover-gaming", "apply"],
         ],
     },
+    "sandbox": {
+        "title": "Sandboxed browsers",
+        "title_pt": "Navegadores isolados",
+        "desc": "Firejail profiles for Firefox ESR, Chromium and Thunderbird on X11 (optional).",
+        "desc_pt": "Perfis Firejail para Firefox ESR, Chromium e Thunderbird no X11 (opcional).",
+        "pkgs": ["firejail"],
+        "post": [
+            ["/usr/local/bin/clover-sandbox", "enable"],
+        ],
+    },
     "infra": {
         "title": "Infrastructure and network",
         "title_pt": "Infraestrutura e redes",
@@ -125,7 +136,7 @@ PROFILES = {
     },
 }
 
-ORDER = ("student", "developer", "office", "musician", "gamer", "infra")
+ORDER = ("student", "developer", "office", "musician", "gamer", "infra", "sandbox")
 
 
 def lang_pt():

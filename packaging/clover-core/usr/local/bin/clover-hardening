@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Clover GNU/Linux - clover-hardening
+
+Automatic security baseline for Clover Summit and Clover Server editions.
+
+  clover-hardening status [--json]
+  clover-hardening apply [--dry-run] [--json]
+  clover-hardening apply --force
+
+What apply does:
+  - installs the hardened sysctl profile (dmesg/kptr/ptrace, rp_filter,
+    syncookies, redirects, ASLR and protected links/hardlinks)
+  - configures fail2ban for SSH when fail2ban is installed
+  - applies sensible UFW defaults (deny incoming, allow outgoing, allow SSH)
+  - saves an applied state file in /etc/clover/hardening
+"""
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+VERSION = "27.01.7~alfa"
+SYSCTL_SYS = [
+    ("kernel.dmesg_restrict", 1),
+    ("kernel.kptr_restrict", 2),
+    ("kernel.yama.ptrace_scope", 1),
+    ("kernel.randomize_va_space", 2),
+    ("fs.protected_hardlinks", 1),
+    ("fs.protected_symlinks", 1),
+    ("fs.protected_fifos", 1),
+    ("fs.protected_regular", 2),
+    ("net.ipv4.conf.all.rp_filter", 1),
+    ("net.ipv4.conf.default.rp_filter", 1),
+    ("net.ipv4.tcp_syncookies", 1),
+    ("net.ipv4.conf.all.accept_redirects", 0),
+    ("net.ipv4.conf.default.accept_redirects", 0),
+    ("net.ipv6.conf.all.accept_redirects", 0),
+    ("net.ipv4.conf.all.send_redirects", 0),
+    ("net.ipv4.conf.all.accept_source_route", 0),
+    ("net.ipv4.conf.default.accept_source_route", 0),
+    ("net.ipv4.icmp_echo_ignore_broadcasts", 1),
+    ("net.ipv6.conf.all.accept_ra", 0),
+]
+
+SYSCTL_CONTENT = (
+    "# Clover GNU/Linux - hardening baseline (Summit and Server editions)\n"
+    "# Managed by clover-hardening. Local overrides belong in a later file.\n"
+    + "".join("%s = %s\n" % (key, value) for key, value in SYSCTL_SYS)
+)
+
+FAIL2BAN_CONTENT = (
+    "# Clover GNU/Linux - SSH brute-force protection (fail2ban, SysVinit)\n"
+    "[sshd]\n"
+    "enabled = true\n"
+    "port = ssh\n"
+    "filter = sshd\n"
+    "logpath = /var/log/auth.log\n"
+    "maxretry = 5\n"
+    "findtime = 10m\n"
+    "bantime = 1h\n"
+    "banaction = iptables-multiport\n"
+)
+
+
+def language_pt():
+    lang = os.environ.get("CLOVER_LANG", "").strip().lower()
+    if not lang:
+        cfg = Path(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))) / "clover" / "language"
+        try:
+            if cfg.is_file():
+                lang = cfg.read_text(encoding="utf-8").strip().lower()
+        except OSError:
+            pass
+    return lang.startswith("pt")
+
+
+def t(en, pt):
+    return pt if language_pt() else en
+
+
+def root_dir():
+    return Path(os.environ.get("CLOVER_ROOT", "/"))
+
+
+def asset(name, root):
+    candidates = []
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        candidates.append(parent / "share" / "clover" / "hardening" / name)
+        candidates.append(parent / "packaging" / "clover-core" / "usr" / "share"
+                          / "clover" / "hardening" / name)
+    candidates.append(root / "usr" / "share" / "clover" / "hardening" / name)
+    candidates.append(Path("/usr/share/clover/hardening") / name)
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    return None
+
+
+def detect_profile(root):
+    env = os.environ.get("CLOVER_PROFILE") or os.environ.get("CLOVER_EDITION")
+    if env:
+        return env.strip().lower()
+    for rel in ("etc/clover-release", "etc/os-release", "etc/clover/edition"):
+        path = root / rel
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace").lower()
+        except OSError:
+            continue
+        for name in ("summit", "server", "lite", "trinity", "openbox"):
+            if name in text:
+                return name
+    return "desktop"
+
+
+def which_in_root_or_host(name, root):
+    for base in (root / "usr/sbin", root / "usr/bin", root / "sbin", root / "bin"):
+        cand = base / name
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return str(cand)
+    return shutil.which(name)
+
+
+def run_cmd(argv, dry_run, actions):
+    actions.append(" ".join(shlex.quote(item) for item in argv))
+    if dry_run:
+        return 0
+    try:
+        proc = subprocess.run(argv, capture_output=True, text=True, check=False, timeout=60)
+        return proc.returncode
+    except (OSError, subprocess.SubprocessError):
+        return 1
+
+
+def sysctl_value(key):
+    path = Path("/proc/sys") / key.replace(".", "/")
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+
+
+def collect_status(root):
+    sysctl_file = root / "etc/sysctl.d/99-clover-hardening.conf"
+    f2b_file = root / "etc/fail2ban/jail.d/99-clover-ssh.local"
+    ufw_bin = which_in_root_or_host("ufw", root)
+    fail2ban_bin = which_in_root_or_host("fail2ban-client", root)
+    ufw_status = ""
+    if ufw_bin:
+        try:
+            proc = subprocess.run([ufw_bin, "status"], capture_output=True, text=True,
+                                  check=False, timeout=15)
+            ufw_status = (proc.stdout or proc.stderr or "").strip().splitlines()[0] if (proc.stdout or proc.stderr) else ""
+        except (OSError, subprocess.SubprocessError):
+            ufw_status = "unknown"
+    values = {}
+    for key, expected in SYSCTL_SYS:
+        values[key] = {"expected": expected, "actual": sysctl_value(key)}
+    return {
+        "version": VERSION,
+        "profile": detect_profile(root),
+        "sysctl_file": str(sysctl_file),
+        "sysctl_present": sysctl_file.is_file(),
+        "sysctl_values": values,
+        "fail2ban_config": str(f2b_file),
+        "fail2ban_config_present": f2b_file.is_file(),
+        "fail2ban_installed": bool(fail2ban_bin),
+        "ufw_installed": bool(ufw_bin),
+        "ufw_status": ufw_status,
+        "state_file": str(root / "etc/clover/hardening"),
+        "state_present": (root / "etc/clover/hardening").is_file(),
+    }
+
+
+def write_if_changed(path, content, dry_run, actions):
+    rel = str(path)
+    if path.is_file():
+        try:
+            if path.read_text(encoding="utf-8", errors="replace") == content:
+                return False
+        except OSError:
+            pass
+    actions.append("write %s" % rel)
+    if not dry_run:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        try:
+            os.chmod(path, 0o644)
+        except OSError:
+            pass
+    return True
+
+
+def cmd_status(opts, root):
+    data = collect_status(root)
+    if opts["json"]:
+        print(json.dumps({"ok": True, "data": data}, ensure_ascii=False, indent=2))
+        return 0
+    if opts["quiet"]:
+        return 0
+    print("Clover hardening (%s)" % data["profile"])
+    print("  sysctl:   %s" % ("configured" if data["sysctl_present"] else "not configured"))
+    print("  fail2ban: %s" % ("configured" if data["fail2ban_config_present"] else "not configured"))
+    print("  ufw:      %s" % (data["ufw_status"] or ("installed" if data["ufw_installed"] else "not installed")))
+    print("  state:    %s" % ("applied" if data["state_present"] else "not applied"))
+    return 0
+
+
+def cmd_apply(opts, root):
+    if os.geteuid() != 0 and not opts["dry_run"] and not os.environ.get("CLOVER_ROOT"):
+        print(t("ERROR: root is required (run: sudo clover-hardening apply)",
+                "ERRO: precisa ser root (rode: sudo clover-hardening apply)"), file=sys.stderr)
+        return 4
+    profile = detect_profile(root)
+    if profile == "desktop" and not opts["force"] and not opts["dry_run"]:
+        # Explicit call on Desktop is allowed, but automatic calls are gated by
+        # the release packages. Keep applying when the admin asks for it.
+        pass
+    actions = []
+    sysctl_content = SYSCTL_CONTENT
+    f2b_content = FAIL2BAN_CONTENT
+    src_sysctl = asset("99-clover-hardening.conf", root)
+    if src_sysctl:
+        try:
+            sysctl_content = src_sysctl.read_text(encoding="utf-8")
+        except OSError:
+            pass
+    src_f2b = asset("fail2ban-ssh.local", root)
+    if src_f2b:
+        try:
+            f2b_content = src_f2b.read_text(encoding="utf-8")
+        except OSError:
+            pass
+
+    sysctl_path = root / "etc/sysctl.d/99-clover-hardening.conf"
+    write_if_changed(sysctl_path, sysctl_content, opts["dry_run"], actions)
+
+    # Apply sysctl now when running on the real system.
+    if root == Path("/") and shutil.which("sysctl") and not opts["dry_run"]:
+        run_cmd(["sysctl", "-q", "-p", str(sysctl_path)], False, actions)
+
+    # fail2ban SSH jail (only effective when the package is installed).
+    if which_in_root_or_host("fail2ban-client", root) or (root / "etc/fail2ban").is_dir() or opts["dry_run"]:
+        write_if_changed(root / "etc/fail2ban/jail.d/99-clover-ssh.local",
+                         f2b_content, opts["dry_run"], actions)
+
+    # Sensible UFW defaults. Skip in chroot/containers where netfilter is off.
+    ufw_bin = which_in_root_or_host("ufw", root)
+    if ufw_bin:
+        live_ufw = root == Path("/") and not Path("/run/systemd/system").exists()
+        run_cmd([ufw_bin, "default", "deny", "incoming"], opts["dry_run"], actions)
+        run_cmd([ufw_bin, "default", "allow", "outgoing"], opts["dry_run"], actions)
+        run_cmd([ufw_bin, "allow", "OpenSSH"], opts["dry_run"], actions)
+        if live_ufw and not opts["dry_run"]:
+            run_cmd([ufw_bin, "--force", "enable"], False, actions)
+    else:
+        actions.append("ufw not installed (install ufw to apply firewall rules)")
+
+    state_path = root / "etc/clover/hardening"
+    if not opts["dry_run"]:
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        state_path.write_text(
+            "edition=%s\nversion=%s\nsysctl=%s\nfail2ban=%s\nufw=%s\n" % (
+                profile, VERSION, sysctl_path, root / "etc/fail2ban/jail.d/99-clover-ssh.local",
+                "configured" if ufw_bin else "not-installed"),
+            encoding="utf-8",
+        )
+    if opts["json"]:
+        print(json.dumps({"ok": True, "profile": profile, "dry_run": opts["dry_run"],
+                          "actions": actions}, ensure_ascii=False, indent=2))
+    elif not opts["quiet"]:
+        for action in actions:
+            print(action)
+        print(t("Hardening baseline applied for %s." % profile,
+                "Linha de base de hardening aplicada para %s." % profile))
+    return 0
+
+
+def usage():
+    print("""Usage: clover-hardening [status|apply] [--dry-run] [--json] [--quiet]
+
+  status   show hardening state (sysctl, fail2ban, ufw, state file)
+  apply    apply the Summit/Server hardening baseline (needs root)
+""")
+
+
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    opts = {"json": False, "dry_run": False, "quiet": False, "force": False, "text": False}
+    cmd = None
+    for arg in args:
+        if arg == "--json":
+            opts["json"] = True
+        elif arg == "--dry-run":
+            opts["dry_run"] = True
+        elif arg in ("--quiet", "-q"):
+            opts["quiet"] = True
+        elif arg == "--force":
+            opts["force"] = True
+        elif arg in ("--text",):
+            opts["text"] = True
+        elif arg in ("-h", "--help"):
+            usage()
+            return 0
+        elif arg in ("--version", "-V"):
+            print("clover-hardening %s" % VERSION)
+            return 0
+        elif arg in ("status", "apply"):
+            cmd = arg
+        else:
+            print("clover-hardening: unknown argument: %s" % arg, file=sys.stderr)
+            return 2
+    root = root_dir()
+    if cmd == "apply":
+        return cmd_apply(opts, root)
+    return cmd_status(opts, root)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

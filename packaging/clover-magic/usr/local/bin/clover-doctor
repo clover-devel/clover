@@ -671,6 +671,28 @@ else
     warn "Thermal tuning missing (install clover-power)."
 fi
 
+# --- Hardening audit (Summit and Server baseline) ---
+if [ -f /etc/sysctl.d/99-clover-hardening.conf ]; then
+    ok "Hardening baseline present (/etc/sysctl.d/99-clover-hardening.conf)."
+else
+    warn "Hardening baseline not applied (run: sudo clover-hardening apply)."
+fi
+if [ -f /etc/fail2ban/jail.d/99-clover-ssh.local ]; then
+    ok "Hardening: fail2ban SSH jail configured (/etc/fail2ban/jail.d/99-clover-ssh.local)."
+elif command -v fail2ban-client >/dev/null 2>&1; then
+    warn "fail2ban is installed but the Clover SSH jail is missing (run: sudo clover-hardening apply)."
+fi
+if command -v ufw >/dev/null 2>&1; then
+    UFW_STATE="$(ufw status 2>/dev/null | head -n 1 || true)"
+    case "$UFW_STATE" in
+        *active*) ok "Hardening: UFW firewall active ($UFW_STATE)." ;;
+        *) warn "Hardening: UFW installed but not active (run: sudo clover-hardening apply)." ;;
+    esac
+fi
+if [ -f /etc/clover/hardening ]; then
+    ok "Hardening: Clover baseline applied for this edition (/etc/clover/hardening)."
+fi
+
 # --- Output ---
 OUT="$(sanitize "$OUT")"
 if lang_is_pt && command -v python3 >/dev/null 2>&1; then

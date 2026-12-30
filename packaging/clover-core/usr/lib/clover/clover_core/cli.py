@@ -76,6 +76,8 @@ MODULES = {
     "themes": "clover-themes",
     "conky": "clover-conky",
     "safety": "clover-safety",
+    "hardening": "clover-hardening",
+    "sandbox": "clover-sandbox",
     "server": "clover-server",
     "desktop-sync": "clover-desktop-sync",
     "terminal": "clover-terminal",
@@ -117,7 +119,10 @@ TOOL_TEXT_FLAGS = {
     "clover-backup": True,
     "clover-rescue": True,
     "clover-server": True,
+    "clover-hardening": True,
+    "clover-sandbox": True,
 }
+TOOL_JSON_FLAGS = {"clover-hardening", "clover-sandbox"}
 
 TEXT_FLAGS = ("--help", "-h", "--version", "-V", "--json", "--dry-run", "--text",
               "--quiet", "-q", "--fun", "--no-color")
@@ -249,7 +254,7 @@ Module commands (route to the legacy tools, same flags and exit codes):
   init power thermal doctor services look zram snapshot update welcome
   settings central hardware firewall apparmor enterprise backup migrate
   profile dev rescue manual am store yogurt sound themes conky safety
-  server desktop-sync terminal init-gui doctor-gui store-gui
+  hardening sandbox server desktop-sync terminal init-gui doctor-gui store-gui
 
 Examples:
   clover doctor --text
@@ -527,6 +532,8 @@ def _tool_flags(tool, opts, args):
     flags = []
     if opts["dry_run"]:
         flags.append("--dry-run")
+    if opts["json"] and tool in TOOL_JSON_FLAGS:
+        flags.append("--json")
     if opts["text"] and TOOL_TEXT_FLAGS.get(tool, True):
         if tool == "clover-services" and args[:1] == ["status"] and len(args) == 1:
             pass
