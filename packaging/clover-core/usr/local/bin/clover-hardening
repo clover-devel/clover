@@ -23,7 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "27.01.7~alfa"
+VERSION = "27.01.9~alfa"
 SYSCTL_SYS = [
     ("kernel.dmesg_restrict", 1),
     ("kernel.kptr_restrict", 2),

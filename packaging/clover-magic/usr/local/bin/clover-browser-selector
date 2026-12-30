@@ -13,7 +13,7 @@ import threading
 from pathlib import Path
 
 APP_NAME = "Clover Browser Selector"
-APP_VERSION = "27.01.7~alfa"
+APP_VERSION = "27.01.9~alfa"
 
 try:
     import gi

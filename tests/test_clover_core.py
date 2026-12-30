@@ -150,7 +150,7 @@ class CliTests(unittest.TestCase):
         proc = self.run_cli("version", "--json")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
-        self.assertEqual(data["version"], "27.01.7~alfa")
+        self.assertEqual(data["version"], "27.01.9~alfa")
         self.assertEqual(data["schema"], 1)
 
     def test_status_json_desktop(self):
@@ -645,7 +645,7 @@ class ReleasePhase6Tests(unittest.TestCase):
     def test_lite_release_controls_and_summary(self):
         for rel in ("clover-lite-release", "clover-summit-lite-release"):
             control = (REPO_ROOT / "packaging" / rel / "DEBIAN/control").read_text(encoding="utf-8")
-            self.assertIn("Version: 27.01.7~alfa", control)
+            self.assertIn("Version: 27.01.9~alfa", control)
             self.assertIn("Provides: clover-release", control)
             self.assertIn("clover-trinity", control)
             self.assertIn("clover-openbox", control)
@@ -762,7 +762,7 @@ class BootThemeTests(unittest.TestCase):
     def test_plymouth_wiring(self):
         control = (self.PLY / "DEBIAN" / "control").read_text()
         self.assertIn("Package: clover-plymouth", control)
-        self.assertIn("Version: 27.01.7~alfa", control)
+        self.assertIn("Version: 27.01.9~alfa", control)
         self.assertIn("Depends: plymouth", control)
         chroot = (REPO_ROOT / "scripts" / "02-chroot-setup.sh").read_text()
         self.assertIn("clover-plymouth_*.deb", chroot)

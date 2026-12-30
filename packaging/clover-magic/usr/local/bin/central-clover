@@ -86,7 +86,7 @@ except Exception:  # pragma: no cover - clover-core is optional at runtime
     clover_actions_schema = None
 
 APP_NAME = "Sucuri"
-APP_VERSION = "27.01.7~alfa"
+APP_VERSION = "27.01.9~alfa"
 MAGIC = "/usr/local/bin/clover-magic-cmd"
 DOCTOR = "/usr/local/bin/clover-doctor"
 SERVICES = "/usr/local/bin/clover-services"

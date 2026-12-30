@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "27.01.7~alfa"
+VERSION = "27.01.9~alfa"
 DEFAULT_DIR = "/var/lib/clover/presnapshots"
 DEFAULT_KEEP = 10
 

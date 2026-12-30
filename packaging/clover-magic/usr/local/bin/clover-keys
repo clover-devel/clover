@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "27.01.7~alfa"
+VERSION = "27.01.9~alfa"
 
 SHORTCUTS = [
     {"keys": "Super+/", "action": "Clover keyboard shortcuts", "command": "/usr/local/bin/clover-keys --popup"},
