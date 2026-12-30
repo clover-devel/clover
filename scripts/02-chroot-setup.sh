@@ -172,10 +172,18 @@ if [ "$CLOVER_DESKTOP" = "1" ] && [ "$CLOVER_EDITION" != "netinstall" ]; then
         trinity)
             LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-dotfiles_*.deb /tmp/clover-trinity_*.deb"
             LOCAL_PKGS="$LOCAL_PKGS clover-dotfiles clover-trinity"
+            if [ "$CLOVER_EDITION" = "lite" ] || [ "$CLOVER_EDITION" = "summit-lite" ]; then
+                LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-openbox_*.deb"
+                LOCAL_PKGS="$LOCAL_PKGS clover-openbox"
+            fi
             ;;
         openbox)
             LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-dotfiles_*.deb /tmp/clover-openbox_*.deb"
             LOCAL_PKGS="$LOCAL_PKGS clover-dotfiles clover-openbox"
+            if [ "$CLOVER_EDITION" = "lite" ] || [ "$CLOVER_EDITION" = "summit-lite" ]; then
+                LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-trinity_*.deb"
+                LOCAL_PKGS="$LOCAL_PKGS clover-trinity"
+            fi
             ;;
         *)
             LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-desktop_*.deb"
@@ -196,6 +204,8 @@ case "$CLOVER_EDITION" in
     summit-trinity) REL_PKG="clover-summit-trinity-release" ;;
     openbox) REL_PKG="clover-openbox-release" ;;
     summit-openbox) REL_PKG="clover-summit-openbox-release" ;;
+    lite) REL_PKG="clover-lite-release" ;;
+    summit-lite) REL_PKG="clover-summit-lite-release" ;;
 esac
 if [ -n "${REL_PKG:-}" ]; then
     LOCAL_DEBS="$LOCAL_DEBS /tmp/${REL_PKG}_*.deb"
@@ -237,7 +247,7 @@ if [ "$CLOVER_EDITION" != "netinstall" ]; then
     log "Calamares: selecao de pacotes do netinstall desativada nesta edicao."
 fi
 case "$CLOVER_EDITION" in
-    trinity|summit-trinity|openbox|summit-openbox)
+    trinity|summit-trinity|openbox|summit-openbox|lite|summit-lite)
         # TDM/LightDM sao configurados pelo pos-instalacao; o modulo
         # displaymanager so conhece SDDM (KDE) e nao roda nas edicoes Lite.
         if [ -f "$CAL_SET" ]; then
@@ -291,6 +301,20 @@ if [ "$CLOVER_DESKTOP" = "1" ]; then
             ;;
     esac
 fi
+# Unified Lite editions: Trinity and OpenBox are both available offline.
+# The login screen lists both sessions; CLOVER_DESKTOP_ENV selects the default.
+if [ "$CLOVER_EDITION" = "lite" ] || [ "$CLOVER_EDITION" = "summit-lite" ]; then
+    [ -s "$CHROOT_DIR/usr/share/xsessions/clover-trinity.desktop" ] \
+        || die "Sessao clover-trinity.desktop ausente na edicao Lite unificada."
+    [ -s "$CHROOT_DIR/usr/share/xsessions/clover-openbox.desktop" ] \
+        || die "Sessao clover-openbox.desktop ausente na edicao Lite unificada."
+    mkdir -p "$CHROOT_DIR/etc/clover"
+    printf 'trinity\nopenbox\n' > "$CHROOT_DIR/etc/clover/lite-environments"
+    printf '%s\n' "${CLOVER_DESKTOP_ENV:-trinity}" > "$CHROOT_DIR/etc/clover/desktop-env"
+    chmod 0644 "$CHROOT_DIR/etc/clover/lite-environments" "$CHROOT_DIR/etc/clover/desktop-env"
+    log "Lite unificada: Trinity e OpenBox disponiveis offline (ambiente padrao: ${CLOVER_DESKTOP_ENV:-trinity}; troque no login ou use CLOVER_DESKTOP_ENV=openbox)."
+fi
+
 # Catalogo AppStream da Loja (Discover): so no Desktop/Summit (nao no Netinstall enxuto).
 if [ "$CLOVER_DESKTOP" = "1" ] && [ "$CLOVER_EDITION" != "netinstall" ]; then
     log "Baixando o catalogo AppStream da Loja (Discover)..."

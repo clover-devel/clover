@@ -38,6 +38,15 @@ LOG_DIR="$CLOVER_WORK/logs"
 
 log() { printf '\033[1;34m[clover]\033[0m %s\n' "$*"; }
 
+# --- Build reproduzível: SOURCE_DATE_EPOCH fixo (git HEAD por padrão) ---
+if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+    SOURCE_DATE_EPOCH="$(git -C "$REPO_ROOT" log -1 --format=%ct 2>/dev/null || date +%s)"
+fi
+export SOURCE_DATE_EPOCH
+export LC_ALL=C TZ=UTC
+umask 022
+log "Build reproduzível: SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH"
+
 # --- Verificação de root ---
 if [ "$(id -u)" -ne 0 ]; then
     echo "ERRO: o build precisa de root (debootstrap, chroot e montagens)." >&2

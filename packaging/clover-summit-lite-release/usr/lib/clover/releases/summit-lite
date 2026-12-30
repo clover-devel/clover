@@ -1,0 +1,10 @@
+# Clover Summit Lite release identity
+EDITION="summit-lite"
+EDITION_NAME="Clover Summit Lite"
+EDITION_KIND="LTS"
+PROFILE="summit-lite"
+DISTRIB_ID="Clover"
+DESKTOP="1"
+SERVER="0"
+LTS="1"
+DESKTOP_ENV="trinity"

@@ -11,6 +11,11 @@
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
+if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+    SOURCE_DATE_EPOCH="$(git -C "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" log -1 --format=%ct 2>/dev/null || date +%s)"
+fi
+export SOURCE_DATE_EPOCH LC_ALL=C TZ=UTC
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 WORK_DIR="${CLOVER_WORK:-/tmp/clover-build}"
@@ -62,6 +67,9 @@ for pkgdir in "$REPO_ROOT"/packaging/*/; do
     # Installed-Size real (em KiB), sem contar o próprio DEBIAN.
     size_kb="$(du -sk --exclude=DEBIAN "$stage" | cut -f1)"
     sed -i "s/^Installed-Size:.*/Installed-Size: $size_kb/" "$stage/DEBIAN/control"
+
+    # Timestamps consistentes para pacotes reproduzíveis (SOURCE_DATE_EPOCH).
+    find "$stage" -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} + 2>/dev/null || true
 
     out="$OUT_DIR/${pkg}_${version}_${arch}.deb"
     dpkg-deb --root-owner-group --build "$stage" "$out" >/dev/null

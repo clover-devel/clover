@@ -13,6 +13,10 @@
 #   config/layers/20-headless-server       Servermaster (headless)
 #   config/layers/25-netinstall            Netinstall live environment
 #
+# Unified Lite editions compose 20-de-trinity + 20-de-openbox (both offline):
+#   lite          current kernel + Trinity + OpenBox
+#   summit-lite   LTS kernel + Trinity + OpenBox
+#
 # Usage:
 #   scripts/compose-edition.sh <edition>                print the composed list
 #   scripts/compose-edition.sh <edition> --check        compare with the
@@ -30,7 +34,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 LAYERS_DIR="$REPO_ROOT/config/layers"
 EDITIONS_DIR="$REPO_ROOT/config/editions"
 
-EDITIONS=(desktop summit server netinstall trinity summit-trinity openbox summit-openbox)
+EDITIONS=(desktop summit server netinstall trinity summit-trinity openbox summit-openbox lite summit-lite)
 
 die() { echo "compose-edition: $*" >&2; exit 1; }
 

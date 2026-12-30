@@ -584,6 +584,82 @@ class UXPhase5Tests(unittest.TestCase):
         self.assertIn("libreoffice-writer", proc.stdout)
 
 
+class ReleasePhase6Tests(unittest.TestCase):
+    def test_unified_lite_editions_and_aliases(self):
+        compose = REPO_ROOT / "scripts" / "compose-edition.sh"
+        lite = subprocess.run(["bash", str(compose), "lite"], capture_output=True,
+                              text=True, check=False)
+        self.assertEqual(lite.returncode, 0, lite.stderr)
+        for pkg in ("tdebase-trinity", "tdm-trinity", "openbox", "lightdm"):
+            self.assertIn(pkg, lite.stdout.splitlines())
+        summit_lite = subprocess.run(["bash", str(compose), "summit-lite"], capture_output=True,
+                                     text=True, check=False)
+        self.assertEqual(summit_lite.returncode, 0, summit_lite.stderr)
+        for pkg in ("tdebase-trinity", "openbox"):
+            self.assertIn(pkg, summit_lite.stdout.splitlines())
+        for rel in ("config/packages-lite.list", "config/packages-summit-lite.list",
+                    "config/editions/lite.env", "config/editions/summit-lite.env",
+                    "packaging/clover-lite-release/DEBIAN/control",
+                    "packaging/clover-summit-lite-release/DEBIAN/control",
+                    "packaging/clover-lite-release/usr/lib/clover/releases/lite",
+                    "packaging/clover-summit-lite-release/usr/lib/clover/releases/summit-lite"):
+            self.assertTrue((REPO_ROOT / rel).is_file(), rel)
+        lite_env = (REPO_ROOT / "config/editions/lite.env").read_text(encoding="utf-8")
+        self.assertIn("20-de-trinity 20-de-openbox", lite_env)
+        summit_env = (REPO_ROOT / "config/editions/summit-lite.env").read_text(encoding="utf-8")
+        self.assertIn("10-kernel-lts", summit_env)
+        self.assertIn("20-de-trinity 20-de-openbox", summit_env)
+        apply_release = (REPO_ROOT / "packaging/clover-edition/usr/lib/clover/apply-release").read_text(encoding="utf-8")
+        self.assertIn("lite|summit-lite", apply_release)
+        self.assertIn("lite-environments", apply_release)
+        chroot = (REPO_ROOT / "scripts/02-chroot-setup.sh").read_text(encoding="utf-8")
+        self.assertIn("clover-lite-release", chroot)
+        self.assertIn("clover-summit-lite-release", chroot)
+        self.assertIn("lite-environments", chroot)
+        makefile = (REPO_ROOT / "Makefile").read_text(encoding="utf-8")
+        for target in ("build-lite:", "build-summit-lite:", "build-trinity:",
+                       "build-summit-trinity:", "build-openbox:", "build-summit-openbox:"):
+            self.assertIn(target, makefile)
+        for iso in ("clover-lite-amd64.iso", "clover-summit-lite-amd64.iso",
+                    "clover-lite-trinity-amd64.iso", "clover-lite-openbox-amd64.iso"):
+            self.assertIn(iso, makefile)
+        self.assertIn("CLOVER_EDITION=lite", makefile)
+        self.assertIn("CLOVER_EDITION=summit-lite", makefile)
+
+    def test_reproducible_build_and_workflow(self):
+        build = (REPO_ROOT / "scripts/build.sh").read_text(encoding="utf-8")
+        iso = (REPO_ROOT / "scripts/03-build-iso.sh").read_text(encoding="utf-8")
+        pkgs = (REPO_ROOT / "scripts/make-local-pkgs.sh").read_text(encoding="utf-8")
+        self.assertIn("SOURCE_DATE_EPOCH", build)
+        self.assertIn("SOURCE_DATE_EPOCH", iso)
+        self.assertIn("SOURCE_DATE_EPOCH", pkgs)
+        self.assertIn("-Xcompression-level", iso)
+        self.assertIn("-all-time", iso)
+        self.assertIn("--modification-date", iso)
+        self.assertIn("-processors", iso)
+        lint = (REPO_ROOT / ".github/workflows/lint.yml").read_text(encoding="utf-8")
+        self.assertIn("alfa-27.01", lint)
+        self.assertIn("build-lite", lint)
+        self.assertIn("SOURCE_DATE_EPOCH", lint)
+
+    def test_lite_release_controls_and_summary(self):
+        for rel in ("clover-lite-release", "clover-summit-lite-release"):
+            control = (REPO_ROOT / "packaging" / rel / "DEBIAN/control").read_text(encoding="utf-8")
+            self.assertIn("Version: 27.01.7~alfa", control)
+            self.assertIn("Provides: clover-release", control)
+            self.assertIn("clover-trinity", control)
+            self.assertIn("clover-openbox", control)
+            self.assertIn("clover-desktop-release", control)
+        for rel in ("desktop", "summit", "server", "trinity", "summit-trinity", "openbox", "summit-openbox"):
+            control = (REPO_ROOT / f"packaging/clover-{rel}-release/DEBIAN/control").read_text(encoding="utf-8")
+            self.assertIn("clover-lite-release", control)
+            self.assertIn("clover-summit-lite-release", control)
+        self.assertTrue((REPO_ROOT / "REFACTOR_SUMMARY.md").is_file())
+        summary = (REPO_ROOT / "REFACTOR_SUMMARY.md").read_text(encoding="utf-8")
+        self.assertIn("build-summit-lite", summary)
+        self.assertIn("SOURCE_DATE_EPOCH", summary)
+
+
 class BootThemeTests(unittest.TestCase):
     """GRUB (EndeavourOS layout + Coast of Emerald + Clover logo) and Plymouth."""
 

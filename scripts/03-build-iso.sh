@@ -19,6 +19,16 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 . "$SCRIPT_DIR/edition.sh"
 clover_load_edition "$REPO_ROOT" || exit 1
 
+# Reproducible builds: fixed SOURCE_DATE_EPOCH (git HEAD by default), UTC and
+# deterministic SquashFS/ISO timestamps. Override SOURCE_DATE_EPOCH if needed.
+if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+    SOURCE_DATE_EPOCH="$(git -C "$REPO_ROOT" log -1 --format=%ct 2>/dev/null || date +%s)"
+fi
+export SOURCE_DATE_EPOCH
+export LC_ALL=C TZ=UTC
+umask 022
+SOURCE_DATE_ISO="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y%m%d%H%M%S00 2>/dev/null || date -u +%Y%m%d%H%M%S00)"
+
 WORK_DIR="${CLOVER_WORK:-/tmp/clover-build}"
 CHROOT_DIR="$WORK_DIR/chroot"
 ISO_DIR="$WORK_DIR/iso"
@@ -109,7 +119,7 @@ log "Gerando backports.policy..."
 {
     echo "# Clover (clover) - Política de repositórios e backports ($CLOVER_EDITION_NAME)"
     echo "# Base: Devuan Excalibur estável (Debian 13 Trixie), init=sysvinit, sem systemd"
-    echo "# Gerado em: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "# Gerado em: $(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo
     echo "## Pinning (/etc/apt/preferences.d/99-backports) - prioridade 100 (opt-in)"
     cat "$REPO_ROOT/config/apt-preferences"
@@ -128,15 +138,25 @@ log "Gerando backports.policy..."
 } > "$DIST_DIR/$POLICY_NAME"
 cp "$DIST_DIR/$POLICY_NAME" "$ISO_DIR/.disk/backports.policy"
 
-# --- SquashFS ---
-log "Gerando SquashFS ($SQUASH_COMP). Isso pode demorar..."
+# --- SquashFS (reproduzível: SOURCE_DATE_EPOCH, zstd consistente) ---
+log "Gerando SquashFS ($SQUASH_COMP, SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH). Isso pode demorar..."
+REPRO_FLAGS=()
+if mksquashfs -help 2>&1 | grep -q -- '-reproducible'; then
+    REPRO_FLAGS+=(-reproducible)
+fi
+if mksquashfs -help 2>&1 | grep -q -- '-all-time'; then
+    REPRO_FLAGS+=(-mkfs-time "$SOURCE_DATE_EPOCH" -all-time "$SOURCE_DATE_EPOCH")
+fi
+SQUASH_PROCESSORS="${CLOVER_SQUASH_PROCESSORS:-1}"
 if [ "$SQUASH_COMP" = "zstd" ]; then
     mksquashfs "$CHROOT_DIR" "$ISO_DIR/live/filesystem.squashfs" \
         -comp zstd -Xcompression-level "$ZSTD_LEVEL" \
-        -b "$SQUASH_BLOCK" -noappend -no-progress -processors "$(nproc)"
+        -b "$SQUASH_BLOCK" -noappend -no-progress -processors "$SQUASH_PROCESSORS" \
+        ${REPRO_FLAGS[@]+"${REPRO_FLAGS[@]}"}
 elif [ "$SQUASH_COMP" = "xz" ]; then
     mksquashfs "$CHROOT_DIR" "$ISO_DIR/live/filesystem.squashfs" \
-        -comp xz -Xbcj x86 -b "$SQUASH_BLOCK" -noappend -no-progress -processors "$(nproc)"
+        -comp xz -Xbcj x86 -b "$SQUASH_BLOCK" -noappend -no-progress -processors "$SQUASH_PROCESSORS" \
+        ${REPRO_FLAGS[@]+"${REPRO_FLAGS[@]}"}
 else
     die "CLOVER_SQUASH_COMP inválido: $SQUASH_COMP (use zstd ou xz)"
 fi
@@ -242,7 +262,8 @@ rm -f "$ISO_PATH"
 grub-mkrescue \
     -o "$ISO_PATH" \
     "$ISO_DIR" \
-    -- -volid "CLOVER" -compliance "iso_9660_level=3"
+    -- -volid "CLOVER" -compliance "iso_9660_level=3" \
+    --modification-date="$SOURCE_DATE_ISO"
 
 # --- Checksums de todos os artefatos (ISO, manifest e policy) ---
 log "Gerando SHA256SUMS..."

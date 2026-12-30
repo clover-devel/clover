@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 # Loads config/editions/<edition>.env (desktop, summit, server) and exports
 # the edition variables used by the build scripts:
-#   CLOVER_EDITION        desktop | summit | server | netinstall | trinity | summit-trinity | openbox | summit-openbox
+#   CLOVER_EDITION        desktop | summit | server | netinstall | trinity | summit-trinity | openbox | summit-openbox | lite | summit-lite
 #   CLOVER_EDITION_NAME   display name (Clover GNU/Linux, Clover Summit, Clover Lite Trinity, Clover Lite OpenBox...)
 #   CLOVER_EDITION_KIND   Desktop | Lite | LTS | Server
 #   CLOVER_DESKTOP_ENV    kde | trinity | openbox | none
@@ -22,8 +22,8 @@ clover_load_edition() {
     local ed="${CLOVER_EDITION:-desktop}"
     local env_file
     case "$ed" in
-        desktop|summit|server|netinstall|trinity|summit-trinity|openbox|summit-openbox) ;;
-        *) echo "ERRO: edição desconhecida: $ed (use desktop, summit, server, netinstall, trinity, summit-trinity, openbox ou summit-openbox)." >&2; return 1 ;;
+        desktop|summit|server|netinstall|trinity|summit-trinity|openbox|summit-openbox|lite|summit-lite) ;;
+        *) echo "ERRO: edição desconhecida: $ed (use desktop, summit, server, netinstall, trinity, summit-trinity, openbox, summit-openbox, lite ou summit-lite)." >&2; return 1 ;;
     esac
     env_file="$root/config/editions/$ed.env"
     if [ ! -f "$env_file" ]; then
@@ -65,6 +65,7 @@ clover_load_edition() {
             desktop|summit) CLOVER_DESKTOP_ENV="kde" ;;
             trinity|summit-trinity) CLOVER_DESKTOP_ENV="trinity" ;;
             openbox|summit-openbox) CLOVER_DESKTOP_ENV="openbox" ;;
+            lite|summit-lite) CLOVER_DESKTOP_ENV="trinity" ;;
             *) CLOVER_DESKTOP_ENV="none" ;;
         esac
     fi

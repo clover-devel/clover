@@ -1,0 +1,15 @@
+#!/bin/sh
+# Clover Summit Lite release - postinst
+set -e
+
+if [ "$1" = "configure" ]; then
+    if [ -x /usr/lib/clover/apply-release ]; then
+        /usr/lib/clover/apply-release || true
+    fi
+    # Summit editions apply the Clover hardening baseline automatically.
+    if [ -x /usr/local/bin/clover-hardening ]; then
+        /usr/local/bin/clover-hardening apply --quiet >/dev/null 2>&1 || true
+    fi
+fi
+
+exit 0

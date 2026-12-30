@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - alfa-27.01
   pull_request:
 
 permissions:
@@ -155,6 +156,15 @@ jobs:
           set -euo pipefail
           bash scripts/compose-edition.sh --check-all
           bash scripts/check-release.sh
+      - name: Check unified Lite editions and reproducible build settings
+        run: |
+          set -euo pipefail
+          for edition in lite summit-lite; do
+            bash scripts/compose-edition.sh "$edition" --check
+          done
+          grep -q 'SOURCE_DATE_EPOCH' scripts/build.sh scripts/03-build-iso.sh
+          grep -q '^build-lite:' Makefile
+          grep -q '^build-summit-lite:' Makefile
 
   # -------------------------------------------------------------------------
   # 5. Full repository verification (existing contract, no ISO).

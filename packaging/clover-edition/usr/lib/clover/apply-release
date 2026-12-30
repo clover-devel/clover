@@ -32,7 +32,7 @@ load_release() {
 }
 
 # Exactly one release package is installed (they conflict with each other).
-for _ed in summit-openbox summit-trinity openbox trinity summit desktop server; do
+for _ed in summit-lite summit-openbox summit-trinity lite openbox trinity summit desktop server; do
     if [ -f "$REL_DIR/$_ed" ]; then
         load_release "$REL_DIR/$_ed"
         break
@@ -58,6 +58,8 @@ if [ -z "$EDITION" ]; then
         summit-trinity) EDITION_NAME="Clover Summit Lite Trinity"; EDITION_KIND="LTS"; PROFILE="summit-lite-trinity"; DESKTOP="1"; SERVER="0"; LTS="1"; DESKTOP_ENV="trinity" ;;
         openbox) EDITION_NAME="Clover Lite OpenBox"; EDITION_KIND="Lite"; PROFILE="lite-openbox"; DESKTOP="1"; SERVER="0"; LTS="0"; DESKTOP_ENV="openbox" ;;
         summit-openbox) EDITION_NAME="Clover Summit Lite OpenBox"; EDITION_KIND="LTS"; PROFILE="summit-lite-openbox"; DESKTOP="1"; SERVER="0"; LTS="1"; DESKTOP_ENV="openbox" ;;
+        lite) EDITION_NAME="Clover Lite"; EDITION_KIND="Lite"; PROFILE="lite"; DESKTOP="1"; SERVER="0"; LTS="0"; DESKTOP_ENV="trinity" ;;
+        summit-lite) EDITION_NAME="Clover Summit Lite"; EDITION_KIND="LTS"; PROFILE="summit-lite"; DESKTOP="1"; SERVER="0"; LTS="1"; DESKTOP_ENV="trinity" ;;
         server) EDITION_NAME="Servermaster"; EDITION_KIND="Server"; PROFILE="server"; DESKTOP="0"; SERVER="1"; LTS="0"; DESKTOP_ENV="none" ;;
         netinstall) EDITION_NAME="Clover Netinstall"; EDITION_KIND="Netinstall"; PROFILE="netinstall"; DESKTOP="0"; SERVER="0"; LTS="0"; DESKTOP_ENV="none" ;;
         *) exit 0 ;;
@@ -68,7 +70,7 @@ fi
 [ -n "$EDITION_KIND" ] || EDITION_KIND="Desktop"
 [ -n "$PROFILE" ] || PROFILE="$EDITION"
 case "$EDITION" in
-    trinity|summit-trinity) [ -n "$DESKTOP_ENV" ] || DESKTOP_ENV="trinity" ;;
+    trinity|summit-trinity|lite|summit-lite) [ -n "$DESKTOP_ENV" ] || DESKTOP_ENV="trinity" ;;
     openbox|summit-openbox) [ -n "$DESKTOP_ENV" ] || DESKTOP_ENV="openbox" ;;
     desktop|summit) [ -n "$DESKTOP_ENV" ] || DESKTOP_ENV="kde" ;;
     *) [ -n "$DESKTOP_ENV" ] || DESKTOP_ENV="none" ;;
@@ -175,6 +177,14 @@ CLOVER_LTS="$LTS"
 CLOVER_DESKTOP_ENV="$DESKTOP_ENV"
 EOF
 chmod 0644 "$ROOT/etc/clover-release"
+case "$EDITION" in
+    lite|summit-lite)
+        _prev_env="$(tr -d '[:space:]' < "$ROOT/etc/clover/desktop-env" 2>/dev/null || true)"
+        case "$_prev_env" in trinity|openbox) DESKTOP_ENV="$_prev_env" ;; esac
+        printf 'trinity\nopenbox\n' > "$ROOT/etc/clover/lite-environments"
+        chmod 0644 "$ROOT/etc/clover/lite-environments"
+        ;;
+esac
 printf '%s\n' "$EDITION" > "$ROOT/etc/clover/edition"
 printf '%s\n' "$DESKTOP_ENV" > "$ROOT/etc/clover/desktop-env"
 chmod 0644 "$ROOT/etc/clover/edition"
@@ -188,7 +198,7 @@ chmod 0644 "$ROOT/usr/lib/clover/edition"
 
 # Summit editions use the Clover Summit wallpaper as the default instead of Candyland.
 case "$EDITION" in
-    summit|summit-trinity|summit-openbox)
+    summit|summit-trinity|summit-openbox|summit-lite)
         for f in \
             "$ROOT/usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/defaults" \
             "$ROOT/usr/share/plasma/look-and-feel/org.clover.breath.desktop/contents/defaults" \
