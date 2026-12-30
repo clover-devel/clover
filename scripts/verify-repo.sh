@@ -3495,7 +3495,7 @@ PYSUC
 then
     ok "Sucuri: unique actions, no duplicate i18n keys and every action has a pt-BR translation"
 else
-    fail "Sucuri duplicates or missing translations: $(head -1 "$TMP/sucuri_check")"
+    fail "Sucuri duplicates or missing translations: $(tail -3 "$TMP/sucuri_check" | tr '\n' ' ')"
 fi
 if grep -q 'elogind-daemon' packaging/clover-magic/usr/local/bin/clover-doctor \
     && grep -q '/usr/sbin/aa-status' packaging/clover-magic/usr/local/bin/clover-doctor \

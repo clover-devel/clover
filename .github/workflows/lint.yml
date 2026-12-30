@@ -134,7 +134,7 @@ jobs:
             dpkg-deb -c "$deb" > "$listing"
             while IFS= read -r cf; do
               [ -z "$cf" ] && continue
-              awk '{print $NF}' "$listing" | grep -qxF ".$cf"
+              awk '{print $NF}' "$listing" | grep -xF ".$cf" >/dev/null
             done < <(dpkg-deb -I "$deb" conffiles 2>/dev/null || true)
             count=$((count + 1))
           done
