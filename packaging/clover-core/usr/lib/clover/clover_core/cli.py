@@ -9,7 +9,8 @@ Global options:
   --dry-run    show the exact actions without changing anything
   --text       plain technical text output
   --quiet, -q  suppress non-error messages
-  --fun        playful ASCII banner (Desktop edition, interactive only)
+  --fun        playful ASCII banner (Desktop default; Summit/Server stay sober)
+  --no-fun     disable the ASCII banner in this command
   --no-color   disable ANSI colors
   --help, -h   show help
   --version, -V show version
@@ -29,6 +30,7 @@ from pathlib import Path
 from . import APP_NAME, APP_VERSION, SCHEMA_VERSION
 from . import actions as actions_mod
 from . import edition as edition_mod
+from . import i18n
 from .errors import CloverError, ExitCode
 from .log import Logger, resolve_log_dir
 from .session import VALID_MODES, run_session_command
@@ -124,7 +126,8 @@ TEXT_FLAGS = ("--help", "-h", "--version", "-V", "--json", "--dry-run", "--text"
 def _parse_args(argv):
     opts = {
         "json": False, "dry_run": False, "text": False, "quiet": False,
-        "fun": False, "no_color": False, "help": False, "version": False,
+        "fun": False, "no_fun": False, "no_color": False, "help": False,
+        "version": False,
     }
     rest = []
     passthrough = False
@@ -135,7 +138,8 @@ def _parse_args(argv):
         if arg == "--":
             passthrough = True
             continue
-        if arg in ("--json", "--dry-run", "--text", "--quiet", "-q", "--fun", "--no-color"):
+        if arg in ("--json", "--dry-run", "--text", "--quiet", "-q", "--fun",
+                   "--no-fun", "--no-color"):
             key = arg.lstrip("-").replace("-", "_")
             if arg == "-q":
                 key = "quiet"
@@ -216,7 +220,7 @@ def _print_json(data):
 
 
 def _help_text():
-    return """Clover GNU/Linux - unified command (clover %s)
+    return (i18n._("Clover GNU/Linux - unified command (clover %s)") + """
 
 Usage:
   clover <command> [options] [arguments...]
@@ -228,12 +232,13 @@ Global options:
   --dry-run     show the exact actions, change nothing
   --text        plain technical text output
   --quiet, -q   suppress non-error messages
-  --fun         ASCII art banner (Desktop only, interactive)
+  --fun         ASCII art banner (Desktop default, interactive)
+  --no-fun      disable the ASCII banner
   --no-color    disable ANSI colors
   --help, -h    show this help
   --version, -V show the version
 
-Core commands:
+""" + i18n._("Core commands:") + """
   status                  edition, profile, init, kernel and tool status
   edition                 detected edition and profile
   actions validate|list   validate/list central actions.d JSON packs
@@ -252,7 +257,7 @@ Examples:
   clover look dark --dry-run
   clover actions validate --json
   clover session wayland --dry-run
-""" % APP_VERSION
+""") % APP_VERSION
 
 
 def cmd_version(opts, _args, out):
@@ -308,16 +313,16 @@ def cmd_status(opts, _args, out):
     fun = edition_mod.fun_allowed(
         profile=data["profile"], json_mode=False, quiet=opts["quiet"],
         text=opts["text"], fun_flag=opts["fun"], force=os.environ.get("CLOVER_FORCE_FUN") == "1",
-        is_tty=sys.stdout.isatty(),
+        is_tty=sys.stdout.isatty(), no_fun=opts["no_fun"],
     )
     _print_logo(fun, opts["no_color"])
     print("Clover %s (%s)" % (data["clover_version"], APP_NAME))
-    print("  edition:  %s" % data["edition"])
-    print("  profile:  %s" % data["profile"])
-    print("  init:     %s (sysvinit default, runit optional)" % data["init"])
-    print("  kernel:   %s" % data["kernel"])
-    print("  systemd:  not used")
-    print("  log dir:  %s" % data["log_dir"])
+    print(i18n._("  edition:  %s") % data["edition"])
+    print(i18n._("  profile:  %s") % data["profile"])
+    print(i18n._("  init:     %s (sysvinit default, runit optional)") % data["init"])
+    print(i18n._("  kernel:   %s") % data["kernel"])
+    print(i18n._("  systemd:  not used"))
+    print(i18n._("  log dir:  %s") % data["log_dir"])
     return ExitCode.OK
 
 
@@ -583,7 +588,7 @@ def main(argv=None):
             profile=edition_mod.detect_profile(), json_mode=opts["json"],
             quiet=opts["quiet"], text=opts["text"], fun_flag=opts["fun"],
             force=os.environ.get("CLOVER_FORCE_FUN") == "1",
-            is_tty=sys.stdout.isatty(),
+            is_tty=sys.stdout.isatty(), no_fun=opts["no_fun"],
         )
         _print_logo(fun, opts["no_color"])
         if opts["json"] and not rest:

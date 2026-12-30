@@ -104,10 +104,13 @@ class EditionTests(unittest.TestCase):
         self.assertEqual(edition.detect_init("weird", ""), "unknown")
 
     def test_fun_policy(self):
+        self.assertTrue(edition.fun_allowed("desktop", is_tty=True))
         self.assertTrue(edition.fun_allowed("desktop", fun_flag=True, is_tty=True))
+        self.assertFalse(edition.fun_allowed("desktop", is_tty=False))
         self.assertFalse(edition.fun_allowed("desktop", fun_flag=True, is_tty=False))
         self.assertFalse(edition.fun_allowed("desktop", json_mode=True, fun_flag=True))
         self.assertFalse(edition.fun_allowed("desktop", quiet=True, fun_flag=True))
+        self.assertFalse(edition.fun_allowed("desktop", is_tty=True, no_fun=True))
         self.assertFalse(edition.fun_allowed("summit", fun_flag=True, is_tty=True))
         self.assertFalse(edition.fun_allowed("server", fun_flag=True, is_tty=True))
 

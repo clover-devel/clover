@@ -151,15 +151,21 @@ def detect_init(proc_comm=None, proc_cmdline=None):
 
 
 def fun_allowed(profile="desktop", json_mode=False, quiet=False, text=False,
-                fun_flag=False, force=False, is_tty=True):
-    """Fun ASCII banner is allowed only on interactive Desktop output."""
-    if not (fun_flag or force):
+                fun_flag=False, force=False, is_tty=True, no_fun=False):
+    """Fun ASCII banner policy.
+
+    Enabled by default for interactive Desktop output; disabled in Summit,
+    Server, machine-readable modes and when the user passes --no-fun.
+    """
+    if no_fun or json_mode or quiet or text:
         return False
-    if json_mode or quiet or text:
+    if profile in SOBER_PROFILES:
         return False
-    if not is_tty and not force:
+    if force:
+        return True
+    if not is_tty:
         return False
-    return profile not in SOBER_PROFILES
+    return bool(fun_flag) or profile == "desktop"
 
 
 def is_sober(profile):

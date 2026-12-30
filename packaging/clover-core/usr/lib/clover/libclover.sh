@@ -38,6 +38,7 @@ CLOVER_EXIT_NOTFOUND=127
 : "${CLOVER_TEXT:=0}"
 : "${CLOVER_QUIET:=0}"
 : "${CLOVER_FUN:=0}"
+: "${CLOVER_NO_FUN:=0}"
 : "${CLOVER_NO_COLOR:=0}"
 
 clover_have() {
@@ -114,7 +115,7 @@ clover_detect_edition() {
 # Fun (ASCII art + colors) is only for interactive Desktop use. Summit, Server
 # and any machine-readable/quiet mode stay strictly sober.
 clover_fun_allowed() {
-    [ "$CLOVER_FUN" = "1" ] || [ "${CLOVER_FORCE_FUN:-0}" = "1" ] || return 1
+    [ "$CLOVER_NO_FUN" = "1" ] && return 1
     [ "$CLOVER_JSON" = "0" ] || return 1
     [ "$CLOVER_QUIET" = "0" ] || return 1
     [ "$CLOVER_TEXT" = "0" ] || return 1
@@ -122,8 +123,39 @@ clover_fun_allowed() {
         desktop) ;;
         *) return 1 ;;
     esac
-    [ "${CLOVER_FORCE_FUN:-0}" = "1" ] || [ -t 1 ] || return 1
+    [ "${CLOVER_FORCE_FUN:-0}" = "1" ] && return 0
+    [ "$CLOVER_FUN" = "1" ] && return 0
+    [ -t 1 ] || return 1
     return 0
+}
+
+clover_lang() {
+    local lang="${CLOVER_LANG:-}" cfg="${XDG_CONFIG_HOME:-${HOME:-/tmp}/.config}/clover/language"
+    [ -n "$lang" ] || lang="$(cat "$cfg" 2>/dev/null || true)"
+    if [ -z "$lang" ]; then
+        lang="${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}"
+    fi
+    printf '%s\n' "${lang%%:*}"
+}
+
+# Tiny gettext-friendly helper: returns the translation catalog entry when
+# gettext is available, otherwise falls back to the supplied English or
+# Portuguese text (same behaviour used by all Clover tools).
+clover_t() {
+    local en="$1" pt="${2:-$1}" lang
+    lang="$(clover_lang | tr '[:upper:]' '[:lower:]')"
+    if command -v gettext >/dev/null 2>&1 && [ -d /usr/share/locale ]; then
+        local translated
+        translated="$(LANGUAGE="$(clover_lang)" TEXTDOMAIN=clover gettext -s "$en" 2>/dev/null || true)"
+        if [ -n "$translated" ] && [ "$translated" != "$en" ]; then
+            printf '%s' "$translated"
+            return 0
+        fi
+    fi
+    case "$lang" in
+        pt*) printf '%s' "$pt" ;;
+        *)   printf '%s' "$en" ;;
+    esac
 }
 
 clover_color() {
@@ -264,13 +296,14 @@ clover_parse_common_args() {
             --json)     CLOVER_JSON=1 ;;
             --quiet|-q) CLOVER_QUIET=1 ;;
             --fun)      CLOVER_FUN=1 ;;
+            --no-fun)   CLOVER_NO_FUN=1 ;;
             --no-color) CLOVER_NO_COLOR=1 ;;
             --)         shift; while [ "$#" -gt 0 ]; do REST_ARGS+=("$1"); shift; done; break ;;
             *)          REST_ARGS+=("$1") ;;
         esac
         shift
     done
-    export CLOVER_JSON CLOVER_DRY_RUN CLOVER_TEXT CLOVER_QUIET CLOVER_FUN CLOVER_NO_COLOR
+    export CLOVER_JSON CLOVER_DRY_RUN CLOVER_TEXT CLOVER_QUIET CLOVER_FUN CLOVER_NO_FUN CLOVER_NO_COLOR
 }
 
 # Emit a JSON envelope for a tool result in a portable way.
