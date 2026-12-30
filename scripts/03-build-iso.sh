@@ -141,20 +141,23 @@ cp "$DIST_DIR/$POLICY_NAME" "$ISO_DIR/.disk/backports.policy"
 # --- SquashFS (reproduzível: SOURCE_DATE_EPOCH, zstd consistente) ---
 log "Gerando SquashFS ($SQUASH_COMP, SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH). Isso pode demorar..."
 REPRO_FLAGS=()
+REPRO_ENV=()
 if mksquashfs -help 2>&1 | grep -q -- '-reproducible'; then
     REPRO_FLAGS+=(-reproducible)
 fi
 if mksquashfs -help 2>&1 | grep -q -- '-all-time'; then
     REPRO_FLAGS+=(-mkfs-time "$SOURCE_DATE_EPOCH" -all-time "$SOURCE_DATE_EPOCH")
+    # mksquashfs recusa SOURCE_DATE_EPOCH no ambiente junto com -mkfs-time/-all-time.
+    REPRO_ENV=(env -u SOURCE_DATE_EPOCH)
 fi
 SQUASH_PROCESSORS="${CLOVER_SQUASH_PROCESSORS:-1}"
 if [ "$SQUASH_COMP" = "zstd" ]; then
-    mksquashfs "$CHROOT_DIR" "$ISO_DIR/live/filesystem.squashfs" \
+    ${REPRO_ENV[@]+"${REPRO_ENV[@]}"} mksquashfs "$CHROOT_DIR" "$ISO_DIR/live/filesystem.squashfs" \
         -comp zstd -Xcompression-level "$ZSTD_LEVEL" \
         -b "$SQUASH_BLOCK" -noappend -no-progress -processors "$SQUASH_PROCESSORS" \
         ${REPRO_FLAGS[@]+"${REPRO_FLAGS[@]}"}
 elif [ "$SQUASH_COMP" = "xz" ]; then
-    mksquashfs "$CHROOT_DIR" "$ISO_DIR/live/filesystem.squashfs" \
+    ${REPRO_ENV[@]+"${REPRO_ENV[@]}"} mksquashfs "$CHROOT_DIR" "$ISO_DIR/live/filesystem.squashfs" \
         -comp xz -Xbcj x86 -b "$SQUASH_BLOCK" -noappend -no-progress -processors "$SQUASH_PROCESSORS" \
         ${REPRO_FLAGS[@]+"${REPRO_FLAGS[@]}"}
 else
