@@ -29,7 +29,6 @@ FLUXER_URL = "https://fluxer.gg/EFkj5lJ9"
 CREDITS = (
     ("floatingskies", "Founder and lead developer", "Fundador e desenvolvedor principal"),
     ("Gugamineyt13", "Co-founder and tester", "Co-fundador e tester"),
-    ("Narayanls", "Tester", "Tester"),
     ("Casual Knowledge Group (Fluxer)", "Main promoter", "Principal divulgador"),
 )
 

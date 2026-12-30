@@ -8,7 +8,6 @@ O Clover GNU/Linux é mantido por uma equipe pequena e por uma comunidade aberta
 |---|---|
 | **floatingskies** | Fundador e desenvolvedor principal |
 | **Gugamineyt13** | Co-fundador e tester |
-| **Narayanls** | Tester |
 | **Casual Knowledge Group (Fluxer)** | Principal divulgador |
 
 ## Comunidade

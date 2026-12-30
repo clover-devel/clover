@@ -8,7 +8,6 @@ Clover GNU/Linux is maintained by a small team and an open community.
 |---|---|
 | **floatingskies** | Founder and lead developer |
 | **Gugamineyt13** | Co-founder and tester |
-| **Narayanls** | Tester |
 | **Casual Knowledge Group (Fluxer)** | Main promoter |
 
 ## Community
