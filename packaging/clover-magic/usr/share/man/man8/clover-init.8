@@ -1,0 +1,31 @@
+.TH CLOVER-INIT 8 "2026-12-30" "Clover GNU/Linux 27.01.7~alfa" "Clover System Administration"
+.SH NAME
+clover-init \- choose SysVinit (default) or runit for the next boot
+.SH SYNOPSIS
+.B clover-init
+[\fI\,status|list|set sysvinit|runit\/\fR] [\fI\,--dry-run\/\fR]
+.SH DESCRIPTION
+Clover boots SysVinit by default and offers runit as an optional init.
+This tool shows the running init (PID 1), lists the available inits and selects
+one for the next boot through a GRUB kernel parameter
+.RB ( init=/sbin/runit-init ).
+Removing the parameter always boots SysVinit, so a bad choice never locks the
+system out. systemd is never installed or activated.
+.SH COMMANDS
+.TP
+.B status
+Show PID 1, the selected boot init, the init binary and the runit service
+directory state.
+.TP
+.B list
+List sysvinit and runit with the package state.
+.TP
+.B set sysvinit|runit
+Select the init for the next boot and update GRUB and os-release.
+.SH OPTIONS
+.TP
+.BR \-\-dry-run
+Print the exact commands without changing anything.
+.SH SEE ALSO
+.BR clover (8),
+.BR clover\-services (8)

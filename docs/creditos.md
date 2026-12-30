@@ -23,3 +23,8 @@ O Clover GNU/Linux é mantido por uma equipe pequena e por uma comunidade aberta
 Testes de hardware, relatos de erros, sugestões de recursos, tradução, documentação e divulgação ajudam o projeto a evoluir. Abra uma issue ou um pull request pequeno no GitHub.
 
 Os créditos também aparecem no site oficial e na janela **Sobre o Clover** da Sucuri.
+
+## Temas de inicialização
+
+- Tema GRUB do Clover: layout e slices de seleção/caixa de terminal adaptados do [tema GRUB do EndeavourOS](https://github.com/EndeavourOS-archive/grub2-theme-endeavouros) (GPL-3.0), com wallpaper Coast of Emerald, logo Clover e fontes Zilla Slab. Licença original em `packaging/clover-base-config/boot/grub/themes/clover/LICENSE-endeavouros`.
+- Tema Plymouth do Clover: tema original do Clover, com logo Clover, fundo Coast of Emerald e log dos comandos do SysVinit ou runit. Usa só o logo do Clover e texto desenhado pelo Plymouth.

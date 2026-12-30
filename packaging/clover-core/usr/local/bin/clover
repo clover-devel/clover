@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Clover GNU/Linux - unified command line (clover).
+
+Routes ``clover <module>`` to the Clover tools (clover-init, clover-power,
+clover-doctor, clover-services, clover-look, ...) and adds core commands
+(status, edition, actions, session, compat). All legacy commands remain
+available and keep their flags and exit codes.
+"""
+import os
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+
+def _load_core():
+    here = Path(__file__).resolve()
+    candidates = []
+    if len(here.parents) > 2:
+        candidates.append(here.parents[2] / "lib" / "clover")
+    candidates.append(Path("/usr/lib/clover"))
+    root = os.environ.get("CLOVER_REPO_ROOT")
+    if root:
+        candidates.append(Path(root) / "usr" / "lib" / "clover")
+        candidates.append(Path(root) / "packaging" / "clover-core" / "usr" / "lib" / "clover")
+    for parent in here.parents:
+        candidates.append(parent / "usr" / "lib" / "clover")
+        candidates.append(parent / "packaging" / "clover-core" / "usr" / "lib" / "clover")
+    seen = set()
+    for cand in candidates:
+        key = str(cand)
+        if key in seen:
+            continue
+        seen.add(key)
+        if (cand / "clover_core" / "__init__.py").is_file():
+            if key not in sys.path:
+                sys.path.insert(0, key)
+            return True
+    return False
+
+
+if not _load_core():
+    sys.stderr.write("clover: clover_core not found (install clover-core)\n")
+    sys.exit(127)
+
+try:
+    from clover_core.cli import main
+except Exception as exc:  # pragma: no cover
+    sys.stderr.write("clover: cannot load clover_core: %s\n" % exc)
+    sys.exit(1)
+
+if __name__ == "__main__":
+    sys.exit(main())

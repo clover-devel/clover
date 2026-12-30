@@ -1,0 +1,8 @@
+# Layer 10-kernel-standard - current kernel from excalibur-backports
+# 02-chroot-setup.sh installs the newest linux-image-amd64 from backports while
+# keeping the LTS kernel from the base archive in GRUB.
+
+linux-image-amd64
+linux-headers-amd64
+initramfs-tools
+zstd

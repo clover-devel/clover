@@ -1,0 +1,10 @@
+#!/bin/sh
+# runit service: show runit boot commands on the Clover Plymouth splash.
+exec 2>&1
+FEED="/usr/lib/clover/clover-plymouth-feed"
+if [ -x "$FEED" ] && /usr/bin/plymouth --ping >/dev/null 2>&1; then
+    "$FEED" watch 120 || true
+fi
+while :; do
+    sleep 3600
+done

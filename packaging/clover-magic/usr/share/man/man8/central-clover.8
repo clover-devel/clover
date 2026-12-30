@@ -1,0 +1,34 @@
+.TH CENTRAL-CLOVER 8 "2026-12-30" "Clover GNU/Linux 27.01.7~alfa" "Clover System Administration"
+.SH NAME
+central-clover \- Sucuri, the Clover control center
+.SH SYNOPSIS
+.B central-clover
+[\fI\,--dry-run [ACTION] | --text | --version\/\fR]
+.SH DESCRIPTION
+Friendly GTK 3 control center with categories (Home, Programs, Hardware,
+Software, Appearance, Clover For Everyone, System, Network, Security,
+Enterprise, Settings and Tools), instant search and an action preview that
+shows the exact command before it runs.
+Actions that need root open through clover-magic-cmd after showing the exact
+command. Dynamic JSON action packs are loaded from
+.IR /usr/share/clover/central/actions.d ,
+.IR /etc/clover/central\-actions.d
+and
+.IR ~/.config/clover/central\-actions.d .
+Each pack is validated against the schema in clover_core.actions; invalid
+packs are ignored so the window always opens. Validate packs with
+.BR "clover actions validate" .
+.SH OPTIONS
+.TP
+.BR \-\-dry-run [ACTION]
+List all actions and commands, or the exact command of one action.
+.TP
+.BR \-\-text
+Short text summary for CI and terminals.
+.TP
+.BR \-\-version
+Show the version.
+.SH SEE ALSO
+.BR clover (8),
+.BR clover\-services (8),
+.BR clover\-doctor (8)

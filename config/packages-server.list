@@ -1,8 +1,8 @@
-# Clover Server - Lista enxuta de pacotes APT (sem ambiente grafico/DE)
-# Base: Devuan Excalibur estavel (Debian 13 Trixie sem systemd), SysVinit.
-# SEM systemd, snap, flatpak ou PIM. Instalacao com --no-install-recommends.
+# Clover GNU/Linux - generated package list for edition: server
+# Source of truth: config/layers/* (composed by scripts/compose-edition.sh).
+# Re-generate with: scripts/compose-edition.sh --sync server
+# Base: Devuan Excalibur with SysVinit; systemd is never included.
 
-# --- Base do sistema (SysVinit, sem systemd) ---
 sysvinit-core
 sysv-rc
 initscripts
@@ -12,6 +12,7 @@ elogind
 libpam-elogind
 polkitd
 dbus
+dbus-x11
 kmod
 sudo
 locales
@@ -20,19 +21,16 @@ console-setup
 keyboard-configuration
 ca-certificates
 apt-utils
-apt-listchanges
 less
 nano
-vim
 bash-completion
+apt-listchanges
 rsync
 parted
 dosfstools
 e2fsprogs
 btrfs-progs
 xfsprogs
-lvm2
-mdadm
 mtools
 os-prober
 pciutils
@@ -49,10 +47,60 @@ zip
 file
 xz-utils
 bzip2
+network-manager
+wpasupplicant
+iproute2
+iputils-ping
+wireless-tools
+iw
+rfkill
+firmware-linux
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-mediatek
+intel-microcode
+amd64-microcode
+live-boot
+live-config
+live-config-sysvinit
+live-tools
+user-setup
+fonts-dejavu-core
+xserver-xorg-video-intel
+xserver-xorg-video-amdgpu
+xserver-xorg-video-nouveau
+xserver-xorg-video-vesa
+xserver-xorg-video-fbdev
+xserver-xorg-input-libinput
+x11-xserver-utils
+ufw
+apparmor
+apparmor-profiles
+apparmor-utils
+cron
+calamares
+squashfs-tools
+testdisk
+smartmontools
+gddrescue
+lm-sensors
+grub-common
+grub2-common
+grub-pc-bin
+grub-efi-amd64-bin
+efibootmgr
+linux-image-amd64
+linux-headers-amd64
+initramfs-tools
 zstd
+vim
+lvm2
+mdadm
 tar
 gzip
-cron
 logrotate
 rsyslog
 jq
@@ -65,28 +113,11 @@ screen
 tree
 ncdu
 sysstat
-lm-sensors
-smartmontools
-testdisk
-gddrescue
-
-# --- Rede (NetworkManager em modo CLI: nmcli/nmtui; Calamares configura a rede) ---
-network-manager
-wpasupplicant
-iproute2
-iputils-ping
-wireless-tools
-iw
-rfkill
 net-tools
 dnsutils
 ethtool
 tcpdump
 nftables
-ufw
-apparmor
-apparmor-profiles
-apparmor-utils
 fail2ban
 openssh-server
 openssh-client
@@ -94,53 +125,10 @@ sshfs
 nfs-common
 cifs-utils
 socat
-
-# --- Atualizacoes e backup ---
 unattended-upgrades
 borgbackup
-
-# --- Firmwares e microcodigo ---
-firmware-linux
-firmware-misc-nonfree
-firmware-iwlwifi
-firmware-realtek
-firmware-atheros
-firmware-brcm80211
-firmware-mediatek
-intel-microcode
-amd64-microcode
-
-# --- Kernel LTS e sistema live (SysVinit) ---
-linux-image-amd64
-linux-headers-amd64
-initramfs-tools
-live-boot
-live-config
-live-config-sysvinit
-live-tools
-user-setup
-
-# --- Instalador (Calamares) com X11 minimo, sem DE ---
-calamares
-squashfs-tools
 xinit
 openbox
 xauth
-x11-xserver-utils
-dbus-x11
 xserver-xorg-core
-xserver-xorg-input-libinput
-xserver-xorg-video-vesa
-xserver-xorg-video-fbdev
 xserver-xorg-video-ati
-xserver-xorg-video-nouveau
-xserver-xorg-video-intel
-xserver-xorg-video-amdgpu
-fonts-dejavu-core
-
-# --- GRUB do sistema instalado (BIOS e UEFI) ---
-grub-common
-grub2-common
-grub-pc-bin
-grub-efi-amd64-bin
-efibootmgr

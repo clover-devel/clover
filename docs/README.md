@@ -2,9 +2,9 @@
 
 **Português** | [English](en/README.md)
 
-Versão atual: **27.01.6~alfa** (Desktop/Lite alfa, branch `alfa-27.01`, componente APT `alfa`; tag `27.01.3-alfa`). Summit LTS: **26.12.36** (branch `main`, componente APT `main`). Esquema `AA.MM.x`.
+Versão atual: **26.12.40** (Summit LTS, branch `main`, componente APT `main`). Linha alfa Desktop/Lite: **27.01.7~alfa** (tag `27.01.7-alfa`, branch `alfa-27.01`, componente APT `alfa`). Esquema `AA.MM.x`.
 
-Current release line: **27.01.6~alfa** (Desktop/Lite alpha, branch `alfa-27.01`, APT component `alfa`; tag `27.01.3-alfa`). Summit LTS: **26.12.36** (branch `main`, APT component `main`). Version scheme: `YY.MM.x`.
+Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `main`). Desktop/Lite alpha: **27.01.7~alfa** (tag `27.01.7-alfa`, branch `alfa-27.01`, APT component `alfa`). Version scheme: `YY.MM.x`.
 
 ## Guias / Guides
 

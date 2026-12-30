@@ -1,4 +1,9 @@
-# Clover GNU/Linux - GRUB theme with a dark wallpaper, teal selection, Zilla Slab and Clover logo.
+# Clover GNU/Linux - GRUB2 theme
+# Layout and selection/terminal assets adapted from the EndeavourOS GRUB2 theme
+# (https://github.com/EndeavourOS-archive/grub2-theme-endeavouros, GPL-3.0,
+# see LICENSE-endeavouros). Clover customisation: Coast of Emerald wallpaper,
+# Clover logo and Clover GNU/Linux branding, emerald (#35bfa4) accent and
+# Zilla Slab fonts.
 title-text: ""
 desktop-image: "background.jpg"
 desktop-color: "#0a1822"
@@ -6,45 +11,57 @@ desktop-image-scale-method: "stretch"
 
 terminal-font: "Zilla Slab Regular 14"
 terminal-box: "terminal_box_*.png"
-terminal-left: "20%"
-terminal-top: "22%"
-terminal-width: "60%"
-terminal-height: "60%"
+terminal-left: "10%"
+terminal-top: "10%"
+terminal-width: "80%"
+terminal-height: "80%"
 terminal-border: "2"
 message-font: "Zilla Slab Regular 14"
 message-color: "#eef5f7"
 message-bg-color: "#0b1822"
 
+# Clover logo + name, top-left (EndeavourOS-style header on Coast of Emerald).
 + image {
-    top = 4%
-    left = 6%
-    width = 96
-    height = 96
+    top = 5%
+    left = 5%
+    width = 72
+    height = 72
     file = "clover-logo.png"
 }
 
 + label {
-    top = 4%
-    left = 13%
-    width = 70%
+    top = 6%
+    left = 11%
+    width = 50%
     align = "left"
     text = "Clover GNU/Linux"
     font = "Zilla Slab Bold 24"
     color = "#ffffff"
 }
 
++ label {
+    top = 11%
+    left = 11%
+    width = 50%
+    align = "left"
+    text = "Devuan Excalibur"
+    font = "Zilla Slab Regular 12"
+    color = "#a9c5cc"
+}
+
+# Boot menu, EndeavourOS 10/10/80/80 layout with emerald selection slices.
 + boot_menu {
-    left = 20%
-    top = 22%
-    width = 60%
-    height = 54%
+    left = 10%
+    top = 18%
+    width = 80%
+    height = 60%
     item_font = "Zilla Slab Regular 18"
     item_color = "#d8e7ea"
     selected_item_color = "#ffffff"
     selected_item_font = "Zilla Slab Bold 18"
-    item_height = 38
-    item_padding = 10
-    item_spacing = 12
+    item_height = 34
+    item_padding = 8
+    item_spacing = 16
     icon_width = 0
     icon_height = 0
     menu_pixmap_style = "menu_*.png"
@@ -52,13 +69,14 @@ message-bg-color: "#0b1822"
     scrollbar = false
 }
 
+# Timeout progress bar (Clover emerald accent).
 + progress_bar {
     id = "__timeout__"
-    left = 24%
+    left = 20%
     top = 80%
-    width = 52%
-    height = 20
-    font = "Zilla Slab Regular 14"
+    width = 60%
+    height = 18
+    font = "Zilla Slab Regular 12"
     text_color = "#eef5f7"
     fg_color = "#35bfa4"
     bg_color = "#122c3a"
@@ -66,12 +84,13 @@ message-bg-color: "#0b1822"
     text = "Automatic boot in %d seconds"
 }
 
+# Footer help.
 + label {
-    left = 16%
-    top = 90%
-    width = 68%
+    left = 10%
+    top = 91%
+    width = 80%
     align = "center"
     text = "Up/Down: select    Enter: boot    E: edit    C: GRUB console    Esc: back"
-    font = "Zilla Slab Regular 14"
+    font = "Zilla Slab Regular 12"
     color = "#a9c5cc"
 }

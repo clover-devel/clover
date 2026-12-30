@@ -24,6 +24,20 @@
 # ---------------------------------------------------------------------------
 set -u
 
+# Session mode switch: clover-look session x11|wayland delegates to the
+# reversible SDDM session helper (Plasma X11 stays the default).
+if [ "${1:-}" = "session" ]; then
+    shift
+    if command -v clover >/dev/null 2>&1; then
+        exec clover session "$@"
+    elif [ -x /usr/lib/clover/clover-session-mode ]; then
+        exec /usr/lib/clover/clover-session-mode "$@"
+    else
+        echo "clover-look: clover-session-mode not installed" >&2
+        exit 127
+    fi
+fi
+
 lang_is_pt() {
     local cfg="${XDG_CONFIG_HOME:-${HOME:-/tmp}/.config}/clover/language"
     local lang="${CLOVER_LANG:-}" name value

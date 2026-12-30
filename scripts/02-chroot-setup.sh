@@ -86,6 +86,22 @@ in_chroot apt-get install -y --no-install-recommends \
 mapfile -t PACKAGES < <(grep -vE '^\s*(#|$)' "$CHROOT_DIR/tmp/clover-packages.list" | sed 's/#.*//' | awk '{$1=$1};1')
 log "Edição $CLOVER_EDITION_NAME: instalando ${#PACKAGES[@]} pacotes com --no-install-recommends..."
 in_chroot apt-get install -y --no-install-recommends "${PACKAGES[@]}"
+# Ecosystem compatibility (optional): elogind is already in the base lists;
+# systemd-standalone tmpfiles/sysusers help Flatpak and rootless containers on
+# a systemd-free system. Install only when the archive offers the package so a
+# mirror without them never breaks the build. Check with: clover compat status
+if [ -f "$REPO_ROOT/config/packages-compat.list" ]; then
+    log "Verificando pacotes de compatibilidade do ecossistema (elogind/tmpfiles/sysusers)..."
+    while IFS= read -r _cpkg; do
+        [ -n "$_cpkg" ] || continue
+        if in_chroot apt-cache show "$_cpkg" >/dev/null 2>&1; then
+            in_chroot apt-get install -y --no-install-recommends "$_cpkg" \
+                || log "AVISO: compat package $_cpkg not installed."
+        else
+            log "AVISO: compat package $_cpkg not available in the archive; skipped."
+        fi
+    done < <(sed 's/#.*//' "$REPO_ROOT/config/packages-compat.list" | awk 'NF {print $1}' | sort -u)
+fi
 # Calamares must have every mkfs tool in the live root (ext4/btrfs/xfs/vfat).
 for _tool in mkfs.ext4 mkfs.vfat mkfs.btrfs mkfs.xfs; do
     in_chroot sh -c "command -v $_tool >/dev/null 2>&1" \
@@ -137,6 +153,10 @@ cp "$WORK_DIR"/pkgs/clover-*.deb "$CHROOT_DIR/tmp/"
 # helpers do clover-server, sem KDE, sem Central GTK e sem Yogurt.
 LOCAL_DEBS="/tmp/clover-archive-keyring_*.deb /tmp/clover-repo_*.deb /tmp/clover-base-config_*.deb /tmp/clover-edition_*.deb /tmp/clover-calamares_*.deb"
 LOCAL_PKGS="clover-archive-keyring clover-repo clover-base-config clover-edition clover-calamares"
+# clover-core: shared library (libclover.sh + clover_core) and the unified
+# 'clover' command. Installed on every edition (Desktop, Lite, Server, Netinstall).
+LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-core_*.deb"
+LOCAL_PKGS="$LOCAL_PKGS clover-core"
 if [ "$CLOVER_DESKTOP" = "1" ] && [ "$CLOVER_EDITION" != "netinstall" ]; then
     cp "$WORK_DIR"/pkgs/yogurt_*.deb "$CHROOT_DIR/tmp/"
     LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-magic_*.deb /tmp/yogurt_*.deb /tmp/clover-conky_*.deb /tmp/clover-snapshot_*.deb /tmp/clover-power_*.deb"
@@ -145,6 +165,9 @@ if [ "$CLOVER_DESKTOP" = "1" ] && [ "$CLOVER_EDITION" != "netinstall" ]; then
     LOCAL_PKGS="$LOCAL_PKGS clover-ui clover-apt-guard"
     LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-sound-models_*.deb /tmp/clover-sound_*.deb /tmp/clover-themes_*.deb"
     LOCAL_PKGS="$LOCAL_PKGS clover-sound-models clover-sound clover-themes"
+    # clover-plymouth: Clover logo + SysVinit/runit command log on boot splash.
+    LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-plymouth_*.deb"
+    LOCAL_PKGS="$LOCAL_PKGS clover-plymouth"
     case "${CLOVER_DESKTOP_ENV:-kde}" in
         trinity)
             LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-dotfiles_*.deb /tmp/clover-trinity_*.deb"
@@ -268,28 +291,6 @@ if [ "$CLOVER_DESKTOP" = "1" ]; then
             ;;
     esac
 fi
-# Summit edition: default wallpaper is Clover Summit instead of Candyland.
-if [ "$CLOVER_EDITION" = "summit" ]; then
-    for f in \
-        "$CHROOT_DIR/usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/defaults" \
-        "$CHROOT_DIR/usr/share/plasma/look-and-feel/org.clover.breath.desktop/contents/defaults" \
-        "$CHROOT_DIR/usr/share/plasma/look-and-feel/org.clover.fluent.desktop/contents/defaults" \
-        "$CHROOT_DIR/usr/share/sddm/themes/breeze/theme.conf.user"; do
-        [ -f "$f" ] || continue
-        sed -i 's/Clover-candyland/Clover-summit/g; s/clover-candyland.jpg/clover-summit.jpg/g; s/Candyland.jpg/Summit.jpg/g' "$f"
-    done
-    for f in \
-        "$CHROOT_DIR/etc/skel/.config/openbox/autostart" \
-        "$CHROOT_DIR/etc/lightdm/lightdm-gtk-greeter.conf.d/10-clover.conf"; do
-        [ -f "$f" ] || continue
-        sed -i 's/clover-candyland.jpg/clover-summit.jpg/g' "$f"
-    done
-    sed -i 's/clover-candyland.jpg/clover-summit.jpg/g' \
-        "$CHROOT_DIR/usr/local/bin/clover-desktop-sync" \
-        "$CHROOT_DIR/usr/local/bin/clover-wallpaper-sync" 2>/dev/null || true
-    log "Summit: papel de parede padrão Clover Summit."
-fi
-
 # Catalogo AppStream da Loja (Discover): so no Desktop/Summit (nao no Netinstall enxuto).
 if [ "$CLOVER_DESKTOP" = "1" ] && [ "$CLOVER_EDITION" != "netinstall" ]; then
     log "Baixando o catalogo AppStream da Loja (Discover)..."

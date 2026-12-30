@@ -1,0 +1,138 @@
+# Clover GNU/Linux - original Plymouth theme script
+# Uses only the Clover logo and text drawn by the Plymout script plugin.
+# No third-party logos, animation frames or image assets are included.
+
+# Background: Coast of Emerald dark blue/emerald gradient.
+Window.SetBackgroundTopColor (0.04, 0.09, 0.13);
+Window.SetBackgroundBottomColor (0.02, 0.05, 0.08);
+
+# Clover logo, centered in the upper half.
+logo_original = Image("images/logo.png");
+logo_image = logo_original.Scale(200, 200);
+logo_sprite = Sprite(logo_image);
+logo_sprite.SetPosition(Window.GetWidth() / 2 - logo_image.GetWidth() / 2,
+                        Window.GetHeight() * 0.20, 50);
+
+# Product name below the logo.
+title_image = Image.Text("Clover GNU/Linux", 0.93, 0.96, 0.97, "DejaVu Sans");
+title_sprite = Sprite(title_image);
+title_sprite.SetPosition(Window.GetWidth() / 2 - title_image.GetWidth() / 2,
+                         Window.GetHeight() * 0.20 + 230, 50);
+
+# Original Clover spinner: text frames drawn by Plymouth (no image files).
+spinner_frames = [];
+spinner_frames[1] = Image.Text(".", 0.21, 0.75, 0.64, "DejaVu Sans Mono");
+spinner_frames[2] = Image.Text("..", 0.21, 0.75, 0.64, "DejaVu Sans Mono");
+spinner_frames[3] = Image.Text("...", 0.21, 0.75, 0.64, "DejaVu Sans Mono");
+spinner_frames[4] = Image.Text("....", 0.21, 0.75, 0.64, "DejaVu Sans Mono");
+spinner_sprite = Sprite(spinner_frames[1]);
+spinner_sprite.SetPosition(Window.GetWidth() / 2 - spinner_frames[1].GetWidth() / 2,
+                           Window.GetHeight() * 0.60, 50);
+spinner_index = 1;
+tick = 0;
+
+fun refresh_callback() {
+    tick++;
+    if (tick >= 18) {
+        tick = 0;
+        spinner_index++;
+        if (spinner_index > 4) {
+            spinner_index = 1;
+        }
+        frame = spinner_frames[spinner_index];
+        spinner_sprite.SetImage(frame);
+        spinner_sprite.SetPosition(Window.GetWidth() / 2 - frame.GetWidth() / 2,
+                                   Window.GetHeight() * 0.60, 50);
+    }
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# Smooth exit.
+fun quit_callback() {
+    logo_sprite.SetOpacity(0);
+    title_sprite.SetOpacity(0);
+    spinner_sprite.SetOpacity(0);
+}
+
+Plymouth.SetQuitFunction(quit_callback);
+
+#----------------------------------------- Password dialog --------------------------------
+# Text-only prompt: no box, lock, entry or bullet image assets.
+
+password_state = [];
+password_state[0] = Sprite(Image.Text(" ", 0.93, 0.96, 0.97, "DejaVu Sans"));
+password_state[0].SetOpacity(0);
+
+fun display_normal_callback() {
+    password_state[0].SetOpacity(0);
+}
+
+fun display_password_callback(prompt, bullets) {
+    text = prompt;
+    for (i = 0; i < bullets; i++) {
+        text = text + "*";
+    }
+    image = Image.Text(text, 0.93, 0.96, 0.97, "DejaVu Sans");
+    password_state[0].SetImage(image);
+    password_state[0].SetPosition(Window.GetWidth() / 2 - image.GetWidth() / 2,
+                                  Window.GetHeight() * 0.70, 100);
+    password_state[0].SetOpacity(1);
+}
+
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+#----------------------------------------- Status log --------------------------------
+# Shows the active init and its boot commands, e.g.:
+#   sysvinit: running /etc/init.d/networking start
+#   runit: sv status /etc/service/NetworkManager
+# Status text comes from plymouth update --status= or plymouth message --text=.
+
+status_lines = [];
+status_sprites = [];
+status_widths = [];
+status_count = 0;
+status_max = 3;
+status_line_height = 26;
+status_y = Window.GetHeight() * 0.78;
+
+fun add_status_callback(text) {
+    last_text = "";
+    if (status_count > 0) {
+        last_text = status_lines[status_count - 1];
+    }
+    if (text != last_text) {
+        if (status_count >= status_max) {
+            for (i = 1; i < status_max; i++) {
+                status_lines[i - 1] = status_lines[i];
+                status_sprites[i - 1] = status_sprites[i];
+                status_widths[i - 1] = status_widths[i];
+                status_sprites[i - 1].SetPosition(
+                    Window.GetWidth() / 2 - status_widths[i - 1] / 2,
+                    status_y + (i - 1) * status_line_height, 100);
+            }
+            status_count = status_max - 1;
+        }
+        image = Image.Text(text, 0.80, 0.92, 0.95, "DejaVu Sans");
+        sprite = Sprite(image);
+        sprite.SetPosition(Window.GetWidth() / 2 - image.GetWidth() / 2,
+                           status_y + status_count * status_line_height, 100);
+        status_lines[status_count] = text;
+        status_sprites[status_count] = sprite;
+        status_widths[status_count] = image.GetWidth();
+        status_count++;
+    }
+}
+
+fun hide_message_callback(text) {
+    for (i = 0; i < status_count; i++) {
+        if (status_lines[i] == text) {
+            status_sprites[i] = NULL;
+        }
+    }
+}
+
+Plymouth.SetUpdateStatusFunction(add_status_callback);
+Plymouth.SetDisplayMessageFunction(add_status_callback);
+Plymouth.SetHideMessageFunction(hide_message_callback);

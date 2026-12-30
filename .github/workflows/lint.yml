@@ -1,0 +1,170 @@
+name: Lint and tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # -------------------------------------------------------------------------
+  # 1. Shell: shellcheck (errors) on every Shell script in scripts/ and
+  #    packaging/ (Clover tools and init scripts). Python tools are skipped.
+  # -------------------------------------------------------------------------
+  shellcheck:
+    name: ShellCheck (Shell scripts)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck
+      - name: Syntax check (bash -n / sh -n)
+        run: |
+          set -euo pipefail
+          while IFS= read -r f; do
+            if head -1 "$f" | grep -q python; then continue; fi
+            if head -1 "$f" | grep -qE '^#!.*/(sh|dash)( |$)'; then
+              sh -n "$f"
+            else
+              bash -n "$f"
+            fi
+          done < <(find scripts packaging -type f \( -path '*/usr/local/bin/*' -o -name '*.sh' -o -path '*/etc/init.d/*' \) ! -path '*/__pycache__/*' | sort)
+      - name: shellcheck (errors)
+        run: |
+          set -euo pipefail
+          find scripts packaging -type f \( -path '*/usr/local/bin/*' -o -name '*.sh' -o -path '*/etc/init.d/*' \) \
+            ! -name 'verify-repo.sh' ! -path '*/__pycache__/*' | sort | \
+            while IFS= read -r f; do head -1 "$f" | grep -q python || printf '%s\n' "$f"; done | \
+            xargs -r shellcheck -S error --shell=bash
+
+  # -------------------------------------------------------------------------
+  # 2. Python: ruff (or flake8) and pytest/unittest on clover-core + tools.
+  # -------------------------------------------------------------------------
+  python:
+    name: Python lint and tests (ruff + pytest)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Python tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3 python3-pytest
+          python3 -m pip install --user --break-system-packages ruff || pip3 install --user ruff || true
+      - name: Python syntax (compile all Clover Python tools)
+        run: |
+          set -euo pipefail
+          find packaging scripts -type f \( -name '*.py' -o -path '*/usr/local/bin/*' \) ! -path '*/__pycache__/*' | sort | \
+          while IFS= read -r f; do
+            head -1 "$f" | grep -q python || continue
+            python3 -c 'import sys; compile(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1], "exec")' "$f"
+          done
+      - name: Ruff (clover_core and tests)
+        run: |
+          if command -v ruff >/dev/null 2>&1; then
+            ruff check packaging/clover-core/usr/lib/clover/clover_core tests
+          elif command -v flake8 >/dev/null 2>&1; then
+            flake8 --max-line-length=120 packaging/clover-core/usr/lib/clover/clover_core tests
+          else
+            echo "ruff/flake8 not available; skipping style lint"
+          fi
+      - name: Pytest (fallback unittest)
+        run: |
+          if python3 -m pytest -q tests; then
+            true
+          else
+            python3 -m unittest discover -s tests -v
+          fi
+
+  # -------------------------------------------------------------------------
+  # 3. JSON: schema validation for every actions.d pack (system + repo).
+  # -------------------------------------------------------------------------
+  actions-json:
+    name: Validate actions.d JSON
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate action packs against schema
+        run: |
+          set -euo pipefail
+          python3 packaging/clover-core/usr/local/bin/clover actions validate --json
+          find packaging -path '*actions.d/*.json' -type f -print0 | \
+            xargs -0 -r -n1 python3 -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))'
+          find packaging -name '*.json' -not -path '*/__pycache__/*' -print0 | \
+            xargs -0 -r -n1 python3 -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))'
+
+  # -------------------------------------------------------------------------
+  # 4. Packaging: build every local .deb (dpkg-deb) and check metadata,
+  #    conffiles, executable bits and the new clover-core payload.
+  # -------------------------------------------------------------------------
+  deb-build:
+    name: Build and check .deb packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dpkg-deb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev
+      - name: Build local .deb packages (dpkg-deb, no root)
+        run: |
+          set -euo pipefail
+          bash scripts/make-local-pkgs.sh "$RUNNER_TEMP/pkgs"
+          ls -lh "$RUNNER_TEMP/pkgs"
+      - name: Check generated .deb files
+        run: |
+          set -euo pipefail
+          count=0
+          listing="$RUNNER_TEMP/deb-contents.list"
+          for deb in "$RUNNER_TEMP"/pkgs/*.deb; do
+            pkg="$(dpkg-deb -f "$deb" Package)"
+            ver="$(dpkg-deb -f "$deb" Version)"
+            arch="$(dpkg-deb -f "$deb" Architecture)"
+            [ -n "$pkg" ] && [ "$ver" = "26.12.40" ] && [ -n "$arch" ]
+            dpkg-deb -c "$deb" > "$listing"
+            while IFS= read -r cf; do
+              [ -z "$cf" ] && continue
+              grep -qxF ".$cf" "$listing"
+            done < <(dpkg-deb -I "$deb" conffiles 2>/dev/null || true)
+            count=$((count + 1))
+          done
+          echo "Validated $count .deb packages"
+      - name: Check clover-core package payload
+        run: |
+          set -euo pipefail
+          deb="$(ls "$RUNNER_TEMP"/pkgs/clover-core_*.deb)"
+          listing="$RUNNER_TEMP/clover-core.list"
+          dpkg-deb -c "$deb" > "$listing"
+          grep -qxF './usr/local/bin/clover' "$listing"
+          grep -qxF './usr/lib/clover/libclover.sh' "$listing"
+          grep -qxF './usr/lib/clover/clover_core/cli.py' "$listing"
+          grep -qxF './usr/share/man/man8/clover.8' "$listing"
+      - name: Old and new packaging layers stay consistent
+        run: |
+          set -euo pipefail
+          bash scripts/compose-edition.sh --check-all
+          bash scripts/check-release.sh
+
+  # -------------------------------------------------------------------------
+  # 5. Full repository verification (existing contract, no ISO).
+  # -------------------------------------------------------------------------
+  verify:
+    name: Repository verification (verify-repo.sh --no-iso)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck python3-yaml dpkg-dev
+      - name: Verify repository
+        run: bash scripts/verify-repo.sh --no-iso

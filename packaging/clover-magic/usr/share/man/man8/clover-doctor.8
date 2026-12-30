@@ -1,0 +1,19 @@
+.TH CLOVER-DOCTOR 8 "2026-12-30" "Clover GNU/Linux 27.01.7~alfa" "Clover System Administration"
+.SH NAME
+clover-doctor \- read-only health check for Clover GNU/Linux
+.SH SYNOPSIS
+.B clover-doctor
+[\fI\,--text\/\fR]
+.SH DESCRIPTION
+Runs local, read-only checks and changes nothing: version, typography, init
+freedom (SysVinit, optional runit, no systemd), disk space, APT signatures and
+pinning, zram/swap, GPU/DRM, backports pin, essential services, elogind, D-Bus,
+PipeWire, screen locker and power management. The report is sanitized (MAC,
+IPv4, /home paths and e-mails are masked).
+With a graphical display the Medictwo GTK 3 window opens; without a display
+or with
+.B \-\-text
+the result is plain text. Exit status is 1 when any check fails.
+.SH SEE ALSO
+.BR clover (8),
+.BR clover\-doctor\-gui (8)

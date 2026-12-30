@@ -1,0 +1,32 @@
+.TH CLOVER-LOOK 8 "2026-12-30" "Clover GNU/Linux 27.01.7~alfa" "Clover System Administration"
+.SH NAME
+clover-look \- apply a Clover look live across Plasma, Trinity, OpenBox and GTK
+.SH SYNOPSIS
+.B clover-look
+\fI\,light|dark|fluent|fluent-dark|breeze|breeze-dark\/\fR
+[\fI\,--dry-run\/\fR] [\fI\,--text\/\fR]
+.br
+.B clover-look session
+\fI\,status|x11|wayland\/\fR [\fI\,--dry-run\/\fR] [\fI\,--json\/\fR]
+.SH DESCRIPTION
+Applies a Clover theme live without logout or restart to KDE Plasma, Trinity
+Desktop, OpenBox (Polybar/Rofi/Dunst), GTK 2/3/4 applications (Sucuri, Yogurt
+and Clover tools) and, when run as root, the TDM/LightDM login screens.
+Themes: Clover Light, Clover Dark, Clover Fluent, Clover Fluent Dark, Breeze
+and Breeze Dark.
+The
+.B session
+subcommand delegates to
+.BR clover\-session\-mode (8)
+to switch the SDDM session between Plasma X11 (default) and Wayland.
+.SH OPTIONS
+.TP
+.BR \-\-dry-run
+Show the exact actions without applying them.
+.TP
+.BR \-\-text
+Plain text output.
+.SH SEE ALSO
+.BR clover (8),
+.BR clover\-session\-mode (8),
+.BR clover\-themes (1)

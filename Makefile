@@ -14,8 +14,15 @@ MAX_ISO_MB  ?= 2050
 ISO_NAME    ?= clover-amd64.iso
 ISO_FILE    := $(DIST_DIR)/$(ISO_NAME)
 
-.PHONY: all build build-summit build-server build-netinstall build-trinity build-summit-trinity build-openbox build-summit-openbox build-all _build-edition \
-        clean check-size verify shellcheck smoke-iso repo upstream-rebuild help
+.PHONY: all build build-summit build-server build-netinstall build-trinity build-summit-trinity build-openbox build-summit-openbox build-all build-edition _build-edition \
+        clean check-size verify shellcheck smoke-iso repo upstream-rebuild help \
+        layers-check lint debs actions-validate
+
+# Declarative layers (config/layers/) compose every edition package list.
+# Corrections in 00-base-core or 10-kernel-* reach all ISOs automatically.
+LAYERS_DIR   := config/layers
+COMPOSE      := bash scripts/compose-edition.sh
+EDITIONS     := desktop summit server netinstall trinity summit-trinity openbox summit-openbox
 
 all: build
 
@@ -63,6 +70,14 @@ build-summit-openbox: verify
 build-all: build-summit build-summit-trinity build-summit-openbox build-server build-netinstall build-trinity build-openbox build
 	@echo "[clover] Todas as ISOs foram construídas em $(DIST_DIR)."
 
+## build-edition: constrói qualquer edição a partir das camadas (ex.: make build-edition EDITION=summit)
+build-edition: verify
+	@if [ -z "$(EDITION)" ]; then echo "uso: make build-edition EDITION=<$(EDITIONS)>" >&2; exit 2; fi
+	@$(COMPOSE) $(EDITION) >/dev/null
+	@ISO="$$(bash -c 'export CLOVER_EDITION="$(EDITION)"; . scripts/edition.sh; clover_load_edition "$$PWD" >/dev/null && printf "%s %s" "$$CLOVER_ISO_NAME" "$$CLOVER_MAX_ISO_MB"')"; \
+		set -- $$ISO; \
+		$(MAKE) --no-print-directory _build-edition CLOVER_EDITION=$(EDITION) ISO_NAME="$$1" MAX_ISO_MB="$$2"
+
 _build-edition:
 	sudo env CLOVER_EDITION=$(CLOVER_EDITION) CLOVER_ISO_NAME=$(ISO_NAME) \
 		CLOVER_WORK=$(WORK_DIR) CLOVER_DIST=$(abspath $(DIST_DIR)) \
@@ -72,6 +87,28 @@ _build-edition:
 ## verify: roda lint, checagem de pacotes .deb, políticas e smoke da ISO (se existir)
 verify:
 	bash scripts/verify-repo.sh
+
+## layers-check: confere se config/packages*.list batem com config/layers/
+layers-check:
+	$(COMPOSE) --check-all
+
+## debs: constrói os pacotes .deb locais em dist/pkgs (dpkg-deb)
+debs:
+	bash scripts/make-local-pkgs.sh $(CURDIR)/dist/pkgs
+
+## actions-validate: valida o esquema JSON dos action packs (actions.d)
+actions-validate:
+	python3 packaging/clover-core/usr/local/bin/clover actions validate
+
+## lint: shellcheck, Python (ruff/flake8), actions JSON e testes unitários
+lint: actions-validate
+	bash -n scripts/*.sh packaging/clover-core/usr/lib/clover/libclover.sh
+	python3 -m pytest -q tests || python3 -m unittest discover -s tests -v
+	@if command -v shellcheck >/dev/null 2>&1; then \
+		find scripts packaging -type f \( -path '*/usr/local/bin/*' -o -name '*.sh' -o -path '*/etc/init.d/*' \) ! -name 'verify-repo.sh' -print | \
+		while IFS= read -r f; do head -1 "$$f" | grep -q python || echo "$$f"; done | \
+		xargs -r shellcheck -S error --shell=bash; \
+	else echo "[clover] shellcheck not installed; skipped"; fi
 
 ## check-release: confere versões e consistência antes de lançar (somente leitura)
 check-release:
