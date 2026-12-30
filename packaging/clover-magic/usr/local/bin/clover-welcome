@@ -38,7 +38,7 @@ except Exception:
 from clover_i18n import get_language, has_language_choice, set_language, tr
 
 APP_NAME = "Welcome"
-APP_VERSION = "26.12.40"
+APP_VERSION = "26.12.42"
 RELEASE = "26.12"
 
 CENTRAL = "/usr/local/bin/central-clover"
@@ -207,7 +207,7 @@ def base_actions():
         {
             "id": "terminal", "page": "start", "icon": "utilities-terminal",
             "title": "Terminal (Konsole)",
-            "desc": "Open the Clover Konsole profile with the DejaVu Sans Mono 10 font.",
+            "desc": "Open the Clover Konsole profile with the JetBrains Mono 10 font.",
             "exec": ["/usr/bin/konsole"],
         },
         # ---- setup ----

@@ -86,7 +86,7 @@ except Exception:  # pragma: no cover - clover-core is optional at runtime
     clover_actions_schema = None
 
 APP_NAME = "Sucuri"
-APP_VERSION = "26.12.40"
+APP_VERSION = "26.12.42"
 MAGIC = "/usr/local/bin/clover-magic-cmd"
 DOCTOR = "/usr/local/bin/clover-doctor"
 SERVICES = "/usr/local/bin/clover-services"
@@ -238,7 +238,7 @@ ACTIONS = [
     {
         "id": "upgrade-27.01",
         "title": "Upgrade to 27.01 alfa (Desktop/Lite)",
-        "desc": "Opens clover-upgrade-27.01: switches Desktop and Lite to the 27.01 alfa component and upgrades. Clover Summit LTS stays on 26.12.40 (component main) and is not moved.",
+        "desc": "Opens clover-upgrade-27.01: switches Desktop and Lite to the 27.01 alfa component and upgrades. Clover Summit LTS stays on 26.12.42 (component main) and is not moved.",
         "cat": "system",
         "icon": "system-software-update",
         "badge": "27.01 alfa",
@@ -1070,7 +1070,7 @@ ACTIONS = [
     {
         "id": "fonts",
         "title": "Fonts",
-        "desc": "Opens Font settings (kcm_fonts): change the general, fixed width, small, toolbar and menu fonts. The Clover defaults are Noto Sans 10 and DejaVu Sans Mono 10 at 96 DPI.",
+        "desc": "Opens Font settings (kcm_fonts): change the general, fixed width, small, toolbar and menu fonts. The Clover defaults are Inter 10 and JetBrains Mono 10 at 96 DPI.",
         "cat": "settings",
         "icon": "preferences-desktop-font",
         "badge": "Settings",
@@ -1081,7 +1081,7 @@ ACTIONS = [
     {
         "id": "tipografia",
         "title": "Aplicar tipografia aos perfis",
-        "desc": "Aplica Noto Sans 10, 96 DPI, hinting leve e RGB subpixel no seu perfil do KDE e do GTK, sem sobrescrever preferências que você já definiu. Use depois de atualizar o sistema ou ao abrir um perfil antigo.",
+        "desc": "Aplica Inter 10, 96 DPI, hinting leve e RGB subpixel no seu perfil do KDE e do GTK, sem sobrescrever preferências que você já definiu. Use depois de atualizar o sistema ou ao abrir um perfil antigo.",
         "cat": "settings",
         "icon": "preferences-desktop-font",
         "badge": "Synchronize",

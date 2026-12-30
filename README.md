@@ -34,7 +34,7 @@ Todas as ISOs são offline: instalam sem internet e sem `netinstall`.
 - Site: https://clover-devel.github.io/site/
 - Repositório APT: https://clover-devel.github.io/clover/debian
 
-**Versão atual:** `26.12.40` (Summit LTS, branch `main`) · **Alpha:** `27.01.7~alfa` (branch `alfa-27.01`, tag `27.01.7-alfa`).
+**Versão atual:** `26.12.42` (Summit LTS, branch `main`) · **Alpha:** `27.01.9~alfa` (branch `alfa-27.01`, tag `27.01.9-alfa`).
 
 ## Equipe
 

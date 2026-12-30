@@ -28,7 +28,7 @@ except Exception:
 from clover_i18n import tr, tr_help
 
 APP_NAME = "Helper"
-APP_VERSION = "26.12.40"
+APP_VERSION = "26.12.42"
 RELEASE = "26.12"
 
 TOPICS = [
@@ -73,9 +73,9 @@ desktop themes) holds Coast of Emerald, Emerald Coast, Bliss, Lake and
 Yosemite Valley Daytime/Nighttime; the other Clover images stay in the common
 wallpaper grid.
 
-Typography is aligned on purpose: Noto Sans 10 in Qt and GTK, DejaVu Sans
-Mono 10 in the Konsole profile Clover (7 px margin, Clover Low Contrast
-scheme), hinting hintslight/RGB and 96 DPI in /etc/fonts/conf.d/99-clover-hinting.conf,
+Typography is aligned on purpose: Inter 10 in Qt and GTK, JetBrains Mono
+10 in the Konsole profile Clover (7 px margin, Clover Low Contrast
+scheme), hinting hintslight/RGB and 96 DPI in /etc/fonts/conf.d/99-clover-hinting.conf, /etc/fonts/conf.d/99-clover-fonts.conf,
 /etc/gtk-3.0/settings.ini, /etc/gtk-4.0/settings.ini and kdeglobals.
 clover-typography-sync adds only missing keys to an existing user profile.
 

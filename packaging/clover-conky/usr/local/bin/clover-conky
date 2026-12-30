@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 APP_NAME = "Clonky"
-APP_VERSION = "26.12.40"
+APP_VERSION = "26.12.42"
 SYSTEM_PRESETS = Path("/usr/share/clover/conky/presets")
 USER_HOME = Path.home()
 USER_PRESETS = USER_HOME / ".config" / "clover" / "conky" / "presets"
@@ -40,12 +40,12 @@ ACTIVE_DIR = USER_HOME / ".config" / "conky" / "active"
 AUTOSTART = USER_HOME / ".config" / "autostart" / "clover-conky.desktop"
 MANAGER2_DIR = USER_HOME / ".conky" / "Clover"
 STYLE_FILE = USER_HOME / ".config" / "clover" / "conky-style.json"
-DEFAULT_TEXT_FONT = "Noto Sans"
+DEFAULT_TEXT_FONT = "Inter"
 DEFAULT_TITLE_FONT = "Z003"
 DEFAULT_SHADOW = "soft"
 SHADOW_MODES = ("none", "soft", "strong")
 CURSIVE_FONTS = ("Z003", "URW Chancery L", "Comic Neue", "Comic Sans MS", "Lobster", "Dancing Script")
-FONT_FALLBACKS = ("Noto Sans", "Z003", "DejaVu Sans", "DejaVu Serif", "Liberation Sans",
+FONT_FALLBACKS = ("Inter", "Z003", "DejaVu Sans", "DejaVu Serif", "Liberation Sans",
                   "Liberation Serif", "FreeSans", "FreeSerif", "Comic Neue")
 
 # Sidebar layout on the right edge. Heights are the real compact card heights
@@ -239,7 +239,7 @@ def sidebar_config_text(preset_path, gap_y, style=None):
     title_font = style.get("title_font") or DEFAULT_TITLE_FONT
     text = re.sub(r"(?m)^(\s*)font\s*=\s*'[^']*'", lambda m: f"{m.group(1)}font = '{text_font}:size=9'", text, count=1)
     text = text.replace("Z003", title_font)
-    text = re.sub(r"font Noto Sans(?=[:}])", f"font {text_font}", text)
+    text = re.sub(r"font Inter(?=[:}])", f"font {text_font}", text)
     # Shadow mode: none = outline only; soft = light shade + outline; strong = shade.
     shadow = style.get("shadow") if style.get("shadow") in SHADOW_MODES else DEFAULT_SHADOW
     if shadow == "none":

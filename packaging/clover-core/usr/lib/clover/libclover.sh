@@ -20,7 +20,7 @@
 # ---------------------------------------------------------------------------
 
 CLOVER_LIB_VERSION="1.0.0"
-CLOVER_VERSION="${CLOVER_VERSION:-26.12.40}"
+CLOVER_VERSION="${CLOVER_VERSION:-26.12.42}"
 
 # POSIX-ish exit codes used by every Clover tool.
 CLOVER_EXIT_OK=0

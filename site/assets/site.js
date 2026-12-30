@@ -20,4 +20,13 @@
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') close();
   });
+
+  document.addEventListener('click', function (event) {
+    if (!nav.classList.contains('open')) return;
+    if (!nav.contains(event.target) && !toggle.contains(event.target)) close();
+  });
+
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 1024) close();
+  });
 })();

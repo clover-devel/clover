@@ -1,7 +1,7 @@
 # Clover GNU/Linux - perfil padrao do Konsole para utilizadores novos
 [Appearance]
 ColorScheme=CloverLowContrast
-Font=DejaVu Sans Mono,10,-1,5,50,0,0,0,0,0
+Font=JetBrains Mono,10,-1,5,50,0,0,0,0,0
 AntiAliasFonts=true
 BoldIntense=false
 LineSpacing=0

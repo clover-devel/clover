@@ -29,8 +29,8 @@ home = sys.argv[1]
 
 KDE_SECTION = "General"
 KDE_DEFAULTS = [
-    ("font", "Noto Sans,10,-1,5,50,0,0,0,0,0"),
-    ("fixed", "DejaVu Sans Mono,10,-1,5,50,0,0,0,0,0"),
+    ("font", "Inter,10,-1,5,50,0,0,0,0,0"),
+    ("fixed", "JetBrains Mono,10,-1,5,50,0,0,0,0,0"),
     ("XftAntialias", "true"),
     ("XftHintStyle", "hintslight"),
     ("XftSubPixel", "rgb"),
@@ -38,7 +38,7 @@ KDE_DEFAULTS = [
 ]
 GTK_SECTION = "Settings"
 GTK_DEFAULTS = [
-    ("gtk-font-name", "Noto Sans 10"),
+    ("gtk-font-name", "Inter 10"),
     ("gtk-xft-antialias", "1"),
     ("gtk-xft-hinting", "1"),
     ("gtk-xft-hintstyle", "hintslight"),

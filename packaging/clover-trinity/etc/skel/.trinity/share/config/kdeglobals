@@ -2,12 +2,12 @@
 # O usuario pode sobrescrever tudo em ~/.trinity/share/config/kdeglobals.
 [General]
 ColorScheme=CloverBreath
-font=Noto Sans,10,-1,5,50,0,0,0,0,0
-menuFont=Noto Sans,10,-1,5,50,0,0,0,0,0
-toolBarFont=Noto Sans,10,-1,5,50,0,0,0,0,0
-taskbarFont=Noto Sans,10,-1,5,50,0,0,0,0,0
-desktopFont=Noto Sans,10,-1,5,50,0,0,0,0,0
-fixed=Noto Sans Mono,10,-1,5,50,0,0,0,0,0
+font=Inter,10,-1,5,50,0,0,0,0,0
+menuFont=Inter,10,-1,5,50,0,0,0,0,0
+toolBarFont=Inter,10,-1,5,50,0,0,0,0,0
+taskbarFont=Inter,10,-1,5,50,0,0,0,0,0
+desktopFont=Inter,10,-1,5,50,0,0,0,0,0
+fixed=JetBrains Mono,10,-1,5,50,0,0,0,0,0
 XftAntialias=true
 XftHintStyle=hintslight
 XftSubPixel=rgb

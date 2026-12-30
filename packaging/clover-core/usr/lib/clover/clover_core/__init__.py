@@ -23,5 +23,5 @@ __all__ = [
 ]
 
 APP_NAME = "clover-core"
-APP_VERSION = "26.12.40"
+APP_VERSION = "26.12.42"
 SCHEMA_VERSION = 1

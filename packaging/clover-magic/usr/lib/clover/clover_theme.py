@@ -30,7 +30,7 @@ import shutil
 import sys
 from pathlib import Path
 
-VERSION = "26.12.40"
+VERSION = "26.12.42"
 
 # Colours shared by the shell integrations (Polybar, Rofi, Dunst, Conky).
 PALETTES = {
@@ -215,7 +215,7 @@ def gtk_settings_text(theme) -> str:
         f"gtk-theme-name={theme['gtk']}\n"
         f"gtk-icon-theme-name={theme['icons']}\n"
         f"gtk-application-prefer-dark-theme={prefer}\n"
-        "gtk-font-name=Noto Sans 10\n"
+        "gtk-font-name=Inter 10\n"
         "gtk-xft-antialias=1\n"
         "gtk-xft-hinting=1\n"
         "gtk-xft-hintstyle=hintslight\n"
@@ -230,7 +230,7 @@ def gtk2_text(theme) -> str:
         "# Clover GNU/Linux - GTK 2 theme written by clover-look\n"
         f'gtk-theme-name = "{theme["gtk"]}"\n'
         f'gtk-icon-theme-name = "{theme["icons"]}"\n'
-        'gtk-font-name = "Noto Sans 10"\n'
+        'gtk-font-name = "Inter 10"\n'
     )
 
 
@@ -240,7 +240,7 @@ def xsettings_text(theme) -> str:
         f'Net/ThemeName "{theme["gtk"]}"\n'
         f'Net/IconThemeName "{theme["icons"]}"\n'
         f"Gtk/ApplicationPreferDarkTheme {prefer}\n"
-        'Gtk/FontName "Noto Sans 10"\n'
+        'Gtk/FontName "Inter 10"\n'
         "Xft/Antialias 1\n"
         "Xft/Hinting 1\n"
         'Xft/HintStyle "hintslight"\n'
@@ -256,7 +256,7 @@ def sync_xsettings(home: Path) -> None:
     text = read_text(gtk3) if gtk3.is_file() else read_text(Path("/etc/gtk-3.0/settings.ini"))
     theme_name = "Breath"
     icon_theme = "breeze"
-    font_name = "Noto Sans 10"
+    font_name = "Inter 10"
     prefer = 0
     dpi = "98304"
     hint = "hintslight"
