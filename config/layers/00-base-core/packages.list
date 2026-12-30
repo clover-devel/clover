@@ -1,5 +1,5 @@
-# Layer 00-base-core - Devuan Excalibur + SysVinit + Clover tools
-# Shared by every Clover edition (Desktop, Summit, Lite, Server, Netinstall).
+# Layer 00-base-core - Devuan Excalibur + SysVinit + Wolf-Fi tools
+# Shared by every Wolf-Fi edition (Desktop, Summit, Lite, Server, Netinstall).
 # systemd is never included; init freedom is sysvinit (default) + runit.
 
 sysvinit-core
@@ -54,6 +54,7 @@ wireless-tools
 iw
 rfkill
 firmware-linux
+firmware-linux-nonfree
 firmware-misc-nonfree
 firmware-iwlwifi
 firmware-realtek
@@ -93,3 +94,5 @@ grub2-common
 grub-pc-bin
 grub-efi-amd64-bin
 efibootmgr
+systemd-standalone-tmpfiles
+systemd-standalone-sysusers

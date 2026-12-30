@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Wolf-Fi Welcome
+Name[pt_BR]=Boas-vindas ao Wolf-Fi
+Comment=Reopen the Wolf-Fi welcome wizard: settings, devices, maintenance and autostart choice.
+Comment[pt_BR]=Reabra a tela de boas-vindas do Wolf-Fi: ajustes, dispositivos, manutencao e escolha do autostart.
+Exec=/usr/local/bin/wolf-fi-welcome
+Icon=wolf-fi-logo
+Terminal=false
+Categories=System;Settings;
+Keywords=wolf-fi;welcome;boas-vindas;tutorial;inicio;first;login;
+StartupNotify=true

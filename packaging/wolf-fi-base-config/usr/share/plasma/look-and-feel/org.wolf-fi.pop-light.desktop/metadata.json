@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Id": "org.wolf-fi.pop-light.desktop",
+        "Name": "Wolf-Fi Pop Light",
+        "Comment": "Light Breeze-based Plasma 6 look with the Pop!_OS palette",
+        "License": "CC-BY-SA-4.0"
+    }
+}

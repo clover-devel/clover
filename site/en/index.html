@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Clover GNU/Linux | Your computer, simple and free</title>
-  <meta name="description" content="Clover GNU/Linux is a light and easy Linux distribution based on Devuan Excalibur, with KDE Plasma 6 on X11, Trinity Desktop, OpenBox, SysVinit and its own tools for daily use.">
-  <meta name="theme-color" content="#35bfa4">
-  <meta property="og:title" content="Clover GNU/Linux">
-  <meta property="og:description" content="A light and easy distribution with Devuan Excalibur, KDE Plasma 6, Trinity Desktop, OpenBox, SysVinit and its own tools.">
-  <meta property="og:image" content="https://clover-devel.github.io/site/assets/screenshot-central.png">
+  <title>Wolf-Fi OS | Your computer, simple and free</title>
+  <meta name="description" content="Wolf-Fi OS is a light and free Linux distribution based on Devuan Excalibur without systemd, with KDE Plasma 6 on X11, SysVinit and the Wolf-Fi Pop look (Breeze base + Pop!_OS palette). No telemetry, no computer sales, built to revive old hardware.">
+  <meta name="theme-color" content="#191d26">
+  <meta property="og:title" content="Wolf-Fi OS">
+  <meta name="wolf-fi-version" content="27.01.9~alfa">
+  <meta property="og:description" content="A light, systemd-free, telemetry-free Linux distribution: Devuan Excalibur, KDE Plasma 6 (X11), SysVinit and its own tools. Your computer, simple and free.">
+  <meta property="og:image" content="https://wolf-fi-os-maintainers.github.io/site/assets/screenshot-central.png">
   <meta property="og:type" content="website">
-  <link rel="icon" type="image/png" href="../assets/clover-logo.png">
+  <link rel="icon" type="image/png" href="../assets/wolf-fi-logo.png">
   <link rel="alternate" hreflang="en" href="index.html">
   <link rel="alternate" hreflang="pt-BR" href="../index.html">
   <link rel="stylesheet" href="../assets/style.css">
@@ -20,9 +21,9 @@
 
   <header class="navbar">
     <div class="navbar-inner">
-      <a class="navbar-brand" href="#home" aria-label="Clover GNU/Linux, home">
-        <img src="../assets/clover-logo.png" alt="" width="40" height="40">
-        <span>Clover <small>GNU/Linux</small></span>
+      <a class="navbar-brand" href="#home" aria-label="Wolf-Fi OS, home">
+        <img src="../assets/wolf-fi-logo.png" alt="" width="40" height="40">
+        <span>Wolf-Fi <small>GNU/Linux</small></span>
       </a>
       <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-menu">
         <span></span><span></span><span></span>
@@ -30,8 +31,9 @@
       <nav class="navbar-menu" id="main-menu" aria-label="Main menu">
         <ul>
           <li><a class="active" href="#home">Home</a></li>
-          <li><a href="#whats-new">What is new</a></li>
+          <li><a href="#difference">Difference</a></li>
           <li><a href="#features">Features</a></li>
+          <li><a href="#sustainability">Sustainability</a></li>
           <li><a href="#editions">Editions</a></li>
           <li><a href="#screenshots">Screenshots</a></li>
           <li><a href="#download">Download</a></li>
@@ -39,163 +41,265 @@
           <li><a href="#repository">Repository</a></li>
         </ul>
         <a class="btn btn-sm btn-soft" href="../index.html" hreflang="pt-BR" lang="pt-BR">Português</a>
-        <a class="btn btn-sm" href="https://github.com/clover-devel/clover" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn btn-sm" href="https://github.com/wolf-fi-os-maintainers/wolf-fi" target="_blank" rel="noopener">GitHub ↗</a>
       </nav>
     </div>
   </header>
 
   <main id="content">
+    <!-- ================================================================ HERO -->
     <section class="hero" id="home">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="hero-meta">Version {{CLOVER_VERSION}} &middot; Devuan Excalibur &middot; SysVinit</p>
+          <p class="hero-meta">Version {{WOLF_FI_VERSION}} &middot; Devuan Excalibur &middot; SysVinit &middot; No telemetry</p>
           <h1>Your computer,<br>simple and free.</h1>
-          <p class="hero-text">Clover GNU/Linux is a light, easy-to-use distribution, now with the <strong>Clover Fluent</strong> look as the default. It comes with the Devuan Excalibur base without systemd, SysVinit with optional runit, KDE Plasma 6 on X11, Trinity Desktop and OpenBox, plus its own tools for packages, audio with noise reduction, diagnostics, recovery, system snapshots, power management and offline work. Every action shows the command before it runs.</p>
+          <p class="hero-text">Wolf-Fi OS is a light, free and open Linux distribution based on <strong>Devuan Excalibur without systemd</strong>, with <strong>KDE Plasma 6 on X11</strong>, SysVinit and the <strong>Wolf-Fi Pop</strong> look, which uses Breeze as the base with the Pop!_OS palette, in light and dark modes. Its own tools handle packages, audio, diagnostics, recovery, power and backups, and every action shows the command before it runs.</p>
           <div class="hero-actions">
-            <a class="btn btn-lg" href="#download">
-              <span>Download</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a.5.5 0 0 0 1 1h12a.5.5 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
-                <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
-              </svg>
+            <a class="btn btn-lg btn-primary" href="#download">
+              <span>Download Wolf-Fi OS</span>
             </a>
             <a class="btn btn-lg btn-hero-outline" href="#install">How to install</a>
+            <a class="btn btn-lg btn-hero-outline" href="#migrate">Migrate from Clover</a>
           </div>
+          <ul class="hero-points">
+            <li>Zero telemetry and no tracking</li>
+            <li>No systemd, no snapd</li>
+            <li>Free and open source</li>
+            <li>We do not sell computers: install it on your machine</li>
+          </ul>
         </div>
         <div class="hero-media">
-          <img src="../assets/screenshot-central.png" alt="Sucuri open on the Clover Summit desktop with the system overview" width="1280" height="720">
+          <img src="../assets/screenshot-central.png" alt="Sucuri open on the Wolf-Fi desktop with the Wolf-Fi Pop Dark theme and the system overview" width="1280" height="720">
         </div>
       </div>
     </section>
 
-        <section class="section section-novidades" id="whats-new">
+    <!-- ============================================================ STATS -->
+    <section class="section" id="numbers">
+      <div class="container">
+        <ul class="stats">
+          <li><strong>{{REPO_PACKAGE_COUNT}}</strong><span>packages in our own signed APT repository</span></li>
+          <li><strong>0</strong><span>tracking, mandatory accounts or systemd</span></li>
+          <li><strong>1 base</strong><span>Devuan Excalibur + SysVinit, no surprises</span></li>
+          <li><strong>2 themes</strong><span>Wolf-Fi Pop Light and Pop Dark (Breeze base)</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================================================== DIFFERENCE -->
+    <section class="section section-alt" id="difference">
       <div class="container">
         <div class="section-head">
-          <span class="badge badge-accent">What is new in {{CLOVER_VERSION}}</span>
-          <h2>What arrived in Clover</h2>
-          <p>Clover Fluent as the default look, noise reduction in Clover Sound, page-based welcome and new GTK 3 panels.</p>
+          <span class="badge badge-primary">In practice</span>
+          <h2>Think about your computer, not ours</h2>
+          <p>Wolf-Fi exists to keep your computer under your control: what it does, what it installs and what it sends (nothing). What changes day to day:</p>
         </div>
         <div class="feature-row">
           <div class="feature-text">
-            <h2>Clover Fluent: the new default theme</h2>
-            <p>Desktop and Summit now start with <strong>Clover Fluent</strong> instead of the Breeze-based Clover Breath. The look uses Plasma, Kvantum, Aurorae, Fluent icons and GTK 3/4 with the Clover teal palette, in light and dark modes.</p>
-            <p><strong>Clover Themes</strong> brings five BigLinux-style layouts (<em>Classic</em>, <em>Modern</em>, <em>Next-G</em>, <em>Vanilla</em> and <em>K-Unity</em>) and the wallpaper picker. The default wallpaper in Plasma, GRUB 2 and SDDM is <strong>Coast of Emerald</strong>. Clover Breath and Breeze remain one click away.</p>
-            <a class="btn btn-primary" href="#wallpapers">See themes and wallpapers</a>
+            <h2>Privacy without fine print</h2>
+            <p>No telemetry, no "usage reports" and no mandatory account. Firewall and AppArmor come installed, the <strong>Wolf-Fi APT Guard</strong> stops an accidental install from bringing systemd or snapd back, and the <strong>Wolf-Fi Doctor</strong> reports system health without changing anything. The Sucuri audit is read-only.</p>
+            <ul class="ticks">
+              <li>Zero telemetry, zero analytics, zero tracking</li>
+              <li>Firewall, AppArmor and a security audit in the menu</li>
+              <li>Default browser Firefox ESR, PDF readers and adblock to choose from</li>
+            </ul>
+            <a class="btn btn-primary" href="#features">See features</a>
           </div>
           <div class="feature-media">
-            <img src="../assets/wallpaper-coast-of-emerald.jpg" alt="Coast of Emerald wallpaper, the Clover Fluent default in Plasma, GRUB and SDDM" width="1280" height="720" loading="lazy">
+            <img src="../assets/screenshot-auditoria.png" alt="Sucuri read-only security audit of the system" width="1280" height="720" loading="lazy">
           </div>
         </div>
         <div class="feature-row media-left">
           <div class="feature-text">
-            <h2>Clover Sound with noise reduction</h2>
-            <p>Native <strong>DeepFilterNet3</strong> (DFN3) and <strong>DPDFNet</strong> models clean the microphone and sound output through PipeWire, with a voice gate and intensity control in the <strong>Noise</strong> tab.</p>
-            <p>The <code>clover-sound-models</code> package installs the amd64 models. The app still handles outputs, microphones, programs, equalizer and profiles with SysVinit, runit or any init.</p>
-            <a class="btn btn-primary" href="#features">See features</a>
+            <h2>A system you can understand</h2>
+            <p>No systemd: init and services are SysVinit (with optional runit), and Wolf-Fi has no hidden processes. Its own tools are readable, show the command before running and also work from the command line: <strong>Wolf-Fi</strong>, <strong>Yogurt</strong>, <strong>Sucuri</strong>, <strong>Firewatch</strong> and <strong>Wolf-Fi Sound</strong>.</p>
+            <ul class="ticks">
+              <li>Devuan Excalibur with its own pinning and backports only when you ask</li>
+              <li>Signed APT repository, with priority 600 for Wolf-Fi packages</li>
+              <li>Pop Light, Pop Dark or Breeze in one click, applied live to Qt and GTK</li>
+            </ul>
+            <a class="btn btn-primary" href="#editions">Meet the editions</a>
           </div>
           <div class="feature-media">
-            <img src="../assets/screenshot-sound-noise.png" alt="Clover Sound on the Noise tab with DFN3 and DPDFNet models" width="1280" height="720" loading="lazy">
+            <img src="../assets/screenshot-tela-inicial.png" alt="Wolf-Fi desktop with the Wolf-Fi Pop Dark theme" width="1280" height="720" loading="lazy">
           </div>
-        </div>
-        <div class="grid-3 novidades-grid">
-          <article class="card"><div class="card-body"><span class="badge badge-primary">Welcome</span><h3 class="card-title">Page-based wizard</h3><p>Pick your language and browser, meet the tools and use the <em>I do not want it to open again</em> option. Reopen Welcome from the menu or Sucuri.</p></div></article>
-          <article class="card"><div class="card-body"><span class="badge badge-primary">Settings</span><h3 class="card-title">Clover Settings</h3><p>A GTK 3 big-settings style panel with system, devices, zram and swappiness, appearance, search, terminal, firewall and AppArmor.</p></div></article>
-          <article class="card"><div class="card-body"><span class="badge badge-primary">Memory</span><h3 class="card-title">Clover zram</h3><p>See live RAM and zram, pick lz4 or zstd, RAM percentage and priority, and control the SysVinit service from the app or command line.</p></div></article>
-          <article class="card"><div class="card-body"><span class="badge badge-primary">Sucuri</span><h3 class="card-title">Programs category</h3><p>Sucuri now has a library of installed apps and search also finds apps and shortcuts such as Welcome, Clover Settings and Clover zram.</p></div></article>
-          <article class="card"><div class="card-body"><span class="badge badge-accent">Recovery</span><h3 class="card-title">Firewatch and audit</h3><p>Firewatch brings GParted, TestDisk, ddrescue, smartctl and Timeshift together. The read-only audit checks APT Guard, firewall, AppArmor, SSH and hardening.</p></div></article>
-          <article class="card"><div class="card-body"><span class="badge badge-dark">GTK 3</span><h3 class="card-title">Native Clover-UI theme</h3><p>Every Clover app uses GTK 3 and Clover-UI with the native theme, including the new Welcome, Clover Settings and Clover zram, with no BigLinux components.</p></div></article>
         </div>
       </div>
     </section>
 
+    <!-- ============================================================== FEATURES -->
     <section class="section" id="features">
       <div class="container">
         <div class="section-head">
-          <h2>What makes a difference every day</h2>
-          <p>A clean, predictable base with useful tools ready from the first hour.</p>
+          <span class="badge badge-primary">Features</span>
+          <h2>Useful tools from the first hour</h2>
+          <p>Everything installed out of the box on the Desktop and Summit editions: no toolbox to assemble.</p>
         </div>
 
-        <div class="feature-row">
-          <div class="feature-text">
-            <h2>Your base, your rules: init, memory and security in your hands</h2>
-            <p>The <strong>Devuan Excalibur</strong> base has no systemd and every edition uses <strong>SysVinit</strong>. Want another init? <code>clover-init set runit</code> prepares runit and keeps the normal GRUB entry on SysVinit.</p>
-            <p>On 10 to 15 year old PCs, Clover enables <code>zram</code> with lz4 at 75% of RAM, turns off <code>zswap</code> and the watchdog, uses an LTS kernel on Summit and ships AppArmor and the UFW firewall ready. No snap, no telemetry and no unsigned repository.</p>
-            <a class="btn btn-primary" href="#editions">See editions</a>
-          </div>
-          <div class="feature-media">
-            <img src="../assets/screenshot-geral.png" alt="Clover GNU/Linux system overview with hardware and desktop information" width="1280" height="720" loading="lazy">
-          </div>
+        <div class="grid-3">
+          <article class="card"><div class="card-body">
+            <h3 class="card-title">Pop!_OS-style tiling and shortcuts</h3>
+            <p>KWin with auto-tiling, Super/Meta shortcuts to arrange windows (Super+←/→, Super+↑/↓), overview with Super and launcher with Super+Space.</p>
+          </div></article>
+          <article class="card"><div class="card-body">
+            <h3 class="card-title">Wolf-Fi Pop Light and Pop Dark</h3>
+            <p>Breeze is the base, with Pop!_OS colours: colour schemes, Plasma styles, Aurorae, Kvantum, Pop-Extended icons and real GTK 2/3/4 themes.</p>
+          </div></article>
+          <article class="card"><div class="card-body">
+            <h3 class="card-title">Wolf-Fi Sound</h3>
+            <p>Outputs, microphones, equalizer and profiles, with DFN3 and DPDFNet noise reduction in the Noise tab through PipeWire.</p>
+          </div></article>
+          <article class="card"><div class="card-body">
+            <h3 class="card-title">Yogurt, the package store</h3>
+            <p>A catalogue of Wolf-Fi and Devuan APT packages with accent-insensitive search, recipes and combos, and Sucuri as the system action hub.</p>
+          </div></article>
+          <article class="card"><div class="card-body">
+            <h3 class="card-title">Firewatch and recovery</h3>
+            <p>GParted, TestDisk, ddrescue, smartctl and Timeshift in one place, plus Wolf-Fi Rescue to get into the system when something goes wrong.</p>
+          </div></article>
+          <article class="card"><div class="card-body">
+            <h3 class="card-title">From Clover to Wolf-Fi</h3>
+            <p><code>wolf-fi-migrate-from-clover</code> backs up the system, removes the Clover packages and repositories, installs Wolf-Fi and checks the result. You can go back with <code>--rollback</code>.</p>
+          </div></article>
         </div>
+        <p class="note">Extra tools: <strong>Wolf-Fi Settings</strong> (zram, swappiness, look, search, theme), <strong>Wolf-Fi zram</strong>, <strong>Wolf-Fi Power</strong>, <strong>Wolf-Fi Snapshot</strong>, <strong>Clonky</strong> (Conky panels) and <strong>Wolf-Fi Wallpapers</strong> with the official System76 wallpapers.</p>
+      </div>
+    </section>
 
+    <!-- ======================================================= SUSTAINABILITY -->
+    <section class="section section-ink" id="sustainability">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge badge-primary">Sustainability</span>
+          <h2>Less e-waste. Longer life.</h2>
+          <p>The best way to be sustainable is to use what you already have, for longer. Wolf-Fi was made for that.</p>
+        </div>
         <div class="feature-row media-left">
           <div class="feature-text">
-            <h2>All your packages in one place</h2>
-            <p><strong>Yogurt</strong> brings APT, Flatpak, Homebrew and AM into the same GTK 3 window, with search, categories, grid or list view and a details panel. The APT catalog loads as soon as you open the Explore tab.</p>
-            <p>The same tool runs on the command line, with <code>--dry-run</code> to check before running. Ready profiles for student, office, developer, musician, gamer and infrastructure install the right set without filling the disk.</p>
-            <a class="btn btn-primary" href="#download">Download Clover</a>
+            <h2>Bring old computers back to life</h2>
+            <p>Wolf-Fi runs well on machines that Windows and heavy distributions no longer keep up with. The Devuan Excalibur base, KDE Plasma 6 on X11, zram instead of more swap and zram/swappiness adjustable in <strong>Wolf-Fi Settings</strong> make the system fit in less RAM and small disks. Summit uses an LTS kernel and conservative updates, to last for years.</p>
+            <ul class="ticks">
+              <li>Light out of the box: no systemd, no snap, no hidden services</li>
+              <li>zram (lz4 or zstd) to stretch the RAM of old machines</li>
+              <li>KDE Plasma 6 only: one base, less work and less waste</li>
+            </ul>
           </div>
           <div class="feature-media">
-            <img src="../assets/screenshot-yogurt.png" alt="Yogurt window with the APT package catalog and the category sidebar" width="1280" height="720" loading="lazy">
+            <img src="../assets/wallpaper-coast-of-emerald.jpg" alt="Coast of Emerald wallpaper from Wolf-Fi" width="1280" height="720" loading="lazy">
+            <figcaption>Official System76 wallpapers included in the system (Coast of Emerald, Fractal Mountains and more).</figcaption>
           </div>
         </div>
-
-        <div class="feature-row">
-          <div class="feature-text">
-            <h2>Sucuri: diagnostics, recovery and maintenance in one place</h2>
-            <p><strong>Sucuri</strong> shows the real system state and brings together actions for drivers, kernel, zram, TRIM, power, firewall, AppArmor, updates and cleanup. Every action shows the command before running and logs the history in <code>/var/log/clover/</code>.</p>
-            <p>The <strong>Programs</strong> category brings a library of installed apps, and search also finds shortcuts such as Welcome, Clover Settings and Clover zram.</p>
-            <p><strong>Medictwo</strong> explains warnings and failures with practical suggestions. <strong>Firewatch</strong> brings GParted, TestDisk, ddrescue and Timeshift together. <code>clover-doctor</code> runs a read-only check and points out what to fix.</p>
-            <a class="btn btn-primary" href="#features">See features</a>
-          </div>
-          <div class="feature-media">
-            <img src="../assets/screenshot-central.png" alt="Sucuri open on the Clover desktop with system diagnostics and actions" width="1280" height="720" loading="lazy">
-          </div>
-        </div>
-
-        <div class="feature-row media-left">
-          <div class="feature-text">
-            <h2>Turn your system into a live ISO: snapshot, backup and migration</h2>
-            <p><code>clover-snapshot</code> creates a bootable BIOS/UEFI live ISO of the current system, like MX Snapshot, with name, version, zstd or xz compression and optional <code>/home</code>. <code>clover-backup</code> saves your home folder.</p>
-            <p><code>clover-migrate</code> updates packages, ensures the signed repository and syncs the desktop without reinstalling or deleting your files. <code>clover-hardware</code> detects CPU, GPU, Wi-Fi and Bluetooth and installs the right drivers and firmware. <code>clover-thermal</code> and <code>clover-power</code> handle fan, Wi-Fi and battery on laptops and MacBooks.</p>
-            <a class="btn btn-primary" href="#download">Try Clover</a>
-          </div>
-          <div class="feature-media">
-            <img src="../assets/screenshot-dev.png" alt="Development tools and terminal on Clover GNU/Linux" width="1280" height="720" loading="lazy">
-          </div>
-        </div>
-
-        <div class="feature-row">
-          <div class="feature-text">
-            <h2>Work, study and multimedia offline</h2>
-            <p><strong>LibreOffice</strong> comes preinstalled on Clover Summit, with Word-compatible fonts and the Portuguese language pack. HomeBank, KeePassXC, OCR and scanning install with one click from Sucuri.</p>
-            <p>Firefox ESR already includes the <em>Work &amp; Study</em> bookmarks folder. For development and multimedia, the <code>clover-devel</code>, <code>clover-multimedia</code> and <code>clover-gaming</code> metapackages install GCC, Rust, Python, Node.js, VLC, FFmpeg, OBS, Vulkan and Wine from the signed APT repository.</p>
-            <a class="btn btn-primary" href="#download">Download Clover</a>
-          </div>
-          <div class="feature-media">
-            <img src="../assets/screenshot-writer.png" alt="LibreOffice Writer open on Clover GNU/Linux" width="1280" height="720" loading="lazy">
-          </div>
+        <div class="grid-3" style="margin-top: 40px;">
+          <article class="card card-dark"><div class="card-body">
+            <h3 class="card-title">We do not sell computers</h3>
+            <p>Wolf-Fi does not sell another machine: the software is free and open for whoever already owns a computer (old or new). That is how we cut the consumption of new hardware.</p>
+          </div></article>
+          <article class="card card-dark"><div class="card-body">
+            <h3 class="card-title">Open and community-driven</h3>
+            <p>Every component is published on GitHub, with open licences and documentation. Staying on the same system is easier when you can check and rebuild what runs on it.</p>
+          </div></article>
+          <article class="card card-dark"><div class="card-body">
+            <h3 class="card-title">Continuous improvements</h3>
+            <p>Small, regular updates: every release brings fixes, more polished tools and the same commitment: light, stable and free.</p>
+          </div></article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="screenshots">
+    <!-- ============================================================= EDITIONS -->
+    <section class="section" id="editions">
       <div class="container">
         <div class="section-head">
-          <h2>Screenshots</h2>
-          <p>Clover 26.12.42 in use: Clover Fluent look, Sucuri with the new panels, Clover Sound noise reduction, welcome, office, development and multimedia.</p>
+          <span class="badge badge-primary">Editions</span>
+          <h2>One edition for every kind of machine</h2>
+          <p>All use the same Devuan Excalibur base with SysVinit, the same signed APT repository and the Wolf-Fi Pop look. Choose the edition for your use.</p>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-body">
+              <span class="badge badge-primary">Desktop</span>
+              <h3 class="card-title">Wolf-Fi OS</h3>
+              <p>For daily use on KDE Plasma 6: office, study, games, multimedia and development.</p>
+              <ul class="ticks">
+                <li>ISO <code>wolf-fi-amd64.iso</code></li>
+                <li>KDE Plasma 6 (X11), Dolphin, Konsole, Kate</li>
+                <li>LibreOffice, Firefox ESR and KDE Discover</li>
+                <li>Wolf-Fi tools: Sucuri, Yogurt, Sound, Doctor, Firewatch</li>
+              </ul>
+              <div class="card-actions">
+                <a class="btn btn-primary" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/wolf-fi-amd64.iso">Download ISO</a>
+              </div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-body">
+              <span class="badge badge-accent">Summit</span>
+              <h3 class="card-title">Wolf-Fi Summit</h3>
+              <p>For work machines, schools and companies, with an LTS kernel and more conservative updates.</p>
+              <ul class="ticks">
+                <li>ISO <code>wolf-fi-summit-amd64.iso</code></li>
+                <li>LTS kernel and stable updates</li>
+                <li>LibreOffice Fresh pre-installed</li>
+              </ul>
+              <div class="card-actions">
+                <a class="btn btn-primary" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/wolf-fi-summit-amd64.iso">Download ISO</a>
+              </div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-body">
+              <span class="badge badge-dark">Server</span>
+              <h3 class="card-title">Wolf-Fi Server</h3>
+              <p>For homelabs and production servers. No graphical environment, with SSH, firewall and admin helpers.</p>
+              <ul class="ticks">
+                <li>ISO <code>wolf-fi-server-amd64.iso</code></li>
+                <li>SSH, firewall and sysadmin tools</li>
+                <li><code>wolf-fi-server</code> with status, doctor and homelab</li>
+              </ul>
+              <div class="card-actions">
+                <a class="btn btn-primary" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/wolf-fi-server-amd64.iso">Download ISO</a>
+              </div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-body">
+              <span class="badge badge-warm">Netinstall</span>
+              <h3 class="card-title">Wolf-Fi Netinstall</h3>
+              <p>A minimal base with driver, edition and metapackage selection in Calamares: install only what you need, no extra weight.</p>
+              <ul class="ticks">
+                <li>ISO <code>wolf-fi-netinstall-amd64.iso</code></li>
+                <li>Calamares with driver and metapackage choice</li>
+              </ul>
+              <div class="card-actions">
+                <a class="btn btn-primary" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/wolf-fi-netinstall-amd64.iso">Download ISO</a>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="note">All ISOs are hybrid (BIOS and UEFI), with <code>SHA256SUMS</code> next to each edition. We do not sell computers: install Wolf-Fi on the machine you already have.</p>
+      </div>
+    </section>
+
+    <!-- =========================================================== SCREENSHOTS -->
+    <section class="section section-alt" id="screenshots">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge badge-primary">Screenshots</span>
+          <h2>Wolf-Fi in use</h2>
+          <p>The Wolf-Fi Pop look, Sucuri with its panels, Wolf-Fi Sound with noise reduction, office, development and multimedia.</p>
         </div>
         <div class="gallery">
           <figure class="wp-card">
-            <img src="../assets/screenshot-tela-inicial.png" alt="Clover desktop with the Clover Fluent theme and the Coast of Emerald wallpaper" loading="lazy">
-            <figcaption><strong>Desktop</strong><span>Clover Fluent</span></figcaption>
+            <img src="../assets/screenshot-tela-inicial.png" alt="Wolf-Fi desktop with the Wolf-Fi Pop Dark theme" loading="lazy">
+            <figcaption><strong>Desktop</strong><span>Wolf-Fi Pop Dark</span></figcaption>
           </figure>
           <figure class="wp-card">
-            <img src="../assets/screenshot-central.png" alt="Sucuri overview with Welcome, Clover Settings and zram manager actions" loading="lazy">
+            <img src="../assets/screenshot-central.png" alt="Sucuri with the overview and the Welcome, Wolf-Fi Settings and zram actions" loading="lazy">
             <figcaption><strong>Sucuri</strong><span>Overview and Programs</span></figcaption>
           </figure>
           <figure class="wp-card">
-            <img src="../assets/screenshot-sound-noise.png" alt="Clover Sound on the Noise tab with DFN3 and DPDFNet noise reduction" loading="lazy">
-            <figcaption><strong>Clover Sound</strong><span>Noise reduction</span></figcaption>
+            <img src="../assets/screenshot-sound-noise.png" alt="Wolf-Fi Sound in the Noise tab with DFN3 and DPDFNet noise reduction" loading="lazy">
+            <figcaption><strong>Wolf-Fi Sound</strong><span>Noise reduction</span></figcaption>
           </figure>
           <figure class="wp-card">
             <img src="../assets/screenshot-firewatch.png" alt="Firewatch with GParted, TestDisk, ddrescue, smartctl and Timeshift" loading="lazy">
@@ -206,262 +310,114 @@
             <figcaption><strong>Sucuri</strong><span>Read-only audit</span></figcaption>
           </figure>
           <figure class="wp-card">
-            <img src="../assets/screenshot-clonky.png" alt="Clonky with Conky panel and font selection" loading="lazy">
+            <img src="../assets/screenshot-clonky.png" alt="Clonky with the Conky panel and font selection" loading="lazy">
             <figcaption><strong>Clonky</strong><span>Conky panels</span></figcaption>
           </figure>
           <figure class="wp-card">
-            <img src="../assets/screenshot-geral.png" alt="Terminal with fastfetch and the Dolphin file manager on Clover" loading="lazy">
+            <img src="../assets/screenshot-geral.png" alt="Terminal with fastfetch and the Dolphin file manager on Wolf-Fi" loading="lazy">
             <figcaption><strong>Terminal and files</strong><span>fastfetch and Dolphin</span></figcaption>
           </figure>
           <figure class="wp-card">
-            <img src="../assets/screenshot-yogurt.png" alt="Yogurt window with the APT package catalog" loading="lazy">
+            <img src="../assets/screenshot-yogurt.png" alt="Yogurt window with the APT package catalogue" loading="lazy">
             <figcaption><strong>Yogurt</strong><span>APT packages</span></figcaption>
           </figure>
           <figure class="wp-card">
-            <img src="../assets/screenshot-writer.png" alt="LibreOffice Writer open on Clover GNU/Linux" loading="lazy">
-            <figcaption><strong>LibreOffice Writer</strong><span>Office</span></figcaption>
-          </figure>
-          <figure class="wp-card">
-            <img src="../assets/screenshot-dev.png" alt="Visual Studio Code open on Clover GNU/Linux" loading="lazy">
-            <figcaption><strong>Visual Studio Code</strong><span>Development</span></figcaption>
-          </figure>
-          <figure class="wp-card">
-            <img src="../assets/screenshot-gimp.png" alt="GIMP image editor open on Clover GNU/Linux" loading="lazy">
-            <figcaption><strong>GIMP</strong><span>Images</span></figcaption>
-          </figure>
-          <figure class="wp-card">
-            <img src="../assets/screenshot-multimedia.png" alt="VLC media player on Clover GNU/Linux" loading="lazy">
-            <figcaption><strong>VLC</strong><span>Multimedia</span></figcaption>
+            <img src="../assets/screenshot-dev.png" alt="Development environment on Wolf-Fi" loading="lazy">
+            <figcaption><strong>Development</strong><span>Dev tools</span></figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <section class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Built to last</h2>
-          <p>No systemd, an X11 session and settings that help both old PCs and current laptops.</p>
-        </div>
-        <div class="grid-3">
-          <article class="card">
-            <div class="card-body">
-              <span class="badge badge-accent">Init</span>
-              <h3 class="card-title">SysVinit, without systemd</h3>
-              <p>SysVinit is used in every edition. Runit is optional and can be selected with <code>clover-init set runit</code> without breaking startup.</p>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge badge-primary">Desktop</span>
-              <h3 class="card-title">KDE Plasma 6 on X11</h3>
-              <p><code>plasmax11</code> session, SDDM with the Coast of Emerald wallpaper, Clover Fluent as the default theme (light and dark) with Plasma, Kvantum, Aurorae, CloverFluent icons and the Clover clover in menus. Clover Breath and Breeze stay available.</p>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge badge-dark">Sucuri</span>
-              <h3 class="card-title">Actions with a visible command</h3>
-              <p>The Sucuri brings diagnosis, services, recovery, updates and hardening into its own pages. Each action shows the command before it runs and keeps logs in <code>/var/log/clover/</code>.</p>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge">Medictwo and Firewatch</span>
-              <h3 class="card-title">Diagnosis and recovery</h3>
-              <p>Medictwo shows causes and suggestions for warnings and failures. Firewatch brings GParted, TestDisk, ddrescue and Timeshift together with the <em>View command</em> button.</p>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge">Hardware</span>
-              <h3 class="card-title">Old PCs and MacBooks</h3>
-              <p>On 10 to 15 year old PCs, Clover enables <code>zram</code> with lz4, turns off the watchdog, uses an LTS kernel in GRUB and offers the <code>nomodeset</code> entry. On MacBooks, keyboard, touchpad, brightness and video work out of the box.</p>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge">Updates</span>
-              <h3 class="card-title">Upgrade without reinstalling</h3>
-              <p><code>clover-migrate</code> updates packages, reapplies the edition identity, syncs SDDM, typography and shortcuts, and keeps your files and programs.</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="editions">
-      <div class="container">
-        <div class="section-head">
-          <h2>One edition for each kind of machine</h2>
-          <p>All of them use the same Devuan Excalibur base with SysVinit, the same signed APT repository and the Clover identity: Clover Fluent on Desktop and Clover Breath on Lite editions. Choose the edition that fits your use.</p>
-        </div>
-        <div class="grid-3">
-          <article class="card">
-            <div class="card-body">
-              <span class="badge badge-primary">Desktop</span>
-              <h3 class="card-title">Clover GNU/Linux</h3>
-              <p>For daily use on KDE Plasma 6: office, study, games, multimedia and development.</p>
-              <ul class="ticks">
-                <li>ISO <code>clover-amd64.iso</code></li>
-                <li>KDE Plasma 6, Dolphin, Konsole, Kate</li>
-                <li>LibreOffice, Firefox ESR and KDE Discover</li>
-              </ul>
-              <div class="card-actions">
-                <a class="btn btn-primary" href="https://github.com/clover-devel/clover/releases/latest/download/clover-amd64.iso">Download ISO</a>
-              </div>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge badge-accent">Summit</span>
-              <h3 class="card-title">Clover Summit</h3>
-              <p>For work machines, schools and companies, with an LTS kernel and more conservative updates.</p>
-              <ul class="ticks">
-                <li>ISO <code>clover-summit-amd64.iso</code></li>
-                <li>LTS kernel and stable updates</li>
-                <li>LibreOffice Fresh preinstalled</li>
-              </ul>
-              <div class="card-actions">
-                <a class="btn btn-primary" href="https://github.com/clover-devel/clover/releases/latest/download/clover-summit-amd64.iso">Download ISO</a>
-              </div>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge badge-primary">Lite</span>
-                            <h3 class="card-title">Clover Lite Trinity</h3>
-              <p>Light for old and current PCs: Trinity Desktop with the Clover Breath theme, trinity-clover-logo in the Start menu and About Trinity, clover-wave wallpaper, Picom and Conky. Clover Summit Lite Trinity adds an LTS kernel and LibreOffice Fresh.</p>
-              <ul class="ticks">
-                <li>ISO <code>clover-lite-trinity-amd64.iso</code></li>
-                <li>ISO <code>clover-summit-lite-trinity-amd64.iso</code></li>
-                <li>Trinity Desktop (TDE R14.1.x), Clover Breath, clover-wave and 47 wallpapers (including Foxy)</li>
-              </ul>
-              <div class="card-actions">
-                <a class="btn btn-primary" href="https://github.com/clover-devel/clover/releases/latest/download/clover-lite-trinity-amd64.iso">Download ISO</a>
-                <a class="btn" href="https://github.com/clover-devel/clover/releases/latest/download/clover-summit-lite-trinity-amd64.iso">Summit Lite</a>
-              </div>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge badge-primary">Lite</span>
-                            <h3 class="card-title">Clover Lite OpenBox</h3>
-              <p>Pure, light OpenBox with the Clover Breath theme, configured Polybar, Rofi, Dunst, Picom, Conky and quality of life keybindings. Clover Summit Lite OpenBox adds an LTS kernel and LibreOffice Fresh.</p>
-              <ul class="ticks">
-                <li>ISO <code>clover-lite-openbox-amd64.iso</code></li>
-                <li>ISO <code>clover-summit-lite-openbox-amd64.iso</code></li>
-                <li>Pure OpenBox, Polybar, Clover Breath and 47 wallpapers (including Foxy)</li>
-              </ul>
-              <div class="card-actions">
-                <a class="btn btn-primary" href="https://github.com/clover-devel/clover/releases/latest/download/clover-lite-openbox-amd64.iso">Download ISO</a>
-                <a class="btn" href="https://github.com/clover-devel/clover/releases/latest/download/clover-summit-lite-openbox-amd64.iso">Summit Lite</a>
-              </div>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge badge-dark">Server</span>
-              <h3 class="card-title">Clover Server</h3>
-              <p>For homelabs and production servers. It has no graphical environment and includes SSH, a firewall and administration helpers.</p>
-              <ul class="ticks">
-                <li>ISO <code>clover-server-amd64.iso</code></li>
-                <li>SSH, firewall and sysadmin tools</li>
-                <li><code>clover-server</code> with status, doctor and homelab</li>
-              </ul>
-              <div class="card-actions">
-                <a class="btn btn-primary" href="https://github.com/clover-devel/clover/releases/latest/download/clover-server-amd64.iso">Download ISO</a>
-              </div>
-            </div>
-          </article>
-        </div>
-        <p class="note">There is also <strong>Clover Netinstall</strong>, a minimal base with driver, edition and metapackage selection in Calamares: <a href="https://github.com/clover-devel/clover/releases/latest/download/clover-netinstall-amd64.iso">clover-netinstall-amd64.iso</a>.</p>
-      </div>
-    </section>
-
-    <section class="section" id="wallpapers">
-      <div class="container">
-        <div class="section-head">
-          <h2>Wallpapers</h2>
-          <p>There are 47 Clover wallpapers in the base package, plus the Manjaro Breath wallpapers. With the <strong>Clover Fluent</strong> theme, the default in Plasma, GRUB 2 and on the SDDM login screen is <strong>Coast of Emerald</strong>. All 47 are in the common picker in KDE, Trinity and OpenBox. In Trinity, the default is <strong>clover-wave</strong>; Foxy, Emerald Coast, Bliss, Lake, Yosemite Valley (day and night), Noronha, Snowfall, Sugarloaf and the Clover Fluent theme wallpaper are also available.</p>
-        </div>
-        <div class="gallery">
-          <figure class="wp-card">
-            <img src="../assets/wallpaper-coast-of-emerald.jpg" alt="Coast of Emerald wallpaper, the Plasma, GRUB and SDDM default" loading="lazy">
-            <figcaption><strong>Coast of Emerald</strong><span class="badge badge-primary">Plasma, GRUB and SDDM default</span></figcaption>
-          </figure>
-          <figure class="wp-card">
-            <img src="../assets/wallpaper-emerald-coast.jpg" alt="Emerald Coast wallpaper from Clover" loading="lazy">
-            <figcaption><strong>Emerald Coast</strong><span>Clover Breath</span></figcaption>
-          </figure>
-          <figure class="wp-card">
-            <img src="../assets/wallpaper-bliss.jpg" alt="Bliss wallpaper from Clover" loading="lazy">
-            <figcaption><strong>Bliss</strong><span>Clover</span></figcaption>
-          </figure>
-          <figure class="wp-card">
-            <img src="../assets/wallpaper-yosemite.jpg" alt="Yosemite Valley Daytime wallpaper from Clover" loading="lazy">
-            <figcaption><strong>Yosemite Valley</strong><span>Clover</span></figcaption>
-          </figure>
-          <figure class="wp-card">
-            <img src="../assets/wallpaper-noronha.jpg" alt="Noronha wallpaper from Clover" loading="lazy">
-            <figcaption><strong>Noronha</strong><span>Clover</span></figcaption>
-          </figure>
-          <figure class="wp-card">
-            <img src="../assets/wallpaper-snowfall.jpg" alt="Snowfall wallpaper from Clover" loading="lazy">
-            <figcaption><strong>Snowfall</strong><span>Clover</span></figcaption>
-          </figure>
-          <figure class="wp-card">
-            <img src="../assets/wallpaper-sugarloaf.jpg" alt="Sugarloaf wallpaper from Clover" loading="lazy">
-            <figcaption><strong>Sugarloaf</strong><span>Clover</span></figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
+    <!-- ============================================================ DOWNLOAD -->
     <section class="section" id="download">
       <div class="container">
         <div class="section-head">
-          <h2>Download and install</h2>
-          <p>From the USB stick to the desktop in four steps. All ISOs are hybrid (BIOS and UEFI), work as live systems and include the installer.</p>
+          <span class="badge badge-primary">Download</span>
+          <h2>Download Wolf-Fi OS</h2>
+          <p>Current version {{WOLF_FI_VERSION}}. Free, open and no sign-up.</p>
         </div>
-        <div class="install-grid">
-          <div>
-            <ol class="steps" id="install">
-              <li><strong>Download the ISO</strong> of the edition you need in the <a href="#editions">Editions</a> section.</li>
-              <li><strong>Write it to a USB stick</strong> with <code>sudo dd if=clover-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code> or use Ventoy.</li>
-              <li><strong>Boot from the USB stick</strong> and follow the Calamares installer. The installer and <code>clover-install</code> remove themselves from the installed system.</li>
-              <li><strong>Update</strong> with <code>sudo clover-migrate</code> or <code>sudo apt update &amp;&amp; sudo apt upgrade</code>.</li>
-            </ol>
-          </div>
-          <aside class="card">
-            <div class="card-body">
-              <h3 class="card-title">Version {{CLOVER_VERSION}} files</h3>
-              <p>Check integrity after downloading:</p>
-              <ul class="link-list">
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-desktop">SHA256SUMS-desktop</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-summit">SHA256SUMS-summit</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-trinity">SHA256SUMS-trinity</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-summit-trinity">SHA256SUMS-summit-trinity</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-openbox">SHA256SUMS-openbox</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-summit-openbox">SHA256SUMS-summit-openbox</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-server">SHA256SUMS-server</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-netinstall">SHA256SUMS-netinstall</a></li>
-              </ul>
-              <div class="card-actions">
-                <a class="btn btn-primary" href="https://github.com/clover-devel/clover/releases/latest">All releases</a>
-              </div>
+        <div class="grid-4">
+          <article class="card"><div class="card-body">
+            <h3 class="card-title">Desktop</h3>
+            <p>KDE Plasma 6 for daily use.</p>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-sm" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/wolf-fi-amd64.iso">ISO</a>
+              <a class="btn btn-sm" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/SHA256SUMS-desktop">SHA256</a>
             </div>
-          </aside>
+          </div></article>
+          <article class="card"><div class="card-body">
+            <h3 class="card-title">Summit</h3>
+            <p>LTS kernel and stable updates.</p>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-sm" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/wolf-fi-summit-amd64.iso">ISO</a>
+              <a class="btn btn-sm" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/SHA256SUMS-summit">SHA256</a>
+            </div>
+          </div></article>
+          <article class="card"><div class="card-body">
+            <h3 class="card-title">Server</h3>
+            <p>Headless, SSH and firewall.</p>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-sm" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/wolf-fi-server-amd64.iso">ISO</a>
+              <a class="btn btn-sm" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/SHA256SUMS-server">SHA256</a>
+            </div>
+          </div></article>
+          <article class="card"><div class="card-body">
+            <h3 class="card-title">Netinstall</h3>
+            <p>Minimal base with metapackages.</p>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-sm" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/wolf-fi-netinstall-amd64.iso">ISO</a>
+              <a class="btn btn-sm" href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases/latest/download/SHA256SUMS-netinstall">SHA256</a>
+            </div>
+          </div></article>
+        </div>
+
+        <div class="feature-row" id="install" style="margin-top: 56px;">
+          <div class="feature-text">
+            <h2>How to install</h2>
+            <p>Write the ISO to a USB drive (use <code>dd</code> or KDE's Image Writer) and boot from the computer firmware. The Calamares installer handles partitions and the user. On UEFI with Secure Boot, turn Secure Boot off first; on Desktop and Summit, GRUB, SDDM and Plasma already come with the Wolf-Fi Pop look.</p>
+            <ul class="ticks">
+              <li>Check the <code>SHA256SUMS</code> before writing</li>
+              <li>Back up your files before installing</li>
+              <li>The first boot opens with Wolf-Fi Pop Dark and KWin tiling</li>
+            </ul>
+          </div>
+          <div class="code-panel">
+            <div class="code-head">Write the ISO to a USB drive</div>
+            <pre><code>sha256sum -c SHA256SUMS-desktop
+sudo dd if=wolf-fi-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync</code></pre>
+            <p class="code-note">Replace <code>/dev/sdX</code> with the right drive. All data on it will be erased.</p>
+          </div>
+        </div>
+
+        <div class="feature-row media-left" id="migrate">
+          <div class="feature-text">
+            <h2>Coming from Clover? Migrate without reinstalling</h2>
+            <p>If you use Clover (the previous Wolf-Fi base), <code>wolf-fi-migrate-from-clover</code> makes the switch safely: it backs up <code>/etc</code> and the package list to <code>/var/backups/wolf-fi</code>, removes the Clover packages, repositories and look files, installs the Wolf-Fi repository and packages, applies the Pop identity and look and checks the result. Nothing in <code>/home</code> is deleted, and <code>--rollback</code> restores the backup and the packages.</p>
+            <ul class="ticks">
+              <li><code>--check</code> shows the state; <code>--dry-run</code> shows the commands</li>
+              <li><code>--verify</code> checks the result; <code>--rollback</code> undoes the migration</li>
+              <li>APT Guard blocks anything that could break the system</li>
+            </ul>
+          </div>
+          <div class="code-panel">
+            <div class="code-head">Migrate from Clover to Wolf-Fi</div>
+            <pre><code>sudo wolf-fi-migrate-from-clover --dry-run
+sudo wolf-fi-migrate-from-clover
+wolf-fi-migrate-from-clover --verify</code></pre>
+            <p class="code-note">Also available via <code>sudo wolf-fi-migrate</code>, which detects Clover and calls the migration automatically.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="team">
+    <!-- ================================================================ TEAM -->
+    <section class="section section-alt" id="team">
       <div class="container">
         <div class="section-head">
           <span class="badge badge-primary">Community</span>
           <h2>Team and community</h2>
-          <p>The people who maintain, test and promote Clover GNU/Linux.</p>
+          <p>The people who maintain, test and promote Wolf-Fi OS. The project is open: contributions from anyone are welcome.</p>
         </div>
         <div class="team-grid">
           <article class="team-card">
@@ -490,42 +446,43 @@
       </div>
     </section>
 
-    <section class="section section-last" id="repository">
+    <!-- ============================================================ REPOSITORY -->
+    <section class="section" id="repository">
       <div class="container">
         <div class="section-head">
-          <h2>APT repository</h2>
-          <p>Clover publishes its own packages and rebuilds of upstream packages with patches (<code>+cloverN</code>) in a signed repository for the <code>excalibur</code> suite. Today there are <strong>{{REPO_PACKAGE_COUNT}} packages</strong>.</p>
+          <span class="badge badge-primary">APT repository</span>
+          <h2>Your Wolf-Fi always up to date</h2>
+          <p>Wolf-Fi has its own signed APT repository, published on GitHub Pages, with {{REPO_PACKAGE_COUNT}} packages in version {{WOLF_FI_VERSION}}.</p>
         </div>
-        <div class="repo-grid">
-          <div class="card">
-            <div class="card-body">
+        <div class="grid-2">
+          <div class="code-panel">
+            <div class="code-head">Add the repository on Wolf-Fi or Devuan</div>
+            <pre><code>sudo wget -O /usr/share/keyrings/wolf-fi-archive-keyring.gpg \
+  https://wolf-fi-os-maintainers.github.io/wolf-fi/wolf-fi-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/wolf-fi-archive-keyring.gpg] \
+https://wolf-fi-os-maintainers.github.io/wolf-fi/debian excalibur main alfa" | \
+  sudo tee /etc/apt/sources.list.d/wolf-fi.list
+sudo apt update
+sudo apt install wolf-fi-desktop</code></pre>
+            <p class="code-note">You can also install <code>wolf-fi-archive-keyring</code>, <code>wolf-fi-repo</code> and <code>wolf-fi-apt-guard</code>. The origin pin 600 keeps Wolf-Fi packages apart from testing and sid, and backports stay at priority 100, only when you ask.</p>
+          </div>
+          <div>
+            <div class="card"><div class="card-body">
               <h3 class="card-title">What is in the repository</h3>
               <ul class="ticks">
-                <li><code>clover-desktop</code>, <code>clover-devel</code>, <code>clover-design</code>, <code>clover-gaming</code>, <code>clover-multimedia</code></li>
-                <li><code>yogurt</code> with CLI and GTK 3 GUI</li>
-                <li><code>clover-ui</code>, <code>clover-magic</code>, <code>clover-calamares</code></li>
-                <li><code>clover-rescue</code>, <code>clover-archive-keyring</code>, <code>clover-repo</code>, <code>clover-apt-guard</code></li>
-                <li><code>clover-vscode</code> and <code>clover-vscodium</code>: editor key and signed source</li>
+                <li>Metapackages: <code>wolf-fi-desktop</code>, <code>wolf-fi-devel</code>, <code>wolf-fi-design</code>, <code>wolf-fi-gaming</code>, <code>wolf-fi-multimedia</code>, <code>wolf-fi-extras</code></li>
+                <li>Own tools, Wolf-Fi Pop themes and System76 wallpapers</li>
+                <li>Upstream rebuilds with the <code>+wolf-fiN</code> suffix</li>
               </ul>
-              <div class="repo-links">
-                <a class="btn btn-soft btn-sm" href="https://clover-devel.github.io/clover/apt.html">Full package list &rarr;</a>
-                <a href="https://clover-devel.github.io/clover/clover.list">clover.list</a>
-                <a href="https://clover-devel.github.io/clover/clover-archive-keyring.gpg">clover-archive-keyring.gpg</a>
-                <a href="https://clover-devel.github.io/clover/packages.manifest">packages.manifest</a>
-                <a href="https://clover-devel.github.io/clover/backports.policy">backports.policy</a>
-                <a href="https://clover-devel.github.io/clover/debian/dists/excalibur/InRelease">InRelease</a>
+              <div class="card-actions">
+                <a class="btn btn-soft btn-sm" href="https://wolf-fi-os-maintainers.github.io/wolf-fi/apt.html">Full package list &rarr;</a>
+                <a class="btn btn-sm" href="https://wolf-fi-os-maintainers.github.io/wolf-fi/wolf-fi.list">wolf-fi.list</a>
+                <a class="btn btn-sm" href="https://wolf-fi-os-maintainers.github.io/wolf-fi/wolf-fi-archive-keyring.gpg">Key</a>
               </div>
+            </div></div>
+            <div class="note">
+              <strong>Documentation:</strong> install, architecture, APT repository and troubleshooting guides at <a href="https://github.com/wolf-fi-os-maintainers/wolf-fi/tree/main/docs">github.com/wolf-fi-os-maintainers/wolf-fi/tree/main/docs</a>. Found a problem? Open an issue at <a href="https://github.com/wolf-fi-os-maintainers/wolf-fi/issues">wolf-fi/issues</a>.
             </div>
-          </div>
-          <div class="code-panel">
-            <div class="code-head">Add the repository on Clover or Devuan</div>
-            <pre><code>sudo wget -O /usr/share/keyrings/clover-archive-keyring.gpg \
-  https://clover-devel.github.io/clover/clover-archive-keyring.gpg
-echo "deb [signed-by=/usr/share/keyrings/clover-archive-keyring.gpg] \
-https://clover-devel.github.io/clover/debian excalibur main" | \
-  sudo tee /etc/apt/sources.list.d/clover.list
-sudo apt update</code></pre>
-            <p class="code-note">You can also install <code>clover-archive-keyring</code>, <code>clover-repo</code> and <code>clover-apt-guard</code>. Origin pin 600 keeps Clover packages apart from testing and sid, and backports stay at priority 100, only when you ask for them.</p>
           </div>
         </div>
       </div>
@@ -537,45 +494,48 @@ sudo apt update</code></pre>
       <div class="footer-grid">
         <div>
           <a class="footer-brand" href="#home">
-            <img src="../assets/clover-logo.png" alt="" width="32" height="32">
-            <span>Clover GNU/Linux</span>
+            <img src="../assets/wolf-fi-logo.png" alt="" width="32" height="32">
+            <span>Wolf-Fi OS</span>
           </a>
-          <p class="footer-about">Version {{CLOVER_VERSION}} &middot; Devuan Excalibur (Debian 13 without systemd) and SysVinit. Made for the free hardware and software community.</p>
+          <p class="footer-about">Version {{WOLF_FI_VERSION}} &middot; Devuan Excalibur (Debian 13 without systemd) and SysVinit. Made for the free hardware and software community. No telemetry, no computer sales.</p>
         </div>
         <div class="footer-col">
           <h3>Project</h3>
           <ul>
-            <li><a href="https://github.com/clover-devel/clover">GitHub</a></li>
-            <li><a href="https://github.com/clover-devel/clover/releases">Releases</a></li>
+            <li><a href="https://github.com/wolf-fi-os-maintainers/wolf-fi">GitHub</a></li>
+            <li><a href="https://github.com/wolf-fi-os-maintainers/wolf-fi/releases">Releases</a></li>
             <li><a href="#team">Team and community</a></li>
-            <li><a href="https://github.com/clover-devel/clover/tree/main/docs">Documentation</a></li>
-            <li><a href="https://github.com/clover-devel/clover/blob/main/docs/versoes.md">Versions</a></li>
-            <li><a href="https://github.com/clover-devel/site">Site on GitHub (separate repository)</a></li>
-            <li><a href="https://github.com/clover-devel">Clover-devel organization</a></li>
+            <li><a href="https://github.com/wolf-fi-os-maintainers/wolf-fi/tree/main/docs">Documentation</a></li>
+            <li><a href="https://github.com/wolf-fi-os-maintainers/wolf-fi/blob/main/docs/versoes.md">Versions</a></li>
+            <li><a href="https://github.com/wolf-fi-os-maintainers/site">Site on GitHub (separate repository)</a></li>
+            <li><a href="https://github.com/wolf-fi-os-maintainers">wolf-fi-os-maintainers organization</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h3>System</h3>
           <ul>
+            <li><a href="#difference">Difference</a></li>
             <li><a href="#features">Features</a></li>
+            <li><a href="#sustainability">Sustainability</a></li>
             <li><a href="#editions">Editions</a></li>
             <li><a href="#screenshots">Screenshots</a></li>
             <li><a href="#download">Download</a></li>
+            <li><a href="#migrate">Migrate from Clover</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h3>Repository</h3>
           <ul>
-            <li><a href="https://clover-devel.github.io/clover/apt.html">Packages</a></li>
-            <li><a href="https://clover-devel.github.io/clover/clover.list">clover.list</a></li>
-            <li><a href="https://clover-devel.github.io/clover/clover-archive-keyring.gpg">Repository key</a></li>
-            <li><a href="#repository">How to add</a></li>
+            <li><a href="https://wolf-fi-os-maintainers.github.io/wolf-fi/apt.html">Packages</a></li>
+            <li><a href="https://wolf-fi-os-maintainers.github.io/wolf-fi/wolf-fi.list">wolf-fi.list</a></li>
+            <li><a href="https://wolf-fi-os-maintainers.github.io/wolf-fi/wolf-fi-archive-keyring.gpg">Repository key</a></li>
+            <li><a href="#repository">How to add it</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2026 Clover GNU/Linux. Free software, open on GitHub.</p>
-        <p>Screenshots from Clover Summit {{CLOVER_VERSION}}</p>
+        <p>© 2026 Wolf-Fi OS. Free and open source software on GitHub.</p>
+        <p>Wolf-Fi {{WOLF_FI_VERSION}} screenshots &middot; No cookies, no trackers.</p>
       </div>
     </div>
   </footer>

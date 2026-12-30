@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Clover GNU/Linux - check-release.sh
+# Wolf-Fi OS - check-release.sh
 # ---------------------------------------------------------------------------
 # Read-only check of the mechanical release state (for example before 27.01.0).
 # It does not change files. It checks:
@@ -28,15 +28,15 @@ FAIL=0
 ok()   { OK=$((OK + 1)); printf '  [ OK ]    %s\n' "$*"; }
 fail() { FAIL=$((FAIL + 1)); printf '  [ FAIL ]  %s\n' "$*"; }
 
-ver() { sed -n 's/^CLOVER_VERSION="\(.*\)"$/\1/p' VERSION | head -n 1; }
-ser() { sed -n 's/^CLOVER_SERIES="\(.*\)"$/\1/p' VERSION | head -n 1; }
-nxt() { sed -n 's/^CLOVER_NEXT_VERSION="\(.*\)"$/\1/p' VERSION | head -n 1; }
+ver() { sed -n 's/^WOLF_FI_VERSION="\(.*\)"$/\1/p' VERSION | head -n 1; }
+ser() { sed -n 's/^WOLF_FI_SERIES="\(.*\)"$/\1/p' VERSION | head -n 1; }
+nxt() { sed -n 's/^WOLF_FI_NEXT_VERSION="\(.*\)"$/\1/p' VERSION | head -n 1; }
 
 CUR="$(ver)"; SERIES="$(ser)"; NEXT="$(nxt)"
 [ -n "$CUR" ] && ok "VERSION current: $CUR" || fail "VERSION current missing"
-[[ "$CUR" =~ ^[0-9]{2}\.[0-9]{2}\.[0-9]+$ ]] && ok "VERSION format: AA.MM.x" || fail "VERSION format invalid: $CUR"
-[ "$SERIES" = "${CUR%.*}" ] && ok "VERSION series: $SERIES" || fail "CLOVER_SERIES ($SERIES) is not the series of $CUR"
-[ -n "$NEXT" ] && ok "VERSION next series: $NEXT" || fail "CLOVER_NEXT_VERSION missing"
+[[ "$CUR" =~ ^[0-9]{2}\.[0-9]{2}\.[0-9]+(~alfa)?$ ]] && ok "VERSION format: AA.MM.x (or ~alfa)" || fail "VERSION format invalid: $CUR"
+[ "$SERIES" = "${CUR%.*}" ] && ok "VERSION series: $SERIES" || fail "WOLF_FI_SERIES ($SERIES) is not the series of $CUR"
+[ -n "$NEXT" ] && ok "VERSION next series: $NEXT" || fail "WOLF_FI_NEXT_VERSION missing"
 
 bad=0
 for ctl in packaging/*/DEBIAN/control; do
@@ -54,19 +54,19 @@ while IFS= read -r line; do
 done < <(grep -rn 'APP_VERSION *= *"' packaging --include='*' 2>/dev/null | grep -v '__pycache__')
 [ "$bad" -eq 0 ] && ok "all APP_VERSION values are $CUR"
 
-for f in packaging/clover-base-config/etc/os-release packaging/clover-base-config/usr/lib/os-release; do
-    grep -qx "CLOVER_VERSION=\"$CUR\"" "$f" && grep -qx "CLOVER_NEXT_VERSION=\"$NEXT\"" "$f" \
+for f in packaging/wolf-fi-base-config/etc/os-release packaging/wolf-fi-base-config/usr/lib/os-release; do
+    grep -qx "WOLF_FI_VERSION=\"$CUR\"" "$f" && grep -qx "WOLF_FI_NEXT_VERSION=\"$NEXT\"" "$f" \
         && ok "$f: current and next version" || fail "$f: version mismatch"
 done
-cmp -s packaging/clover-base-config/etc/os-release packaging/clover-base-config/usr/lib/os-release \
+cmp -s packaging/wolf-fi-base-config/etc/os-release packaging/wolf-fi-base-config/usr/lib/os-release \
     && ok "os-release copies are identical" || fail "etc/os-release and usr/lib/os-release differ"
 
-grep -q "Clover GNU/Linux $SERIES" packaging/clover-base-config/etc/motd \
-    && ok "motd shows Clover GNU/Linux $SERIES" || fail "motd does not show Clover GNU/Linux $SERIES"
-grep -q "Clover GNU/Linux $SERIES" packaging/clover-base-config/etc/issue \
-    && ok "issue shows Clover GNU/Linux $SERIES" || fail "issue does not show Clover GNU/Linux $SERIES"
+grep -q "Wolf-Fi OS $SERIES" packaging/wolf-fi-base-config/etc/motd \
+    && ok "motd shows Wolf-Fi OS $SERIES" || fail "motd does not show Wolf-Fi OS $SERIES"
+grep -q "Wolf-Fi OS $SERIES" packaging/wolf-fi-base-config/etc/issue \
+    && ok "issue shows Wolf-Fi OS $SERIES" || fail "issue does not show Wolf-Fi OS $SERIES"
 
-grep -qE "^    version:[[:space:]]+$CUR$" packaging/clover-calamares/etc/calamares/branding/clover/branding.desc \
+grep -qE "^    version:[[:space:]]+$CUR$" packaging/wolf-fi-calamares/etc/calamares/branding/wolf-fi/branding.desc \
     && ok "Calamares branding version: $CUR" || fail "Calamares branding version is not $CUR"
 
 for f in site/index.html site/en/index.html; do
@@ -81,5 +81,5 @@ else
 fi
 
 echo
-echo "Clover check-release - OK: $OK | FAIL: $FAIL"
+echo "Wolf-Fi check-release - OK: $OK | FAIL: $FAIL"
 [ "$FAIL" -eq 0 ]

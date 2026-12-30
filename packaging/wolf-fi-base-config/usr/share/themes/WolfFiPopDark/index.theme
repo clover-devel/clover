@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Wolf-Fi Pop Dark (alias)
+Comment=Alias of Pop-Dark, kept for old Wolf-Fi settings
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Pop-Dark
+MetacityTheme=Pop-Dark
+IconTheme=Pop-Extended
+CursorTheme=breeze_cursors

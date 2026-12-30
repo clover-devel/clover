@@ -1,13 +1,13 @@
-name: Build Clover APT Repository
+name: Build Wolf-Fi APT Repository
 
-# Constrói e publica o repositório APT do Clover (mini-PPA) no GitHub Pages:
+# Constrói e publica o repositório APT do Wolf-Fi (mini-PPA) no GitHub Pages:
 #   1. verify   - lint, empacotamento e políticas (verify-repo.sh)
-#   2. upstream - recompila pacotes upstream com patches (+clover1)
-#   3. publish  - indexa tudo, assina com a chave do secret CLOVER_GPG_PRIVATE_KEY
-#                 e publica na branch gh-pages (https://clover-devel.github.io/clover/)
+#   2. upstream - recompila pacotes upstream com patches (+wolf-fi1)
+#   3. publish  - indexa tudo, assina com a chave do secret WOLF_FI_GPG_PRIVATE_KEY
+#                 e publica na branch gh-pages (https://wolf-fi-os-maintainers.github.io/wolf-fi/)
 #                 somente o repositorio APT + apt.html + index.html curto.
-#                 O site da distro vive no repositorio separado clover-devel/site
-#                 (https://clover-devel.github.io/site/) com workflow proprio.
+#                 O site da distro vive no repositorio separado wolf-fi-os-maintainers/site
+#                 (https://wolf-fi-os-maintainers.github.io/site/) com workflow proprio.
 
 on:
   workflow_dispatch:
@@ -22,7 +22,7 @@ on:
       - "repo/**"
       - "upstream/**"
       - "config/**"
-      - "clover-logo.txt"
+      - "wolf-fi-logo.txt"
       - "scripts/make-local-pkgs.sh"
       - "scripts/build-repo.sh"
       - "scripts/rebuild-upstream.sh"
@@ -33,7 +33,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: clover-apt-repo
+  group: wolf-fi-apt-repo
   cancel-in-progress: false
 
 jobs:
@@ -51,9 +51,16 @@ jobs:
           sudo apt-get install -y --no-install-recommends shellcheck python3-yaml dpkg-dev
       - name: verify-repo.sh
         run: bash scripts/verify-repo.sh --no-iso
+      - name: Compile the website (site/build.py)
+        run: |
+          set -euo pipefail
+          ver="$(sed -n 's/^WOLF_FI_VERSION="\(.*\)"$/\1/p' VERSION | head -n1)"
+          count="$(bash scripts/make-local-pkgs.sh "$RUNNER_TEMP/site-pkgs" >/dev/null 2>&1; find "$RUNNER_TEMP/site-pkgs" -name '*.deb' | wc -l)"
+          python3 site/build.py --out "$RUNNER_TEMP/site" --version "$ver" --count "$count"
+          test -s "$RUNNER_TEMP/site/index.html"
 
   upstream:
-    name: Rebuild upstream packages (+cloverN)
+    name: Rebuild upstream packages (+wolf-fiN)
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -73,8 +80,8 @@ jobs:
           while IFS='|' read -r pkg _patchdir _desc _deps _extra; do
             case "$pkg" in ''|\#*) continue ;; esac
             echo "=== Rebuilding upstream package: $pkg"
-            sudo env CLOVER_UPSTREAM_WORK="$RUNNER_TEMP/clover-upstream" \
-              CLOVER_BUILD_DEPS="$_deps" CLOVER_EXTRA_SRC_DEPS="$_extra" \
+            sudo env WOLF_FI_UPSTREAM_WORK="$RUNNER_TEMP/wolf-fi-upstream" \
+              WOLF_FI_BUILD_DEPS="$_deps" WOLF_FI_EXTRA_SRC_DEPS="$_extra" \
               bash scripts/rebuild-upstream.sh "$pkg" "$GITHUB_WORKSPACE/upstream-pool"
           done < upstream/rebuild.conf
           echo "--- .deb gerados ---"
@@ -113,28 +120,28 @@ jobs:
           name: upstream-debs
           path: upstream-pool
 
-      - name: Importar chave de assinatura (secret CLOVER_GPG_PRIVATE_KEY)
+      - name: Importar chave de assinatura (secret WOLF_FI_GPG_PRIVATE_KEY)
         env:
-          CLOVER_GPG_PRIVATE_KEY: ${{ secrets.CLOVER_GPG_PRIVATE_KEY }}
+          WOLF_FI_GPG_PRIVATE_KEY: ${{ secrets.WOLF_FI_GPG_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           umask 077
-          if [ -z "$CLOVER_GPG_PRIVATE_KEY" ]; then
-            echo "::error::Secret CLOVER_GPG_PRIVATE_KEY ausente. Configure a chave privada do repositório."
+          if [ -z "$WOLF_FI_GPG_PRIVATE_KEY" ]; then
+            echo "::error::Secret WOLF_FI_GPG_PRIVATE_KEY ausente. Configure a chave privada do repositório."
             exit 1
           fi
           # Chaveiro isolado e temporario: nao reaproveita ~/.gnupg do runner
           # e e apagado no fim do job (sempre).
-          GNUPGHOME="$RUNNER_TEMP/clover-gnupg"
+          GNUPGHOME="$RUNNER_TEMP/wolf-fi-gnupg"
           rm -rf "$GNUPGHOME"
           mkdir -p "$GNUPGHOME" && chmod 700 "$GNUPGHOME"
           export GNUPGHOME
-          printf '%s' "$CLOVER_GPG_PRIVATE_KEY" | gpg --batch --pinentry-mode loopback --import
+          printf '%s' "$WOLF_FI_GPG_PRIVATE_KEY" | gpg --batch --pinentry-mode loopback --import
           KEYID="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/{print $10; exit}')"
           [ -n "$KEYID" ] || { echo "::error::Falha ao importar a chave de assinatura."; exit 1; }
           {
             echo "GNUPGHOME=$GNUPGHOME"
-            echo "CLOVER_GNUPGHOME=$GNUPGHOME"
+            echo "WOLF_FI_GNUPGHOME=$GNUPGHOME"
             echo "KEYID=$KEYID"
           } >> "$GITHUB_ENV"
 
@@ -146,7 +153,7 @@ jobs:
 
       - name: Limpar chaveiro temporário
         if: always()
-        run: rm -rf "$RUNNER_TEMP/clover-gnupg"
+        run: rm -rf "$RUNNER_TEMP/wolf-fi-gnupg"
 
       - name: Verificar repositório gerado
         run: bash scripts/verify-repo.sh --no-iso --repo public
@@ -159,6 +166,6 @@ jobs:
           publish_branch: gh-pages
           user_name: "github-actions[bot]"
           user_email: "41898282+github-actions[bot]@users.noreply.github.com"
-          commit_message: "Publica repositório APT do Clover (${{ github.sha }})"
+          commit_message: "Publica repositório APT do Wolf-Fi (${{ github.sha }})"
           force_orphan: true
           enable_jekyll: false

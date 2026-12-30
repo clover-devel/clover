@@ -1,0 +1,17 @@
+Package: wolf-fi-calamares
+Version: 27.01.9~alfa
+Architecture: all
+Maintainer: Wolf-Fi OS <wolf-fi@localhost>
+Installed-Size: 1
+Depends: calamares, squashfs-tools, btrfs-progs, xfsprogs, e2fsprogs, dosfstools, bash, rsync
+Conflicts: calamares-settings-debian
+Replaces: calamares-settings-debian
+Section: admin
+Priority: optional
+Description: Calamares installer configuration and branding for Wolf-Fi OS
+ Calamares configuration for Wolf-Fi OS (SysVinit): Wolf-Fi branding,
+ slideshow presenting the distro with wolf-fi-wordmark.png and Zilla Slab font,
+ partitioning, GRUB bootloader (BIOS+UEFI), post-install cleanup (remove live
+ leftovers, autologin, live sudoers, installer shortcut and enable services
+ with update-rc.d). Universal: locale and keyboard are chosen by the user in
+ the installer.

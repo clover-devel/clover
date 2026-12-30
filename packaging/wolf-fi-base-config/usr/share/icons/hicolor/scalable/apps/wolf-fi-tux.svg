@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Wolf-Fi OS - logomarca vetorial placeholder (geométrica, sem telemetria).
+     Paleta inspirada no Pop!_OS 22.04: fundo azul-ardósia escuro + acento ciano. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Wolf-Fi OS">
+  <defs>
+    <linearGradient id="wfi-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b2230"/>
+      <stop offset="100%" stop-color="#0d121b"/>
+    </linearGradient>
+    <linearGradient id="wfi-accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#48b9c7"/>
+      <stop offset="100%" stop-color="#2f80ed"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="48" fill="url(#wfi-bg)"/>
+  <circle cx="128" cy="128" r="104" fill="none" stroke="url(#wfi-accent)" stroke-width="4" opacity="0.35"/>
+  <!-- Cabeça de lobo estilizada: duas orelhas + focilho simétrico -->
+  <path d="M52 70 L94 96 L128 78 L162 96 L204 70 L192 146 L158 184 L128 202 L98 184 L64 146 Z"
+        fill="url(#wfi-accent)"/>
+  <path d="M88 128 L114 140 L128 162 L142 140 L168 128 L152 176 L128 192 L104 176 Z"
+        fill="#e8f6f8"/>
+  <circle cx="104" cy="122" r="7" fill="#0d121b"/>
+  <circle cx="152" cy="122" r="7" fill="#0d121b"/>
+  <!-- Onda Wi-Fi acima do focilho: identidade "Wolf-Fi" -->
+  <path d="M96 52 Q128 28 160 52" fill="none" stroke="#48b9c7" stroke-width="6" stroke-linecap="round"/>
+  <path d="M110 62 Q128 46 146 62" fill="none" stroke="#48b9c7" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="128" cy="72" r="5" fill="#48b9c7"/>
+</svg>

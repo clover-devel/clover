@@ -1,7 +1,7 @@
 [project]
-name = "clover-core"
-version = "26.12.42"
-description = "Clover GNU/Linux shared library, unified CLI and test suite"
+name = "wolf-fi-core"
+version = "26.12.40"
+description = "Wolf-Fi OS shared library, unified CLI and test suite"
 requires-python = ">=3.9"
 
 [tool.pytest.ini_options]

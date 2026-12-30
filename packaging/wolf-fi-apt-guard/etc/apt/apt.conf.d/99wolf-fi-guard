@@ -1,0 +1,7 @@
+// Wolf-Fi OS - APT guard against system breakage
+// Blocks installing/upgrading systemd, systemd-sysv, systemd-resolved, snapd, kde-full
+// Blocks removing sysvinit-core, wolf-fi-base-config, wolf-fi-magic, wolf-fi-archive-keyring,
+// elogind, libpam-elogind, eudev, live-config-sysvinit.
+// Init freedom: sysvinit is the default and runit is allowed.
+// To override on purpose: sudo WOLF_FI_ALLOW_BREAK=1 apt ...
+DPkg::Pre-Install-Pkgs { "/usr/lib/wolf-fi/apt-guard"; };

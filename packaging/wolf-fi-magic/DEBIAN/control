@@ -1,0 +1,38 @@
+Package: wolf-fi-magic
+Version: 27.01.9~alfa
+Architecture: all
+Maintainer: Wolf-Fi OS <wolf-fi@localhost>
+Installed-Size: 1
+Depends: wolf-fi-core, wolf-fi-ui, zenity, bash, python3, python3-gi, gir1.2-gtk-3.0, coreutils, util-linux, bsdextrautils, apt, curl, wget, xz-utils, unzip, file, desktop-file-utils, xdg-utils, libfuse2t64
+Recommends: polkitd, kdialog, konsole
+Section: admin
+Priority: optional
+Description: Sucuri and tools (Python + GTK 3, native theme)
+ Tools of the Wolf-Fi desktop: central-wolf-fi (control center with categories,
+ search, action list with install state and exact command preview), wolf-fi-
+ magic-cmd (shows and runs the exact command in a terminal), wolf-fi-services
+ (service manager for SysVinit with repair), wolf-fi-hardware (detects and installs
+ GPU, Wi-Fi, firmware and microcode drivers), wolf-fi-init (SysVinit or runit at boot),
+ wolf-fi-doctor (local health check with sanitized report), wolf-fi-terminal (picks
+ the terminal used by Sucuri and apps), wolf-fi-apparmor (AppArmor status and
+ hardening), wolf-fi-firewall (UFW and kernel network hardening),
+ wolf-fi-enterprise-gui (GTK 3 + Wolf-Fi-UI enterprise dashboard), wolf-fi-rescue
+ (recovery tools panel that opens tools directly), wolf-fi-look (Wolf-Fi Light/
+ Dark and Breeze for Plasma, Trinity, OpenBox, GTK 2/3/4 apps and login screens,
+ with dark mode), wolf-fi-help,
+ wolf-fi-welcome (page-based welcome wizard with reopen and "do not open again" autostart choice),
+ wolf-fi-settings (big-settings style GTK 3 panel: init, autostart, devices, zram, swappiness, themes, browser, firewall, AppArmor),
+ wolf-fi-zram (zram manager: algorithm, percent of RAM, priority, enable/disable the SysVinit service),
+ wolf-fi-install (Calamares or simple fallback), wolf-fi-migrate
+ (update and sync without reinstalling), wolf-fi-migrate-lite (Lite editions:
+ disables/removes SDDM and installs/configures TDM or LightDM),
+ wolf-fi-typography-sync (merge
+ typography/hinting/DPI into existing profiles without overwriting
+ preferences), wolf-fi-wallpaper-sync (copy the Plasma wallpaper to the
+ SDDM Breeze theme), wolf-fi-update-check (daily update notification), wolf-fi-upgrade-27.01
+ (Desktop/Lite upgrade to the 27.01 alfa component; Summit LTS stays on 26.12.40 main),
+ wolf-fi-backup (simple home folder backup), wolf-fi-store-catalog
+ (Discover AppStream catalog) and wolf-fi-am (AppImage apps with AM and AM-GUI).
+ AM (ivan-hc/AM, GPL-3.0-or-later) is vendored in /opt/am with the /usr/local/bin/am
+ wrapper; AMSYNC=1 keeps the AM core updated by this package while apps still update.
+ All graphical tools are Python + GTK 3 and use the native GTK 3 theme (no custom styling).

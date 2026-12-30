@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Wolf-Fi
+Description=Wolf-Fi OS boot splash with Wolf-Fi logo and SysVinit/runit commands
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/wolf-fi
+ScriptFile=/usr/share/plymouth/themes/wolf-fi/wolf-fi.script

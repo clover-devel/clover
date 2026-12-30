@@ -1,0 +1,52 @@
+#!/bin/sh
+# Wolf-Fi OS - live-config component
+# Sets a known password for the live user (login: wolf-fi / password: wolf-fi)
+# and prints the live login hint on the console (/etc/issue).
+# Runs after 0030-user-setup created the live user.
+
+. /usr/lib/live/config.sh
+
+Cmdline()
+{
+    for _PARAMETER in ${LIVE_CONFIG_CMDLINE}
+    do
+        case "${_PARAMETER}" in
+            live-config.user-password=*|user-password=*)
+                LIVE_USER_PASSWORD="${_PARAMETER#*user-password=}"
+                ;;
+        esac
+    done
+}
+
+Init()
+{
+    if ! pkg_is_installed "user-setup" || component_was_executed "wolf-fi-user"; then
+        exit 0
+    fi
+    echo -n " wolf-fi-user"
+}
+
+Config()
+{
+    [ -f /var/lib/live/config/user-setup ] || exit 0
+    user="${LIVE_USERNAME:-wolf-fi}"
+    pass="${LIVE_USER_PASSWORD:-wolf-fi}"
+    printf '%s:%s\n' "$user" "$pass" | chpasswd >/dev/null 2>&1 || true
+    if [ -w /etc/issue ] && ! grep -q 'Wolf-Fi Live login' /etc/issue 2>/dev/null; then
+        hint=""
+        case "$(cat /etc/wolf-fi/edition 2>/dev/null || true)" in
+            server) hint='sudo wolf-fi-server-install' ;;
+            netinstall) hint='sudo wolf-fi-netinstall' ;;
+        esac
+        if [ -n "$hint" ]; then
+            printf '\nWolf-Fi Live login: %s / %s\nInstaller: %s\n' "$user" "$pass" "$hint" >> /etc/issue
+        else
+            printf '\nWolf-Fi Live login: %s / %s\n' "$user" "$pass" >> /etc/issue
+        fi
+    fi
+    touch /var/lib/live/config/wolf-fi-user 2>/dev/null || true
+}
+
+Cmdline
+Init
+Config

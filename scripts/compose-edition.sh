@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Clover GNU/Linux - compose-edition.sh
+# Wolf-Fi OS - compose-edition.sh
 # ---------------------------------------------------------------------------
 # Composes the package list of an edition from the declarative layers in
 # config/layers/ (architecture by layers):
@@ -7,9 +7,7 @@
 #   config/layers/00-base-core             Devuan Excalibur + SysVinit + tools
 #   config/layers/10-kernel-standard       current kernel from backports
 #   config/layers/10-kernel-lts            LTS kernel only (Summit/Server)
-#   config/layers/20-de-plasma6            KDE Plasma 6 desktop
-#   config/layers/20-de-trinity            Trinity Desktop (TDE)
-#   config/layers/20-de-openbox            OpenBox + Polybar + LightDM
+#   config/layers/20-de-plasma6            KDE Plasma 6 desktop (Wolf-Fi Pop Dark)
 #   config/layers/20-headless-server       Servermaster (headless)
 #   config/layers/25-netinstall            Netinstall live environment
 #
@@ -21,7 +19,7 @@
 #   scripts/compose-edition.sh --sync <edition>         rewrite packages*.list
 #   scripts/compose-edition.sh --sync-all               rewrite all lists
 #
-# CLOVER_LAYERS is read from config/editions/<edition>.env.
+# WOLF_FI_LAYERS is read from config/editions/<edition>.env.
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
@@ -30,7 +28,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 LAYERS_DIR="$REPO_ROOT/config/layers"
 EDITIONS_DIR="$REPO_ROOT/config/editions"
 
-EDITIONS=(desktop summit server netinstall trinity summit-trinity openbox summit-openbox)
+EDITIONS=(desktop summit server netinstall)
 
 die() { echo "compose-edition: $*" >&2; exit 1; }
 
@@ -40,7 +38,7 @@ edition_layers() {
     (
         # shellcheck disable=SC1090
         . "$env_file"
-        printf '%s\n' "${CLOVER_LAYERS:-}"
+        printf '%s\n' "${WOLF_FI_LAYERS:-}"
     )
 }
 
@@ -49,7 +47,7 @@ edition_packages_file() {
     (
         # shellcheck disable=SC1090
         . "$env_file"
-        printf '%s\n' "${CLOVER_PACKAGES_LIST:-}"
+        printf '%s\n' "${WOLF_FI_PACKAGES_LIST:-}"
     )
 }
 
@@ -57,7 +55,7 @@ compose() {
     local edition="$1"
     local layers files=() layer f
     layers="$(edition_layers "$edition")"
-    [ -n "$layers" ] || die "$edition: CLOVER_LAYERS is empty in config/editions/$edition.env"
+    [ -n "$layers" ] || die "$edition: WOLF_FI_LAYERS is empty in config/editions/$edition.env"
     for layer in $layers; do
         f="$LAYERS_DIR/$layer/packages.list"
         [ -f "$f" ] || die "$edition: missing layer file $f"
@@ -69,7 +67,7 @@ compose() {
 resolve_packages_file() {
     local edition="$1" rel
     rel="$(edition_packages_file "$edition")"
-    [ -n "$rel" ] || die "$edition: CLOVER_PACKAGES_LIST is empty"
+    [ -n "$rel" ] || die "$edition: WOLF_FI_PACKAGES_LIST is empty"
     case "$rel" in
         /*) printf '%s\n' "$rel" ;;
         *)  printf '%s\n' "$REPO_ROOT/$rel" ;;
@@ -97,7 +95,7 @@ sync_edition() {
     composed="$(compose "$edition")"
     tmp="$(mktemp "${target}.XXXXXX")"
     {
-        printf '# Clover GNU/Linux - generated package list for edition: %s\n' "$edition"
+        printf '# Wolf-Fi OS - generated package list for edition: %s\n' "$edition"
         printf '# Source of truth: config/layers/* (composed by scripts/compose-edition.sh).\n'
         printf '# Re-generate with: scripts/compose-edition.sh --sync %s\n' "$edition"
         printf '# Base: Devuan Excalibur with SysVinit; systemd is never included.\n\n'

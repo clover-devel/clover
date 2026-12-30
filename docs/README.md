@@ -1,10 +1,10 @@
-# Documentação do Clover GNU/Linux / Clover GNU/Linux documentation
+# Documentação do Wolf-Fi OS / Wolf-Fi OS documentation
 
 **Português** | [English](en/README.md)
 
-Versão atual: **26.12.42** (Summit LTS, branch `main`, componente APT `main`). Linha alfa Desktop/Lite: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, componente APT `alfa`). Esquema `AA.MM.x`.
+Versão atual: **26.12.40** (Summit LTS, branch `main`, componente APT `main`). Linha alfa Desktop/Lite: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, componente APT `alfa`). Esquema `AA.MM.x`.
 
-Current release line: **26.12.42** (Summit LTS, branch `main`, APT component `main`). Desktop/Lite alpha: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, APT component `alfa`). Version scheme: `YY.MM.x`.
+Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `main`). Desktop/Lite alpha: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, APT component `alfa`). Version scheme: `YY.MM.x`.
 
 ## Guias / Guides
 
@@ -12,9 +12,9 @@ Current release line: **26.12.42** (Summit LTS, branch `main`, APT component `ma
 |---|---|---|
 | Propósito e filosofia / Purpose and philosophy | [proposito.md](proposito.md) | [en/proposito.md](en/proposito.md) |
 | Recursos / Features | [features.md](features.md) | [en/features.md](en/features.md) |
-| Perfis e edições / Profiles and editions | [clover-for-everyone.md](clover-for-everyone.md) | [en/clover-for-everyone.md](en/clover-for-everyone.md) |
+| Perfis e edições / Profiles and editions | [wolf-fi-for-everyone.md](wolf-fi-for-everyone.md) | [en/wolf-fi-for-everyone.md](en/wolf-fi-for-everyone.md) |
 | Summit LTS | [lts.md](lts.md) | [en/lts.md](en/lts.md) |
-| Clover Server | [servidor.md](servidor.md) | [en/servidor.md](en/servidor.md) |
+| Wolf-Fi Server | [servidor.md](servidor.md) | [en/servidor.md](en/servidor.md) |
 | Versões / Versions | [versoes.md](versoes.md) | [en/versoes.md](en/versoes.md) |
 | Plano 27.01 / 27.01 roadmap | [roadmap-27.01.md](roadmap-27.01.md) | [en/roadmap-27.01.md](en/roadmap-27.01.md) |
 | Arquitetura e pacotes / Architecture and packages | [arquitetura.md](arquitetura.md) | [en/arquitetura.md](en/arquitetura.md) |
@@ -23,39 +23,40 @@ Current release line: **26.12.42** (Summit LTS, branch `main`, APT component `ma
 | CI/CD (GitHub Actions) | [ci-cd.md](ci-cd.md) | [en/ci-cd.md](en/ci-cd.md) |
 | Solução de problemas / Troubleshooting | [solucao-de-problemas.md](solucao-de-problemas.md) | [en/solucao-de-problemas.md](en/solucao-de-problemas.md) |
 | Equipe e créditos / Team and credits | [creditos.md](creditos.md) | [en/creditos.md](en/creditos.md) |
-| Design do flagship: Clover Fluent / Flagship design: Clover Fluent | [design-clover-fluent.md](design-clover-fluent.md) | [en/design-clover-fluent.md](en/design-clover-fluent.md) |
+| Design do flagship: Wolf-Fi Fluent / Flagship design: Wolf-Fi Fluent | [design-wolf-fi-fluent.md](design-wolf-fi-fluent.md) | [en/design-wolf-fi-fluent.md](en/design-wolf-fi-fluent.md) |
 | Como contribuir / Contributing | [contribuindo.md](contribuindo.md) | [en/contributing.md](en/contributing.md) |
+| Migrar do Clover / Migrate from Clover | [migrar-do-clover.md](migrar-do-clover.md) | [en/migrar-do-clover.md](en/migrar-do-clover.md) |
 
 Outros recursos / Other resources:
 
-- [Perfil da organização clover-devel / clover-devel organization profile](../org-profile/profile/README.md)
+- [Perfil da organização wolf-fi-os-maintainers / wolf-fi-os-maintainers organization profile](../org-profile/profile/README.md)
 - [Guia rápido de contribuição / Quick contributing guide](../CONTRIBUTING.md)
-- Site oficial / Official site: https://clover-devel.github.io/site/
-- Repositório APT / APT repository: https://clover-devel.github.io/clover/debian
+- Site oficial / Official site: https://wolf-fi-os-maintainers.github.io/site/
+- Repositório APT / APT repository: https://wolf-fi-os-maintainers.github.io/wolf-fi/debian
 
 ## Comandos rápidos / Quick commands
 
 ```bash
-central-clover                 # Sucuri (Python + GTK 3)
-clover-look light|dark|fluent|fluent-dark|breeze|breeze-dark
-clover-init status|list|set sysvinit|runit
-clover-wallpaper-sync          # papel de parede do Plasma no SDDM
-clover-migrate --check         # versão atual e estado do repositório
-clover-doctor --text
+central-wolf-fi                 # Sucuri (Python + GTK 3)
+wolf-fi-look light|dark|fluent|fluent-dark|breeze|breeze-dark
+wolf-fi-init status|list|set sysvinit|runit
+wolf-fi-wallpaper-sync          # papel de parede do Plasma no SDDM
+wolf-fi-migrate --check         # versão atual e estado do repositório
+wolf-fi-doctor --text
 scripts/check-release.sh       # confere a versao antes de lancar
-clover-services
-clover-rescue
-clover-help
-clover-conky list             # presets Conky e Clonky (wrapper: conky-manager2)
-clover-snapshot --text        # resumo do Clover Snapshot
-clover-snapshot --dry-run     # plano da ISO personalizada
-clover-liquorix status        # estado do repositorio/kernel Liquorix
-clover-power status           # perfis de energia (power-profiles-daemon)
-clover-power set power-saver  # balanced | power-saver | performance
-clover-thermal status         # temperatura, ventoinhas e Wi-Fi (MacBook/Broadcom)
-sudo clover-thermal apply     # aplica o ajuste termico
-clover-install
-clover-update
+wolf-fi-services
+wolf-fi-rescue
+wolf-fi-help
+wolf-fi-conky list             # presets Conky e Clonky (wrapper: conky-manager2)
+wolf-fi-snapshot --text        # resumo do Wolf-Fi Snapshot
+wolf-fi-snapshot --dry-run     # plano da ISO personalizada
+wolf-fi-liquorix status        # estado do repositorio/kernel Liquorix
+wolf-fi-power status           # perfis de energia (power-profiles-daemon)
+wolf-fi-power set power-saver  # balanced | power-saver | performance
+wolf-fi-thermal status         # temperatura, ventoinhas e Wi-Fi (MacBook/Broadcom)
+sudo wolf-fi-thermal apply     # aplica o ajuste termico
+wolf-fi-install
+wolf-fi-update
 yogurt search app              # Yogurt: APT + Flatpak + Homebrew + AM
 yogurt install gh:owner/repo   # release GitHub/GitLab -> .deb -> APT
 yogurt-gui                     # Yogurt GUI (GTK 3, Pamac/Shelly style)

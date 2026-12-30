@@ -1,0 +1,32 @@
+# Wolf-Fi OS - atalhos de produtividade (Super/Meta como no Pop!_OS)
+[org.kde.kglobalaccel.component.kwin]
+WindowMaximize=Meta+Enter,Meta+Enter,Maximize Window
+WindowMaximizeVertical=Meta+Shift+Up,Meta+Shift+Up,Maximize Window Vertically
+WindowMaximizeHorizontal=Meta+Shift+Right,Meta+Shift+Right,Maximize Window Horizontally
+WindowMove=none,none,Move Window
+WindowResize=none,none,Resize Window
+WindowLeft=Meta+Left,Meta+Left,Move Window to Left
+WindowRight=Meta+Right,Meta+Right,Move Window to Right
+WindowUp=Meta+Up,Meta+Up,Maximize Window
+WindowDown=Meta+Down,Meta+Down,Unmaximize Window
+WindowToDesktopLeft=Meta+Shift+Left,Meta+Shift+Left,Move Window to Previous Desktop
+WindowToDesktopRight=Meta+Shift+Right,Meta+Shift+Right,Move Window to Next Desktop
+SwitchToDesktopLeft=Meta+Control+Left,Meta+Control+Left,Switch to Previous Desktop
+SwitchToDesktopRight=Meta+Control+Right,Meta+Control+Right,Switch to Next Desktop
+SwitchToDesktopUp=Meta+Control+Up,Meta+Control+Up,Switch Desktop Up
+SwitchToDesktopDown=Meta+Control+Down,Meta+Control+Down,Switch Desktop Down
+Walk Through Windows=Alt+Tab,Alt+Tab,Walk Through Windows
+Close Window=Meta+Q,Meta+Q,Close Window
+ToggleWindow Raise/Lower=none,none,Lower Window
+
+[org.kde.plasma.desktop]
+showDashboard=Meta+D,Meta+D,Show Desktop
+
+[org.kde.krunner]
+showRunner=Meta+Space,Meta+Space,Run Command
+
+[org.kde.kwin]
+Overview=Meta,Meta,Overview / Application Launcher
+
+[KWin]
+AutoTilingToggle=Meta+Y,Meta+Y,Toggle Auto-Tiling

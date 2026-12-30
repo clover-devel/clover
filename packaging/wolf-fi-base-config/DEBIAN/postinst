@@ -1,0 +1,69 @@
+#!/bin/sh
+# Wolf-Fi - postinst do wolf-fi-base-config
+# Habilita os serviços SysVinit do Wolf-Fi (update-rc.d) de forma idempotente.
+set -e
+
+if [ "$1" = "configure" ]; then
+    # Refresh the icon caches so the Wolf-Fi start-here icons show at once.
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        for t in Pop-Extended Pop-Extended-dark Pop-Extended-light breeze breeze-dark hicolor; do
+            [ -d "/usr/share/icons/$t" ] && gtk-update-icon-cache -qtf "/usr/share/icons/$t" >/dev/null 2>&1 || true
+        done
+    fi
+
+    # Correções de permissões (sudoers precisa ser 0440).
+    [ -f /etc/sudoers.d/wolf-fi-live ] && chmod 0440 /etc/sudoers.d/wolf-fi-live || true
+
+    # Session mode: Plasma X11 is the default; Wayland can be enabled and
+    # disabled reversibly with: wolf-fi session x11|wayland
+    mkdir -p /etc/wolf-fi 2>/dev/null || true
+    if [ ! -s /etc/wolf-fi/session-mode ]; then
+        printf 'x11\n' > /etc/wolf-fi/session-mode 2>/dev/null || true
+    fi
+
+    # machine-id válido: elogind e D-Bus não iniciam com /etc/machine-id vazio.
+    if [ ! -s /etc/machine-id ]; then
+        if [ -s /var/lib/dbus/machine-id ]; then
+            cp /var/lib/dbus/machine-id /etc/machine-id 2>/dev/null || true
+        elif command -v dbus-uuidgen >/dev/null 2>&1; then
+            dbus-uuidgen --ensure=/etc/machine-id >/dev/null 2>&1 || true
+        fi
+    fi
+    [ -s /etc/machine-id ] && chmod 0444 /etc/machine-id 2>/dev/null || true
+
+    # Mantém a identidade da edição (Desktop, Summit ou Server) em
+    # os-release/lsb-release depois de cada atualização do pacote.
+    if [ -x /usr/lib/wolf-fi/apply-edition ]; then
+        /usr/lib/wolf-fi/apply-edition >/dev/null 2>&1 || true
+    fi
+
+    # SysVinit: zram, elogind, dbus e marcador de boot (usado também no smoke test do CI).
+    update-rc.d zramswap defaults >/dev/null 2>&1 || true
+    update-rc.d elogind defaults >/dev/null 2>&1 || true
+    update-rc.d dbus defaults >/dev/null 2>&1 || true
+    [ -x /etc/init.d/polkitd ] && update-rc.d polkitd defaults >/dev/null 2>&1 || true
+    [ -x /etc/init.d/apparmor ] && update-rc.d apparmor defaults >/dev/null 2>&1 || true
+    update-rc.d wolf-fi-bootcheck defaults >/dev/null 2>&1 || true
+    update-rc.d wolf-fi-shutdown defaults >/dev/null 2>&1 || true
+    [ -x /etc/init.d/tlp ] && update-rc.d tlp defaults >/dev/null 2>&1 || true
+
+    # Flathub (Flatpak system-wide, sem systemd): o arquivo .flatpakrepo em
+    # /etc/flatpak/remotes.d é lido pelo flatpak; registra explicitamente se
+    # o comando estiver disponível no sistema instalado.
+    if command -v flatpak >/dev/null 2>&1 && [ -f /etc/flatpak/remotes.d/flathub.flatpakrepo ]; then
+        flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
+    fi
+
+    # Regenera o grub.cfg para aplicar GRUB_DISTRIBUTOR="Wolf-Fi" e incluir
+    # todos os kernels instalados (backports atual + LTS da base) e o memtest86+.
+    if [ -x /usr/sbin/update-grub ] && [ -f /boot/grub/grub.cfg ]; then
+        /usr/sbin/update-grub >/dev/null 2>&1 || true
+    fi
+
+    # Aplica o sysctl do Wolf-Fi (pode falhar dentro do chroot; é opcional).
+    if command -v sysctl >/dev/null 2>&1; then
+        sysctl -e -p /etc/sysctl.d/99-wolf-fi.conf >/dev/null 2>&1 || true
+    fi
+fi
+
+exit 0

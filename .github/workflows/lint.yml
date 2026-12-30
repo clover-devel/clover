@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - alfa-27.01
   pull_request:
 
 permissions:
@@ -11,8 +12,55 @@ permissions:
 
 jobs:
   # -------------------------------------------------------------------------
+  # 0. Compile: the whole repository builds on every push and pull request
+  #    (Python tools, local .deb packages via dpkg-deb, editions composition,
+  #    release metadata and the website build).
+  # -------------------------------------------------------------------------
+  compile:
+    name: Compile repository (debs + tools + site)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev python3-yaml python3
+      - name: Python syntax (compile all Wolf-Fi Python tools)
+        run: |
+          set -euo pipefail
+          find packaging scripts tests -type f \( -name '*.py' -o -path '*/usr/local/bin/*' \) ! -path '*/__pycache__/*' | sort | \
+          while IFS= read -r f; do
+            head -1 "$f" | grep -q python || continue
+            python3 -c 'import sys; compile(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1], "exec")' "$f"
+          done
+      - name: Compile local .deb packages (scripts/make-local-pkgs.sh)
+        run: |
+          set -euo pipefail
+          bash scripts/make-local-pkgs.sh "$RUNNER_TEMP/compile-pkgs"
+          count="$(find "$RUNNER_TEMP/compile-pkgs" -name '*.deb' | wc -l)"
+          echo "Compiled $count .deb packages"
+          [ "$count" -ge 1 ]
+          for deb in "$RUNNER_TEMP/compile-pkgs"/*.deb; do
+            dpkg-deb -f "$deb" Package >/dev/null
+            dpkg-deb -c "$deb" >/dev/null
+          done
+      - name: Compose every edition (layers -> packages.list)
+        run: bash scripts/compose-edition.sh --check-all
+      - name: Release metadata
+        run: bash scripts/check-release.sh
+      - name: Build the website (site/build.py)
+        run: |
+          set -euo pipefail
+          ver="$(sed -n 's/^WOLF_FI_VERSION="\(.*\)"$/\1/p' VERSION | head -n1)"
+          count="$(find "$RUNNER_TEMP/compile-pkgs" -name '*.deb' | wc -l)"
+          python3 site/build.py --out "$RUNNER_TEMP/site" --version "$ver" --count "$count"
+          test -s "$RUNNER_TEMP/site/index.html"
+          test -s "$RUNNER_TEMP/site/en/index.html"
+
+  # -------------------------------------------------------------------------
   # 1. Shell: shellcheck (errors) on every Shell script in scripts/ and
-  #    packaging/ (Clover tools and init scripts). Python tools are skipped.
+  #    packaging/ (Wolf-Fi tools and init scripts). Python tools are skipped.
   # -------------------------------------------------------------------------
   shellcheck:
     name: ShellCheck (Shell scripts)
@@ -44,7 +92,7 @@ jobs:
             xargs -r shellcheck -S error --shell=bash
 
   # -------------------------------------------------------------------------
-  # 2. Python: ruff (or flake8) and pytest/unittest on clover-core + tools.
+  # 2. Python: ruff (or flake8) and pytest/unittest on wolf-fi-core + tools.
   # -------------------------------------------------------------------------
   python:
     name: Python lint and tests (ruff + pytest)
@@ -57,7 +105,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends python3 python3-pytest
           python3 -m pip install --user --break-system-packages ruff || pip3 install --user ruff || true
-      - name: Python syntax (compile all Clover Python tools)
+      - name: Python syntax (compile all Wolf-Fi Python tools)
         run: |
           set -euo pipefail
           find packaging scripts -type f \( -name '*.py' -o -path '*/usr/local/bin/*' \) ! -path '*/__pycache__/*' | sort | \
@@ -65,12 +113,12 @@ jobs:
             head -1 "$f" | grep -q python || continue
             python3 -c 'import sys; compile(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1], "exec")' "$f"
           done
-      - name: Ruff (clover_core and tests)
+      - name: Ruff (wolf_fi_core and tests)
         run: |
           if command -v ruff >/dev/null 2>&1; then
-            ruff check packaging/clover-core/usr/lib/clover/clover_core tests
+            ruff check packaging/wolf-fi-core/usr/lib/wolf-fi/wolf_fi_core tests
           elif command -v flake8 >/dev/null 2>&1; then
-            flake8 --max-line-length=120 packaging/clover-core/usr/lib/clover/clover_core tests
+            flake8 --max-line-length=120 packaging/wolf-fi-core/usr/lib/wolf-fi/wolf_fi_core tests
           else
             echo "ruff/flake8 not available; skipping style lint"
           fi
@@ -94,7 +142,7 @@ jobs:
       - name: Validate action packs against schema
         run: |
           set -euo pipefail
-          python3 packaging/clover-core/usr/local/bin/clover actions validate --json
+          python3 packaging/wolf-fi-core/usr/local/bin/wolf-fi actions validate --json
           find packaging -path '*actions.d/*.json' -type f -print0 | \
             xargs -0 -r -n1 python3 -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))'
           find packaging -name '*.json' -not -path '*/__pycache__/*' -print0 | \
@@ -102,10 +150,11 @@ jobs:
 
   # -------------------------------------------------------------------------
   # 4. Packaging: build every local .deb (dpkg-deb) and check metadata,
-  #    conffiles, executable bits and the new clover-core payload.
+  #    conffiles, executable bits and the new wolf-fi-core payload.
   # -------------------------------------------------------------------------
   deb-build:
     name: Build and check .deb packages
+    needs: compile
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -124,7 +173,7 @@ jobs:
           set -euo pipefail
           count=0
           listing="$RUNNER_TEMP/deb-contents.list"
-          cur="$(sed -n 's/^CLOVER_VERSION="\(.*\)"$/\1/p' VERSION | head -n 1)"
+          cur="$(sed -n 's/^WOLF_FI_VERSION="\(.*\)"$/\1/p' VERSION | head -n 1)"
           [ -n "$cur" ]
           for deb in "$RUNNER_TEMP"/pkgs/*.deb; do
             pkg="$(dpkg-deb -f "$deb" Package)"
@@ -139,28 +188,38 @@ jobs:
             count=$((count + 1))
           done
           echo "Validated $count .deb packages"
-      - name: Check clover-core package payload
+      - name: Check wolf-fi-core package payload
         run: |
           set -euo pipefail
-          deb="$(ls "$RUNNER_TEMP"/pkgs/clover-core_*.deb)"
-          listing="$RUNNER_TEMP/clover-core.list"
+          deb="$(ls "$RUNNER_TEMP"/pkgs/wolf-fi-core_*.deb)"
+          listing="$RUNNER_TEMP/wolf-fi-core.list"
           dpkg-deb -c "$deb" > "$listing"
-          awk '{print $NF}' "$listing" > "$RUNNER_TEMP/clover-core.paths"
-          grep -qxF './usr/local/bin/clover' "$RUNNER_TEMP/clover-core.paths"
-          grep -qxF './usr/lib/clover/libclover.sh' "$RUNNER_TEMP/clover-core.paths"
-          grep -qxF './usr/lib/clover/clover_core/cli.py' "$RUNNER_TEMP/clover-core.paths"
-          grep -qxF './usr/share/man/man8/clover.8' "$RUNNER_TEMP/clover-core.paths"
+          awk '{print $NF}' "$listing" > "$RUNNER_TEMP/wolf-fi-core.paths"
+          grep -qxF './usr/local/bin/wolf-fi' "$RUNNER_TEMP/wolf-fi-core.paths"
+          grep -qxF './usr/lib/wolf-fi/libwolf_fi.sh' "$RUNNER_TEMP/wolf-fi-core.paths"
+          grep -qxF './usr/lib/wolf-fi/wolf_fi_core/cli.py' "$RUNNER_TEMP/wolf-fi-core.paths"
+          grep -qxF './usr/share/man/man8/wolf-fi.8' "$RUNNER_TEMP/wolf-fi-core.paths"
       - name: Old and new packaging layers stay consistent
         run: |
           set -euo pipefail
           bash scripts/compose-edition.sh --check-all
           bash scripts/check-release.sh
+      - name: Check KDE-only editions and reproducible build settings
+        run: |
+          set -euo pipefail
+          for edition in desktop summit server netinstall; do
+            bash scripts/compose-edition.sh "$edition" --check
+          done
+          grep -q 'SOURCE_DATE_EPOCH' scripts/build.sh scripts/03-build-iso.sh
+          grep -q '^build:' Makefile
+          grep -q '^build-summit:' Makefile
 
   # -------------------------------------------------------------------------
   # 5. Full repository verification (existing contract, no ISO).
   # -------------------------------------------------------------------------
   verify:
     name: Repository verification (verify-repo.sh --no-iso)
+    needs: compile
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

@@ -1,16 +1,16 @@
-# Perfil da organização Clover-devel
+# Perfil da organização Wolf-Fi OS Maintainers
 
 Este diretório é a fonte do perfil público da organização
-[`clover-devel`](https://github.com/clover-devel) no GitHub.
+[`wolf-fi-os-maintainers`](https://github.com/wolf-fi-os-maintainers) no GitHub.
 
 - `profile/README.md` é publicado no repositório especial
-  [`clover-devel/.github`](https://github.com/clover-devel/.github) como
+  [`wolf-fi-os-maintainers/.github`](https://github.com/wolf-fi-os-maintainers/.github) como
   `profile/README.md`.
-- O script `scripts/migrate-to-clover-devel.sh` cria o repositório `.github`
+- O script `scripts/migrate-to-wolf-fi-os-maintainers.sh` cria o repositório `.github`
   (se faltar) e envia `org-profile/` para `main`.
 
 Para atualizar o perfil:
 
 ```bash
-bash scripts/migrate-to-clover-devel.sh --apply --skip-transfer --skip-push --skip-site
+bash scripts/migrate-to-wolf-fi-os-maintainers.sh --apply --skip-transfer --skip-push --skip-site
 ```

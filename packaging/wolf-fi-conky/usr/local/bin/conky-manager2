@@ -1,0 +1,3 @@
+#!/bin/sh
+# Wolf-Fi OS - Clonky command (Wolf-Fi front-end)
+exec /usr/local/bin/wolf-fi-conky "$@"

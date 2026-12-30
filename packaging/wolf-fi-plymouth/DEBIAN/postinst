@@ -1,0 +1,31 @@
+#!/bin/sh
+
+set -e
+
+case "${1:-}" in
+    configure)
+        # Select the Wolf-Fi theme as the default Plymouth theme.
+        if [ -x /usr/sbin/plymouth-set-default-theme ]; then
+            /usr/sbin/plymouth-set-default-theme wolf-fi >/dev/null 2>&1 || true
+        fi
+        # SysVinit: show init commands on the splash (rcS, early).
+        if command -v update-rc.d >/dev/null 2>&1 \
+            && [ -x /etc/init.d/wolf-fi-plymouth-status ]; then
+            update-rc.d wolf-fi-plymouth-status start 05 S . \
+                stop 15 0 1 6 . >/dev/null 2>&1 || true
+        fi
+        # runit: if /etc/service already exists, supervise the status feeder.
+        if [ -d /etc/service ] && [ -x /etc/sv/wolf-fi-plymouth-status/run ] \
+            && [ ! -e /etc/service/wolf-fi-plymouth-status ]; then
+            ln -s /etc/sv/wolf-fi-plymouth-status \
+                /etc/service/wolf-fi-plymouth-status 2>/dev/null || true
+        fi
+        # Rebuild initrds so the theme goes into the initramfs.
+        if command -v update-initramfs >/dev/null 2>&1 \
+            && [ -f /etc/initramfs-tools/initramfs.conf ]; then
+            update-initramfs -u -k all >/dev/null 2>&1 || true
+        fi
+        ;;
+esac
+
+exit 0

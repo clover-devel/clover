@@ -1,0 +1,37 @@
+.TH WOLF_FI-SERVICES 8 "2026-12-30" "Wolf-Fi OS 27.01.9~alfa" "Wolf-Fi System Administration"
+.SH NAME
+wolf-fi-services \- service manager for SysVinit (runit compatible)
+.SH SYNOPSIS
+.B wolf-fi-services
+[\fI\,--text | --dry-run | status [NAME] | repair\/\fR]
+.SH DESCRIPTION
+Lists the SysVinit services in
+.IR /etc/init.d ,
+shows whether each one is enabled at boot and provides status, start, stop,
+restart, reload, enable and disable actions.
+When PID 1 is runit, services in
+.I /etc/service
+are read with
+.BR sv (8).
+The
+.B repair
+command fixes init script permissions and broken rc*.d links.
+Root actions open through wolf-fi-magic-cmd so the exact command is shown
+first. A GTK 3 window opens when a display is available.
+.SH OPTIONS
+.TP
+.BR \-\-text
+Plain text list of services and boot state.
+.TP
+.BR \-\-dry-run
+List the actions and exact commands.
+.TP
+.B status [NAME]
+Show running and boot state for one or all services.
+.TP
+.B repair
+Fix init script permissions and boot links.
+.SH SEE ALSO
+.BR wolf-fi (8),
+.BR wolf-fi\-init (8),
+.BR update\-rc.d (8)

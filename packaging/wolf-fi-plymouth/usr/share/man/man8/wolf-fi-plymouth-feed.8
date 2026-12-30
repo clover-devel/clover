@@ -1,0 +1,47 @@
+.TH WOLF_FI-PLYMOUTH-FEED 8 "2026-12-30" "Wolf-Fi OS 27.01.9~alfa" "Wolf-Fi System Administration"
+.SH NAME
+wolf-fi-plymouth-feed \- show SysVinit or runit boot commands on Plymouth
+.SH SYNOPSIS
+.B wolf-fi-plymouth-feed
+[\fI\,init | status message... | watch [seconds]\/\fR]
+.SH DESCRIPTION
+Sends boot status messages to Plymouth with the active init name
+.RB ( sysvinit " or " runit )
+so the Wolf-Fi theme (/usr/share/plymouth/themes/wolf-fi) shows the init running
+its commands. With SysVinit it reports the
+.I /etc/init.d
+scripts found in
+.I /etc/rcS.d
+and
+.IR /etc/rc2.d .
+With runit it reports
+.I sv status /etc/service/*
+for every service in
+.IR /etc/service .
+.SH COMMANDS
+.TP
+.B init
+Print the detected init (sysvinit or runit).
+.TP
+.B status message...
+Send "init: message" with plymouth update --status.
+.TP
+.B watch [seconds]
+Keep sending service status for the given number of seconds (default 120).
+Stops when Plymouth is no longer running.
+.SH ENVIRONMENT
+.TP
+.B WOLF_FI_INIT_OVERRIDE
+Force sysvinit or runit.
+.TP
+.B WOLF_FI_RC_DIRS
+Space separated SysVinit rc directories (default /etc/rcS.d /etc/rc2.d).
+.TP
+.B WOLF_FI_RUNIT_DIR
+runit service directory (default /etc/service).
+.TP
+.B WOLF_FI_PLYMOUTH_BIN
+Path to the plymouth client (default /usr/bin/plymouth).
+.SH SEE ALSO
+.BR plymouth (1),
+.BR wolf-fi-init (8)

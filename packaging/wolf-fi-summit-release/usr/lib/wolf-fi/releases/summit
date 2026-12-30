@@ -1,0 +1,9 @@
+# Wolf-Fi Summit release identity
+EDITION="summit"
+EDITION_NAME="Wolf-Fi Summit"
+EDITION_KIND="LTS"
+PROFILE="summit"
+DISTRIB_ID="Wolf-Fi"
+DESKTOP="1"
+SERVER="0"
+LTS="1"

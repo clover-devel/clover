@@ -1,0 +1,13 @@
+Package: wolf-fi-liquorix
+Version: 27.01.9~alfa
+Architecture: all
+Maintainer: Wolf-Fi OS <wolf-fi@localhost>
+Installed-Size: 1
+Depends: apt, ca-certificates, curl, gnupg, wolf-fi-magic
+Section: kernel
+Priority: optional
+Description: Liquorix kernel upstream repository for Wolf-Fi
+ Adds the signed Liquorix upstream APT repository (liquorix.net, Debian
+ trixie/amd64), its keyring and an opt-in pin, plus the wolf-fi-liquorix
+ helper to install, remove and check the low-latency Liquorix kernel.
+ The default Wolf-Fi LTS and backports kernels stay installed in GRUB.

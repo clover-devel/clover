@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Configmaster
+Name[pt_BR]=Configmaster
+Comment=Wolf-Fi control panel: startup, devices, performance, zram, appearance, usability and security.
+Comment[pt_BR]=Central de ajustes do Wolf-Fi: inicializacao, dispositivos, desempenho, zram, aparencia, usabilidade e seguranca.
+Exec=/usr/local/bin/wolf-fi-settings
+Icon=preferences-other
+Terminal=false
+Categories=System;Settings;
+Keywords=wolf-fi;settings;ajustes;zram;swappiness;tema;theme;firewall;apparmor;welcome;
+StartupNotify=true

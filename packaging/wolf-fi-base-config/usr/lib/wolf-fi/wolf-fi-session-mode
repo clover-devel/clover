@@ -1,0 +1,207 @@
+#!/usr/bin/env bash
+# Wolf-Fi OS - wolf-fi-session-mode
+# ---------------------------------------------------------------------------
+# Reversible Plasma X11 / Wayland session switch for SDDM.
+#
+# Plasma X11 (plasmax11.desktop) is the Wolf-Fi default. Plasma Wayland session
+# files shipped by plasma-workspace are hidden from SDDM by dpkg-divert to
+# *.wolf-fi-disabled, so APT upgrades keep the diversion consistent. This
+# helper switches between the two modes without editing distro files:
+#
+#   wolf-fi-session-mode status [--json]
+#   wolf-fi-session-mode x11     [--dry-run] [--json]   (default, hide Wayland)
+#   wolf-fi-session-mode wayland [--dry-run] [--json]   (restore Wayland files)
+#
+# WOLF_FI_ROOT can point to a sandbox for tests (plain file moves, no
+# dpkg-divert). Changing the mode on the real system needs root.
+# ---------------------------------------------------------------------------
+set -u
+
+ROOT="${WOLF_FI_ROOT:-}"
+SESSIONS_DIR="$ROOT/usr/share/wayland-sessions"
+SDDM_CONF="$ROOT/etc/sddm.conf.d/10-wolf-fi.conf"
+STATE_FILE="$ROOT/etc/wolf-fi/session-mode"
+PACKAGE="wolf-fi-base-config"
+
+MODE="status"
+DRY_RUN=0
+JSON=0
+
+usage() {
+    echo "Usage: wolf-fi-session-mode [status|x11|wayland] [--dry-run] [--json]"
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        status|x11|wayland) MODE="$1" ;;
+        --dry-run) DRY_RUN=1 ;;
+        --json) JSON=1 ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "wolf-fi-session-mode: unknown option: $1" >&2; exit 2 ;;
+    esac
+    shift
+done
+
+is_root() { [ "$(id -u)" -eq 0 ]; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+json_escape() {
+    local s="$1"
+    s="${s//\\/\\\\}"
+    s="${s//\"/\\\"}"
+    s="${s//$'\n'/\\n}"
+    printf '%s' "$s"
+}
+
+sddm_session_line() {
+    if [ -r "$SDDM_CONF" ]; then
+        sed -n 's/^Session=//p' "$SDDM_CONF" 2>/dev/null | head -n 1
+    fi
+}
+
+count_enabled() {
+    local n=0
+    [ -d "$SESSIONS_DIR" ] || { printf '0'; return; }
+    while IFS= read -r _f; do n=$((n + 1)); done < <(find "$SESSIONS_DIR" -maxdepth 1 -type f -name '*.desktop' 2>/dev/null)
+    printf '%s' "$n"
+}
+
+count_hidden() {
+    local n=0
+    [ -d "$SESSIONS_DIR" ] || { printf '0'; return; }
+    while IFS= read -r _f; do n=$((n + 1)); done < <(find "$SESSIONS_DIR" -maxdepth 1 -type f -name '*.wolf-fi-disabled' 2>/dev/null)
+    printf '%s' "$n"
+}
+
+current_mode() {
+    if [ -r "$STATE_FILE" ]; then
+        tr -d '[:space:]' < "$STATE_FILE"
+    elif [ "$(count_enabled)" -gt 0 ]; then
+        echo wayland
+    else
+        echo x11
+    fi
+}
+
+set_sddm_session() {
+    local value="$1"
+    [ -f "$SDDM_CONF" ] || return 0
+    if [ "$DRY_RUN" = "1" ]; then
+        return 0
+    fi
+    if grep -q '^Session=' "$SDDM_CONF" 2>/dev/null; then
+        sed -i "s|^Session=.*|Session=$value|" "$SDDM_CONF"
+    else
+        printf '\n[Autologin]\nSession=%s\n' "$value" >> "$SDDM_CONF"
+    fi
+}
+
+first_wayland_session() {
+    local name=""
+    if [ -d "$SESSIONS_DIR" ]; then
+        name="$(find "$SESSIONS_DIR" -maxdepth 1 -type f -name '*.desktop' -printf '%f\n' 2>/dev/null | LC_ALL=C sort | head -n 1)"
+    fi
+    [ -n "$name" ] || name="plasma.desktop"
+    printf '%s' "$name"
+}
+
+disable_wayland() {
+    local f base action
+    [ -d "$SESSIONS_DIR" ] || return 0
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        action="hide $f -> $f.wolf-fi-disabled"
+        if [ "$DRY_RUN" = "1" ]; then
+            printf '%s\n' "$action"
+            continue
+        fi
+        if [ -n "$ROOT" ]; then
+            mv "$f" "$f.wolf-fi-disabled" 2>/dev/null || true
+        elif have dpkg-divert; then
+            if [ -e "$f" ] || [ -L "$f" ]; then
+                dpkg-divert --package "$PACKAGE" --add --divert "$f.wolf-fi-disabled" --rename "$f" >/dev/null 2>&1 || true
+            else
+                dpkg-divert --package "$PACKAGE" --add --divert "$f.wolf-fi-disabled" "$f" >/dev/null 2>&1 || true
+            fi
+        else
+            mv "$f" "$f.wolf-fi-disabled" 2>/dev/null || true
+        fi
+    done < <(find "$SESSIONS_DIR" -maxdepth 1 -type f -name '*.desktop' 2>/dev/null | LC_ALL=C sort)
+    base="$(sddm_session_line)"
+    if [ -z "$base" ] || [ "$base" = "plasma.desktop" ] || [ "$base" = "plasmaxwayland.desktop" ]; then
+        set_sddm_session "plasmax11.desktop"
+    fi
+}
+
+enable_wayland() {
+    local f base action
+    if [ -d "$SESSIONS_DIR" ]; then
+        while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            base="${f%.wolf-fi-disabled}"
+            action="restore $base"
+            if [ "$DRY_RUN" = "1" ]; then
+                printf '%s\n' "$action"
+                continue
+            fi
+            if [ -n "$ROOT" ]; then
+                mv "$f" "$base" 2>/dev/null || true
+            elif have dpkg-divert && dpkg-divert --package "$PACKAGE" --listpackage "$base" >/dev/null 2>&1; then
+                dpkg-divert --package "$PACKAGE" --remove --rename "$base" >/dev/null 2>&1 || true
+            else
+                mv "$f" "$base" 2>/dev/null || true
+            fi
+        done < <(find "$SESSIONS_DIR" -maxdepth 1 -type f -name '*.wolf-fi-disabled' 2>/dev/null | LC_ALL=C sort)
+    fi
+    set_sddm_session "$(first_wayland_session)"
+}
+
+write_state() {
+    local value="$1"
+    [ "$DRY_RUN" = "1" ] && return 0
+    mkdir -p "$(dirname "$STATE_FILE")" 2>/dev/null || true
+    printf '%s\n' "$value" > "$STATE_FILE" 2>/dev/null || true
+}
+
+emit() {
+    local ok="$1" mode="$2" actions="$3" error="${4:-}"
+    if [ "$JSON" = "1" ]; then
+        local stream=""
+        if [ -n "$actions" ]; then
+            stream="$(printf '%s' "$actions" | sed 's/"/\\"/g' | tr '\n' ';')"
+        fi
+        printf '{"ok":%s,"mode":"%s","wayland_sessions":"%s","enabled_count":%s,"hidden_count":%s,"sddm_session":"%s","dry_run":%s,"actions":"%s","error":"%s"}\n' \
+            "$ok" "$(json_escape "$mode")" \
+            "$([ "$(count_enabled)" -gt 0 ] && echo enabled || echo disabled)" \
+            "$(count_enabled)" "$(count_hidden)" "$(json_escape "$(sddm_session_line)")" \
+            "$([ "$DRY_RUN" = "1" ] && echo true || echo false)" \
+            "$stream" "$(json_escape "$error")"
+    else
+        printf 'mode=%s wayland_sessions=%s enabled=%s hidden=%s sddm_session=%s\n' \
+            "$mode" "$([ "$(count_enabled)" -gt 0 ] && echo enabled || echo disabled)" \
+            "$(count_enabled)" "$(count_hidden)" "$(sddm_session_line)"
+        [ -n "$actions" ] && printf '%s\n' "$actions"
+    fi
+}
+
+if [ "$MODE" = "status" ]; then
+    emit true "$(current_mode)" ""
+    exit 0
+fi
+
+if [ "$DRY_RUN" != "1" ] && [ -z "$ROOT" ] && ! is_root; then
+    emit false "$MODE" "" "root permission required to change the session mode"
+    [ "$JSON" = "1" ] || echo "wolf-fi-session-mode: root permission required." >&2
+    exit 4
+fi
+
+ACTIONS=""
+if [ "$MODE" = "x11" ]; then
+    ACTIONS="$(disable_wayland)"
+    write_state x11
+else
+    ACTIONS="$(enable_wayland)"
+    write_state wayland
+fi
+emit true "$MODE" "$ACTIONS"
+exit 0

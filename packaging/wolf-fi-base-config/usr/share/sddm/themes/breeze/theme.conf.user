@@ -1,0 +1,4 @@
+# Wolf-Fi OS - fundo System76 (CC BY-SA 4.0) no tema Breeze do SDDM
+[General]
+type=image
+background=/usr/share/sddm/themes/breeze/wolf-fi-system76.png

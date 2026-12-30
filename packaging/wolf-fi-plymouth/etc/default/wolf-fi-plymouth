@@ -1,0 +1,3 @@
+# Wolf-Fi OS - Plymouth status feeder
+# 1 = show the SysVinit/runit boot commands on the Wolf-Fi Plymouth splash.
+WOLF_FI_PLYMOUTH_STATUS=1

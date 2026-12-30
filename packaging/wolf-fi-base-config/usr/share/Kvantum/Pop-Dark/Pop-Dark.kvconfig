@@ -1,0 +1,11 @@
+[General]
+composite=true
+dark=true
+highlight.color=#48b9c7
+active().background=#222732
+inactive().background=#191d26
+normal.text.color=#f2f5f8
+inactive.text.color=#a7b1c0
+frame.border.line.width=1
+frame.border.color=#3a4354
+button.minimum_width=72

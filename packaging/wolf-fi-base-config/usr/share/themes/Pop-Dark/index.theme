@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Wolf-Fi Pop Dark
+Comment=Dark Breeze-based Pop look for Wolf-Fi OS (Pop!_OS gtk-theme colours)
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Pop-Dark
+MetacityTheme=Pop-Dark
+IconTheme=Pop-Extended
+CursorTheme=breeze_cursors

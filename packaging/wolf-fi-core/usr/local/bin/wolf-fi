@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Wolf-Fi OS - unified command line (wolf-fi).
+
+Routes ``wolf-fi <module>`` to the Wolf-Fi tools (wolf-fi-init, wolf-fi-power,
+wolf-fi-doctor, wolf-fi-services, wolf-fi-look, ...) and adds core commands
+(status, edition, actions, session, compat). All legacy commands remain
+available and keep their flags and exit codes.
+"""
+import os
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+
+def _load_core():
+    here = Path(__file__).resolve()
+    candidates = []
+    if len(here.parents) > 2:
+        candidates.append(here.parents[2] / "lib" / "wolf-fi")
+    candidates.append(Path("/usr/lib/wolf-fi"))
+    root = os.environ.get("WOLF_FI_REPO_ROOT")
+    if root:
+        candidates.append(Path(root) / "usr" / "lib" / "wolf-fi")
+        candidates.append(Path(root) / "packaging" / "wolf-fi-core" / "usr" / "lib" / "wolf-fi")
+    for parent in here.parents:
+        candidates.append(parent / "usr" / "lib" / "wolf-fi")
+        candidates.append(parent / "packaging" / "wolf-fi-core" / "usr" / "lib" / "wolf-fi")
+    seen = set()
+    for cand in candidates:
+        key = str(cand)
+        if key in seen:
+            continue
+        seen.add(key)
+        if (cand / "wolf_fi_core" / "__init__.py").is_file():
+            if key not in sys.path:
+                sys.path.insert(0, key)
+            return True
+    return False
+
+
+if not _load_core():
+    sys.stderr.write("wolf-fi: wolf_fi_core not found (install wolf-fi-core)\n")
+    sys.exit(127)
+
+try:
+    from wolf_fi_core.cli import main
+except Exception as exc:  # pragma: no cover
+    sys.stderr.write("wolf-fi: cannot load wolf_fi_core: %s\n" % exc)
+    sys.exit(1)
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,4 +1,4 @@
-# Clover GNU/Linux - generated package list for edition: summit
+# Wolf-Fi OS - generated package list for edition: summit
 # Source of truth: config/layers/* (composed by scripts/compose-edition.sh).
 # Re-generate with: scripts/compose-edition.sh --sync summit
 # Base: Devuan Excalibur with SysVinit; systemd is never included.
@@ -55,6 +55,7 @@ wireless-tools
 iw
 rfkill
 firmware-linux
+firmware-linux-nonfree
 firmware-misc-nonfree
 firmware-iwlwifi
 firmware-realtek
@@ -94,6 +95,8 @@ grub2-common
 grub-pc-bin
 grub-efi-amd64-bin
 efibootmgr
+systemd-standalone-tmpfiles
+systemd-standalone-sysusers
 linux-image-amd64
 linux-headers-amd64
 initramfs-tools
@@ -122,7 +125,8 @@ plasma-pa
 polkit-kde-agent-1
 udisks2
 upower
-power-profiles-daemon
+tlp
+tlp-rdw
 accountsservice
 dolphin
 konsole
@@ -209,3 +213,21 @@ memtest86+
 timeshift
 util-linux
 plymouth
+flatpak
+plasma-discover-backend-flatpak
+nvidia-detect
+firmware-nvidia-graphics
+mesa-vulkan-drivers
+vulkan-tools
+build-essential
+git
+cmake
+ninja-build
+gdb
+clang
+lld
+python3-dev
+python3-pip
+python3-venv
+jq
+kwin-addons

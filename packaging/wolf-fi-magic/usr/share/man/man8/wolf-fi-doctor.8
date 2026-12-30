@@ -1,0 +1,19 @@
+.TH WOLF_FI-DOCTOR 8 "2026-12-30" "Wolf-Fi OS 27.01.9~alfa" "Wolf-Fi System Administration"
+.SH NAME
+wolf-fi-doctor \- read-only health check for Wolf-Fi OS
+.SH SYNOPSIS
+.B wolf-fi-doctor
+[\fI\,--text\/\fR]
+.SH DESCRIPTION
+Runs local, read-only checks and changes nothing: version, typography, init
+freedom (SysVinit, optional runit, no systemd), disk space, APT signatures and
+pinning, zram/swap, GPU/DRM, backports pin, essential services, elogind, D-Bus,
+PipeWire, screen locker and power management. The report is sanitized (MAC,
+IPv4, /home paths and e-mails are masked).
+With a graphical display the Medictwo GTK 3 window opens; without a display
+or with
+.B \-\-text
+the result is plain text. Exit status is 1 when any check fails.
+.SH SEE ALSO
+.BR wolf-fi (8),
+.BR wolf-fi\-doctor\-gui (8)

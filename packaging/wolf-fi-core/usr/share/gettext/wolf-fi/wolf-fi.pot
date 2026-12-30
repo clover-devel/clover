@@ -1,0 +1,32 @@
+# Wolf-Fi OS translation template (wolf-fi-core)
+msgid ""
+msgstr ""
+"Project-Id-Version: wolf-fi-core\n"
+"POT-Creation-Date: 2026-12-30 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Wolf-Fi OS - unified command (wolf-fi %s)"
+msgstr ""
+
+msgid "  edition:  %s"
+msgstr ""
+
+msgid "  profile:  %s"
+msgstr ""
+
+msgid "  init:     %s (sysvinit default, runit optional)"
+msgstr ""
+
+msgid "  kernel:   %s"
+msgstr ""
+
+msgid "  systemd:  not used"
+msgstr ""
+
+msgid "  log dir:  %s"
+msgstr ""
+
+msgid "Core commands:"
+msgstr ""

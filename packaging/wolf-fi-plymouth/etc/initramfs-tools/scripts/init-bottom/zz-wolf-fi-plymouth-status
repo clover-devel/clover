@@ -1,0 +1,37 @@
+#!/bin/sh
+
+PREREQ="plymouth"
+
+prereqs() {
+    echo "$PREREQ"
+}
+
+case "${1:-}" in
+    prereqs)
+        prereqs
+        exit 0
+        ;;
+esac
+
+# Wolf-Fi OS - tell Plymouth which init will run after switch_root.
+# Runs in the initramfs; root is mounted at $rootmnt.
+[ -x /usr/bin/plymouth ] || exit 0
+/usr/bin/plymouth --ping >/dev/null 2>&1 || exit 0
+
+INIT="sysvinit"
+if grep -q 'init=/sbin/runit-init' /proc/cmdline 2>/dev/null; then
+    INIT="runit"
+elif [ -r "${rootmnt:-}/etc/wolf-fi-init.conf" ]; then
+    ini="$(sed -n 's/^INIT=//p' "${rootmnt:-}/etc/wolf-fi-init.conf" 2>/dev/null | head -n 1)"
+    case "$ini" in
+        sysvinit|runit) INIT="$ini" ;;
+    esac
+fi
+
+if [ "$INIT" = "runit" ]; then
+    /usr/bin/plymouth update --status="runit: sv supervise /etc/service" >/dev/null 2>&1 || true
+else
+    /usr/bin/plymouth update --status="sysvinit: entering rcS" >/dev/null 2>&1 || true
+fi
+
+exit 0

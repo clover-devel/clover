@@ -1,0 +1,14 @@
+Package: wolf-fi-edition
+Version: 27.01.9~alfa
+Architecture: all
+Maintainer: Wolf-Fi OS <wolf-fi@localhost>
+Installed-Size: 1
+Depends: wolf-fi-base-config
+Section: admin
+Priority: optional
+Description: Wolf-Fi release helper (edition identity scripts)
+ Provides /usr/lib/wolf-fi/apply-release and the apply-edition wrapper. The
+ installed release package (wolf-fi-desktop-release, wolf-fi-summit-release or
+ wolf-fi-server-release) determines the edition identity written to
+ /etc/os-release, /usr/lib/os-release, /etc/lsb-release, /etc/issue,
+ /etc/motd, GRUB and /etc/wolf-fi-release.

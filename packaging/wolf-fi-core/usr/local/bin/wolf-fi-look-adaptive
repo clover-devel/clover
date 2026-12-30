@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Wolf-Fi OS - wolf-fi-look-adaptive
+
+Adaptive Wolf-Fi look: light during the day, dark at night. Below 20% battery
+on battery power it enables extreme power saving by turning off KWin
+compositing and stopping Picom.
+
+Invoked through: wolf-fi-look adaptive|auto|battery [--dry-run] [--json]
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+VERSION = "27.01.9~alfa"
+
+
+def language_pt():
+    lang = os.environ.get("WOLF_FI_LANG", "").strip().lower()
+    if not lang:
+        cfg = Path(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))) / "wolf-fi" / "language"
+        try:
+            if cfg.is_file():
+                lang = cfg.read_text(encoding="utf-8").strip().lower()
+        except OSError:
+            pass
+    return lang.startswith("pt")
+
+
+def t(en, pt):
+    return pt if language_pt() else en
+
+
+def find_look():
+    env = os.environ.get("WOLF_FI_LOOK_BIN")
+    if env and os.path.isfile(env):
+        return env
+    for cand in ("/usr/local/bin/wolf-fi-look",):
+        if os.path.isfile(cand):
+            return cand
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        for rel in ("packaging/wolf-fi-magic/usr/local/bin/wolf-fi-look",
+                    "usr/local/bin/wolf-fi-look"):
+            cand = parent / rel
+            if cand.is_file():
+                return str(cand)
+    return shutil.which("wolf-fi-look")
+
+
+def read_battery():
+    percent_env = os.environ.get("WOLF_FI_BATTERY_PERCENT")
+    status_env = os.environ.get("WOLF_FI_BATTERY_STATUS")
+    percent = None
+    status = ""
+    if percent_env is not None:
+        try:
+            percent = int(float(percent_env))
+        except ValueError:
+            percent = None
+        status = (status_env or "Discharging").strip()
+    else:
+        base = Path(os.environ.get("WOLF_FI_BATTERY_DIR", "/sys/class/power_supply"))
+        if base.is_dir():
+            for entry in sorted(base.glob("BAT*")):
+                try:
+                    if percent is None:
+                        percent = int((entry / "capacity").read_text(encoding="utf-8").strip())
+                    if not status:
+                        status = (entry / "status").read_text(encoding="utf-8").strip()
+                except (OSError, ValueError):
+                    continue
+                if percent is not None and status:
+                    break
+    return percent, status
+
+
+def home_dir():
+    return Path(os.environ.get("HOME", os.path.expanduser("~")))
+
+
+def config_home():
+    return Path(os.environ.get("XDG_CONFIG_HOME", str(home_dir() / ".config")))
+
+
+def set_ini_key(path, group, key, value, dry_run, actions):
+    actions.append("write %s [%s] %s=%s" % (path, group, key, value))
+    if dry_run:
+        return
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    except OSError:
+        lines = []
+    out = []
+    i = 0
+    found_group = False
+    while i < len(lines):
+        line = lines[i]
+        if line.strip() == "[" + group + "]":
+            found_group = True
+            out.append(line)
+            i += 1
+            replaced = False
+            while i < len(lines) and not lines[i].strip().startswith("["):
+                if lines[i].strip().startswith(key + "="):
+                    out.append("%s=%s" % (key, value))
+                    replaced = True
+                else:
+                    out.append(lines[i])
+                i += 1
+            if not replaced:
+                out.append("%s=%s" % (key, value))
+            continue
+        out.append(line)
+        i += 1
+    if not found_group:
+        if out and out[-1].strip():
+            out.append("")
+        out.extend(["[%s]" % group, "%s=%s" % (key, value)])
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    opts = {"json": False, "dry_run": False, "text": False, "quiet": False, "hour": None}
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--json":
+            opts["json"] = True
+        elif arg == "--dry-run":
+            opts["dry_run"] = True
+        elif arg == "--text":
+            opts["text"] = True
+        elif arg in ("--quiet", "-q"):
+            opts["quiet"] = True
+        elif arg == "--hour" and i + 1 < len(args):
+            opts["hour"] = args[i + 1]
+            i += 1
+        elif arg.startswith("--hour="):
+            opts["hour"] = arg.split("=", 1)[1]
+        elif arg in ("-h", "--help"):
+            print("Usage: wolf-fi-look adaptive|auto|battery [--dry-run] [--json] [--hour HH]")
+            return 0
+        elif arg in ("--version", "-V"):
+            print("wolf-fi-look-adaptive %s" % VERSION)
+            return 0
+        i += 1
+
+    hour = None
+    hour_raw = opts["hour"] if opts["hour"] is not None else os.environ.get("WOLF_FI_LOOK_HOUR")
+    if hour_raw is not None:
+        try:
+            hour = int(hour_raw) % 24
+        except ValueError:
+            hour = None
+    if hour is None:
+        hour = datetime.now().hour
+    theme = "light" if 6 <= hour < 18 else "dark"
+    mode = "breath" if theme == "light" else "breath-dark"
+    battery_percent, battery_status = read_battery()
+    status_low = battery_status.strip().lower() in ("", "discharging", "unknown", "not charging")
+    battery_saver = battery_percent is not None and battery_percent < 20 and status_low
+
+    actions = []
+    look_output = ""
+    look_bin = find_look()
+    if look_bin:
+        look_cmd = [look_bin, "--dry-run" if opts["dry_run"] else theme]
+        if opts["dry_run"]:
+            look_cmd = [look_bin, "--dry-run", theme]
+            actions.append("wolf-fi-look --dry-run %s" % theme)
+            if not opts["json"]:
+                try:
+                    proc = subprocess.run(look_cmd, capture_output=True, text=True,
+                                          check=False, timeout=30)
+                    look_output = proc.stdout or proc.stderr or ""
+                except (OSError, subprocess.SubprocessError):
+                    pass
+        else:
+            actions.append("wolf-fi-look %s" % theme)
+            try:
+                proc = subprocess.run(look_cmd, check=False, timeout=120)
+                if proc.returncode != 0:
+                    actions.append("wolf-fi-look returned %s" % proc.returncode)
+            except (OSError, subprocess.SubprocessError) as exc:
+                actions.append("wolf-fi-look error: %s" % exc)
+    else:
+        actions.append("wolf-fi-look not found")
+
+    state_path = config_home() / "wolf-fi" / "look-adaptive.json"
+    previous = {}
+    try:
+        if state_path.is_file():
+            previous = json.loads(state_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        previous = {}
+
+    kwinrc = config_home() / "kwinrc"
+    if battery_saver:
+        set_ini_key(kwinrc, "Compositing", "Enabled", "false", opts["dry_run"], actions)
+        actions.append("pkill -x picom")
+        if not opts["dry_run"]:
+            subprocess.run(["pkill", "-x", "picom"], capture_output=True, check=False)
+        for qdbus in ("qdbus6", "qdbus-qt6", "qdbus"):
+            if shutil.which(qdbus):
+                actions.append("%s org.kde.KWin /Compositor suspend" % qdbus)
+                if not opts["dry_run"]:
+                    subprocess.run([qdbus, "org.kde.KWin", "/Compositor", "suspend"],
+                                   capture_output=True, check=False)
+                break
+    elif previous.get("battery_saver"):
+        # Battery recovered: restore KWin compositing if we disabled it.
+        set_ini_key(kwinrc, "Compositing", "Enabled", "true", opts["dry_run"], actions)
+        actions.append("pkill -x picom (keep stopped; restart compositor after login)")
+
+    if not opts["dry_run"]:
+        try:
+            state_path.parent.mkdir(parents=True, exist_ok=True)
+            state_path.write_text(json.dumps({
+                "theme": theme,
+                "mode": mode,
+                "hour": hour,
+                "battery_percent": battery_percent,
+                "battery_status": battery_status,
+                "battery_saver": battery_saver,
+                "updated": datetime.now().isoformat(timespec="seconds"),
+            }, indent=2), encoding="utf-8")
+        except OSError:
+            pass
+
+    data = {
+        "ok": True,
+        "hour": hour,
+        "theme": theme,
+        "mode": mode,
+        "battery_percent": battery_percent,
+        "battery_status": battery_status,
+        "battery_saver": battery_saver,
+        "dry_run": opts["dry_run"],
+        "actions": actions,
+    }
+    if look_output:
+        data["look_dry_run"] = look_output
+    if opts["json"]:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return 0
+    if opts["quiet"]:
+        return 0
+    if opts["dry_run"]:
+        for action in actions:
+            print(action)
+        if look_output:
+            print(look_output.rstrip())
+        return 0
+    print(t("Wolf-Fi adaptive look: %s (%s), battery saving: %s" % (
+        theme, "day" if theme == "light" else "night",
+        "on" if battery_saver else "off"),
+        "Visual adaptativo do Wolf-Fi: %s (%s), economia de bateria: %s" % (
+        theme, "dia" if theme == "light" else "noite",
+        "ligada" if battery_saver else "desligada")))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,16 @@
+Package: wolf-fi-desktop
+Version: 27.01.9~alfa
+Architecture: all
+Maintainer: Wolf-Fi OS <wolf-fi@localhost>
+Installed-Size: 1
+Depends: wolf-fi-base-config, wolf-fi-edition (>= 26.12.27), wolf-fi-ui, wolf-fi-magic, wolf-fi-conky, wolf-fi-snapshot, wolf-fi-power, wolf-fi-sound, wolf-fi-themes, yogurt, wolf-fi-repo, wolf-fi-archive-keyring, wolf-fi-apt-guard, plasma-desktop, plasma-workspace, kwin-x11, sddm, sddm-theme-breeze, systemsettings, qt-style-kvantum, breeze-icon-theme, breeze-gtk-theme, xserver-xorg, xserver-xorg-input-libinput, xserver-xorg-video-intel, xserver-xorg-video-amdgpu, xserver-xorg-video-nouveau, xserver-xorg-video-radeon, xserver-xorg-video-vesa, xserver-xorg-video-fbdev, dolphin, konsole, kate, kde-config-sddm, packagekit-tools, kde-config-updates, apt-config-icons-large, apt-config-icons-hidpi, apt-config-icons-large-hidpi
+Section: metapackages
+Priority: optional
+Description: Wolf-Fi desktop package set (meta package)
+ Pulls the Wolf-Fi desktop: identity and release helper, Sucuri
+ (Python + GTK 3), Conky presets with Clonky, Wolf-Fi Snapshot
+ (create a live ISO of this system), power profiles and thermal tuning
+ without systemd, Yogurt (CLI + GUI) and the Wolf-Fi
+ Store, the signed APT repository, the safety guard, KDE Plasma 6 (X11,
+ SDDM login), X11 drivers, Breeze icons/GTK theme and Discover (legacy
+ optional store).

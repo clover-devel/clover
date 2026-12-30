@@ -1,0 +1,9 @@
+# Wolf-Fi Desktop release identity
+EDITION="desktop"
+EDITION_NAME="Wolf-Fi OS"
+EDITION_KIND="Desktop"
+PROFILE="desktop"
+DISTRIB_ID="Wolf-Fi"
+DESKTOP="1"
+SERVER="0"
+LTS="0"

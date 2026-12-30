@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Wolf-Fi (wolf-fi) - wolf-fi-update
+# ---------------------------------------------------------------------------
+# Atualiza o sistema pelos repositorios oficiais (Devuan/Excalibur, backports
+# e o repositorio assinado do Wolf-Fi em /etc/apt/sources.list.d/wolf-fi.list).
+#
+# Uso:
+#   wolf-fi-update            atualiza indices, pacotes, remove orfaos
+#   wolf-fi-update --check    so mostra o que ha para atualizar (nao instala)
+#   wolf-fi-update --dry-run  mostra os comandos, sem executar
+#   wolf-fi-update --help
+# ---------------------------------------------------------------------------
+set -u
+
+lang_is_pt() {
+    local cfg="${XDG_CONFIG_HOME:-${HOME:-/tmp}/.config}/wolf-fi/language"
+    local lang="${WOLF_FI_LANG:-}" name value
+    [ -n "$lang" ] || lang="$(cat "$cfg" 2>/dev/null || true)"
+    if [ -z "$lang" ]; then
+        for name in LANGUAGE LC_ALL LC_MESSAGES LANG; do
+            value="${!name:-}"
+            [ -n "$value" ] || continue
+            value="${value%%:*}"
+            case "$(printf '%s' "$value" | tr '[:upper:]' '[:lower:]')" in
+                c|posix|c.utf-8|c.utf8) continue ;;
+                *) lang="$value"; break ;;
+            esac
+        done
+    fi
+    case "$(printf '%s' "$lang" | tr '[:upper:]' '[:lower:]')" in
+        pt*) return 0 ;;
+    esac
+    return 1
+}
+t() { if lang_is_pt; then printf '%s\n' "$2"; else printf '%s\n' "$1"; fi; }
+
+MODE="update"
+DRY=0
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --check)   MODE="check"; shift ;;
+        --dry-run) DRY=1; shift ;;
+        --text|--update) shift ;;
+        -h|--help) MODE="help"; shift ;;
+        *) t "ERROR: unknown option: $1 (use --check, --dry-run or --help)" "ERRO: opcao desconhecida: $1 (use --check, --dry-run ou --help)" >&2; exit 2 ;;
+    esac
+done
+
+if [ "$MODE" = "help" ]; then
+    echo "$(t 'wolf-fi-update - updates Wolf-Fi from the official signed repository' 'wolf-fi-update - atualiza o Wolf-Fi pelo repositorio oficial assinado')"
+    echo "  wolf-fi-update            apt update + upgrade + autoremove"
+    echo "  $(t 'wolf-fi-update --check    shows what can be updated' 'wolf-fi-update --check    mostra o que ha para atualizar')"
+    echo "  $(t 'wolf-fi-update --dry-run  only shows the commands' 'wolf-fi-update --dry-run  so mostra os comandos')"
+    echo "  $(t 'Repository: /etc/apt/sources.list.d/wolf-fi.list (key in /usr/share/keyrings/wolf-fi-archive-keyring.gpg)' 'Repositorio: /etc/apt/sources.list.d/wolf-fi.list (chave em /usr/share/keyrings/wolf-fi-archive-keyring.gpg)')"
+    exit 0
+fi
+
+if [ "$MODE" = "check" ]; then
+    CMDS=("apt-get update" "apt list --upgradable")
+else
+    CMDS=("apt-get update" "apt-get upgrade -y" "apt-get autoremove --purge -y" "apt-get clean")
+fi
+
+if [ "$DRY" -eq 1 ]; then
+    echo "$(t '# Wolf-Fi: update from the official repositories' '# Wolf-Fi: atualizacao pelos repositorios oficiais')"
+    echo "test -s /etc/apt/sources.list.d/wolf-fi.list && echo 'Wolf-Fi repository present'"
+    echo "test -s /usr/share/keyrings/wolf-fi-archive-keyring.gpg && echo 'Wolf-Fi key present'"
+    for c in "${CMDS[@]}"; do echo "$c"; done
+    exit 0
+fi
+
+if [ "$(id -u)" -ne 0 ]; then
+    if command -v sudo >/dev/null 2>&1; then
+        exec sudo /usr/local/bin/wolf-fi-update "$@"
+    elif command -v pkexec >/dev/null 2>&1; then
+        exec pkexec /usr/local/bin/wolf-fi-update "$@"
+    else
+        t "ERROR: run as root." "ERRO: execute como root." >&2
+        exit 1
+    fi
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+
+# Repositorio do Wolf-Fi: precisa estar configurado para receber atualizacoes.
+if [ ! -s /etc/apt/sources.list.d/wolf-fi.list ] || [ ! -s /usr/share/keyrings/wolf-fi-archive-keyring.gpg ]; then
+    t "WARNING: Wolf-Fi repository missing; reinstalling wolf-fi-repo and wolf-fi-archive-keyring..." "AVISO: repositorio do Wolf-Fi ausente; reinstalando wolf-fi-repo e wolf-fi-archive-keyring..." >&2
+    if command -v apt-get >/dev/null 2>&1; then
+        apt-get update -qq >/dev/null 2>&1 || true
+        apt-get install -y --reinstall wolf-fi-archive-keyring wolf-fi-repo >/dev/null 2>&1 || true
+    fi
+fi
+
+for c in "${CMDS[@]}"; do
+    echo "==> $c"
+    if ! bash -c "$c"; then
+        echo "$(t "ERROR: failed: $c" "ERRO: falhou: $c")" >&2
+        exit 1
+    fi
+done
+if [ "$MODE" = "update" ]; then
+    t "Wolf-Fi updated." "Wolf-Fi atualizado."
+fi
+exit 0

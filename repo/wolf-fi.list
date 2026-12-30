@@ -1,0 +1,4 @@
+# Wolf-Fi APT repository - for Devuan Excalibur (Debian 13 Trixie base, SysVinit)
+# Install the keyring first (package wolf-fi-archive-keyring or this file):
+#   sudo install -m 0644 wolf-fi-archive-keyring.gpg /usr/share/keyrings/
+deb [signed-by=/usr/share/keyrings/wolf-fi-archive-keyring.gpg] https://wolf-fi-os-maintainers.github.io/wolf-fi/debian excalibur main alfa

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "sandbox",
+    "title": "Sandboxed browser (Firejail)",
+    "title_pt": "Navegador isolado (Firejail)",
+    "desc": "Shows Wolf-Fi Firejail profiles for Firefox ESR, Chromium and Thunderbird and prepares them for isolated X11 use. Optional: installs firejail when selected.",
+    "desc_pt": "Mostra os perfis Firejail do Wolf-Fi para Firefox ESR, Chromium e Thunderbird e prepara o uso isolado no X11. Opcional: instala o firejail quando selecionado.",
+    "cat": "security",
+    "icon": "security-high",
+    "badge": "Sandbox",
+    "profiles": ["desktop", "summit", "trinity", "openbox", "summit-trinity", "summit-openbox"],
+    "pkgs": ["firejail"],
+    "tool": "/usr/local/bin/wolf-fi-sandbox"
+  },
+  {
+    "id": "sandbox-status",
+    "title": "Sandbox status (Firejail + AppArmor)",
+    "title_pt": "Status do sandbox (Firejail + AppArmor)",
+    "desc": "Checks whether firejail, AppArmor and the Wolf-Fi browser profiles are ready.",
+    "desc_pt": "Verifica se o firejail, o AppArmor e os perfis de navegador do Wolf-Fi estao prontos.",
+    "cat": "security",
+    "icon": "security-high",
+    "badge": "Status",
+    "profiles": ["desktop", "summit", "trinity", "openbox", "summit-trinity", "summit-openbox"],
+    "cmd": "/usr/local/bin/wolf-fi-sandbox status"
+  }
+]
