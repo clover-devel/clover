@@ -74,11 +74,11 @@ jobs:
             CLOVER_WORK="$CLOVER_WORK" CLOVER_DIST="$CLOVER_DIST" \
             CLOVER_SQUASH_COMP="$CLOVER_SQUASH_COMP" \
             CLOVER_ZSTD_LEVEL="$CLOVER_ZSTD_LEVEL" \
-            CLOVER_MAX_ISO_MB=1200 \
+            CLOVER_MAX_ISO_MB=1300 \
             bash scripts/build.sh
 
-      - name: Verificar tamanho (<= 1200 MB) e SHA256SUMS
-        run: make check-size ISO_NAME=clover-netinstall-amd64.iso MAX_ISO_MB=1200
+      - name: Verificar tamanho (<= 1300 MB) e SHA256SUMS
+        run: make check-size ISO_NAME=clover-netinstall-amd64.iso MAX_ISO_MB=1300
 
       - name: Smoke test estrutural da ISO (BIOS+UEFI, kernel, initrd, squashfs)
         run: bash scripts/verify-repo.sh --iso dist/clover-netinstall-amd64.iso

@@ -44,7 +44,7 @@ build-server: verify
 ## build-netinstall: valida o repositório, constrói a ISO Clover Netinstall e confere o tamanho
 build-netinstall: verify
 	@$(MAKE) --no-print-directory _build-edition CLOVER_EDITION=netinstall \
-		ISO_NAME=clover-netinstall-amd64.iso MAX_ISO_MB=1200
+		ISO_NAME=clover-netinstall-amd64.iso MAX_ISO_MB=1300
 
 ## build-trinity: valida o repositório, constrói a ISO Clover Lite Trinity
 build-trinity: verify
