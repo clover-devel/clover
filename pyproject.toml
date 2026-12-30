@@ -1,6 +1,6 @@
 [project]
 name = "clover-core"
-version = "26.12.36"
+version = "26.12.40"
 description = "Clover GNU/Linux shared library, unified CLI and test suite"
 requires-python = ">=3.9"
 

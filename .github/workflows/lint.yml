@@ -127,7 +127,7 @@ jobs:
             pkg="$(dpkg-deb -f "$deb" Package)"
             ver="$(dpkg-deb -f "$deb" Version)"
             arch="$(dpkg-deb -f "$deb" Architecture)"
-            [ -n "$pkg" ] && [ "$ver" = "26.12.36" ] && [ -n "$arch" ]
+            [ -n "$pkg" ] && [ "$ver" = "26.12.40" ] && [ -n "$arch" ]
             while IFS= read -r cf; do
               [ -z "$cf" ] && continue
               dpkg-deb -c "$deb" | awk '{print $6}' | grep -qxF ".$cf"

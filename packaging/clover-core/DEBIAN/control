@@ -1,10 +1,10 @@
 Package: clover-core
-Version: 26.12.36
+Version: 26.12.40
 Architecture: all
 Maintainer: Clover GNU/Linux <clover@localhost>
 Installed-Size: 1
 Depends: bash, python3, coreutils, findutils, grep, sed
-Recommends: clover-magic, clover-power
+Recommends: clover-base-config, clover-magic, clover-power
 Section: admin
 Priority: optional
 Description: Clover shared library and unified command line (clover)

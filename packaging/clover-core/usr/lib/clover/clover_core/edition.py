@@ -173,7 +173,7 @@ def kernel_version():
         return "unknown"
 
 
-def read_version(default="26.12.36"):
+def read_version(default="26.12.40"):
     """Read CLOVER_VERSION from /etc/clover-release or nearby VERSION."""
     data = read_release(("/etc/clover-release",))
     version = data.get("CLOVER_VERSION", "")

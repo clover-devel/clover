@@ -141,7 +141,7 @@ class CliTests(unittest.TestCase):
         proc = self.run_cli("version", "--json")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
-        self.assertEqual(data["version"], "26.12.36")
+        self.assertEqual(data["version"], "26.12.40")
         self.assertEqual(data["schema"], 1)
 
     def test_status_json_desktop(self):
@@ -459,7 +459,7 @@ class BootThemeTests(unittest.TestCase):
     def test_plymouth_wiring(self):
         control = (self.PLY / "DEBIAN" / "control").read_text()
         self.assertIn("Package: clover-plymouth", control)
-        self.assertIn("Version: 26.12.36", control)
+        self.assertIn("Version: 26.12.40", control)
         self.assertIn("Depends: plymouth", control)
         chroot = (REPO_ROOT / "scripts" / "02-chroot-setup.sh").read_text()
         self.assertIn("clover-plymouth_*.deb", chroot)
