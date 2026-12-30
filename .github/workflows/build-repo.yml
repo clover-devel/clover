@@ -127,9 +127,16 @@ jobs:
           set -euo pipefail
           umask 077
           if [ -z "$WOLF_FI_GPG_PRIVATE_KEY" ]; then
-            echo "::error::Secret WOLF_FI_GPG_PRIVATE_KEY ausente. Configure a chave privada do repositório."
+            echo "::error::Secret WOLF_FI_GPG_PRIVATE_KEY ausente. Configure a chave privada do repositório (gh secret set WOLF_FI_GPG_PRIVATE_KEY < chave-privada.asc)."
             exit 1
           fi
+          case "$WOLF_FI_GPG_PRIVATE_KEY" in
+            *"BEGIN PGP PRIVATE KEY BLOCK"*) ;;
+            *)
+              echo "::error::WOLF_FI_GPG_PRIVATE_KEY não contém uma chave privada PGP ASCII-armored (BEGIN PGP PRIVATE KEY BLOCK). Exporte com: gpg --armor --export-secret-keys <KEYID>."
+              exit 1
+              ;;
+          esac
           # Chaveiro isolado e temporario: nao reaproveita ~/.gnupg do runner
           # e e apagado no fim do job (sempre).
           GNUPGHOME="$RUNNER_TEMP/wolf-fi-gnupg"
@@ -139,6 +146,12 @@ jobs:
           printf '%s' "$WOLF_FI_GPG_PRIVATE_KEY" | gpg --batch --pinentry-mode loopback --import
           KEYID="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/{print $10; exit}')"
           [ -n "$KEYID" ] || { echo "::error::Falha ao importar a chave de assinatura."; exit 1; }
+          # A chave privada precisa ser a mesma de repo/wolf-fi-archive-keyring.gpg.
+          PUBKEYID="$(gpg --no-default-keyring --keyring "$GITHUB_WORKSPACE/repo/wolf-fi-archive-keyring.gpg" --list-keys --with-colons | awk -F: '/^fpr:/{print $10; exit}')"
+          if [ -n "$PUBKEYID" ] && ! gpg --list-secret-keys --with-colons "$PUBKEYID" >/dev/null 2>&1; then
+            echo "::error::A chave do secret WOLF_FI_GPG_PRIVATE_KEY não corresponde à chave pública repo/wolf-fi-archive-keyring.gpg ($PUBKEYID)."
+            exit 1
+          fi
           {
             echo "GNUPGHOME=$GNUPGHOME"
             echo "WOLF_FI_GNUPGHOME=$GNUPGHOME"

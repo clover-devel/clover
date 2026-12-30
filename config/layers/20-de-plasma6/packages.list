@@ -24,6 +24,7 @@ plasma-pa
 polkit-kde-agent-1
 udisks2
 upower
+power-profiles-daemon
 tlp
 tlp-rdw
 accountsservice
