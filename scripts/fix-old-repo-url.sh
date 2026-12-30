@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Clover - fix-old-repo-url.sh
-# Corrects APT sources that still use an old Clover repository address
-# (.../kurani-next/debian, .../clover-*/debian or the former
-# https://floatingskies.github.io/clover/debian) to the official address
-# https://clover-devel.github.io/clover/debian, updates the Clover pin origin
-# (/etc/apt/preferences.d/99-clover-repo) and refreshes package indexes.
+# Wolf-Fi - fix-old-repo-url.sh
+# Corrects APT sources that still use an old Wolf-Fi repository address
+# (.../kurani-next/debian, .../wolf-fi-*/debian or the former
+# https://wolf-fi-os-maintainers.github.io/wolf-fi/debian) to the official address
+# https://wolf-fi-os-maintainers.github.io/wolf-fi/debian, updates the Wolf-Fi pin origin
+# (/etc/apt/preferences.d/99-wolf-fi-repo) and refreshes package indexes.
 #
 # Usage:
 #   sudo bash fix-old-repo-url.sh [--dry-run] [--no-update]
-#   CLOVER_REPO_LIST=/path/list bash fix-old-repo-url.sh --no-update
-#   CLOVER_REPO_LIST=/path/list CLOVER_REPO_PREFS=/path/prefs bash fix-old-repo-url.sh --no-update
+#   WOLF_FI_REPO_LIST=/path/list bash fix-old-repo-url.sh --no-update
+#   WOLF_FI_REPO_LIST=/path/list WOLF_FI_REPO_PREFS=/path/prefs bash fix-old-repo-url.sh --no-update
 # ---------------------------------------------------------------------------
 set -uo pipefail
 
@@ -29,10 +29,10 @@ if [ "$DRY" -eq 0 ] && [ "$UPDATE" -eq 1 ] && [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-if [ -n "${CLOVER_REPO_LIST:-}" ]; then
-    FILES=("$CLOVER_REPO_LIST")
+if [ -n "${WOLF_FI_REPO_LIST:-}" ]; then
+    FILES=("$WOLF_FI_REPO_LIST")
 else
-    FILES=(/etc/apt/sources.list.d/clover.list /etc/apt/sources.list.d/kurani.list)
+    FILES=(/etc/apt/sources.list.d/wolf-fi.list /etc/apt/sources.list.d/kurani.list)
     for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
         [ -f "$f" ] || continue
         case " ${FILES[*]} " in *" $f "*) continue ;; esac
@@ -40,17 +40,17 @@ else
     done
 fi
 
-if [ -n "${CLOVER_REPO_PREFS:-}" ]; then
-    PREFS=("$CLOVER_REPO_PREFS")
-elif [ -z "${CLOVER_REPO_LIST:-}" ] && [ -f /etc/apt/preferences.d/99-clover-repo ]; then
-    PREFS=(/etc/apt/preferences.d/99-clover-repo)
+if [ -n "${WOLF_FI_REPO_PREFS:-}" ]; then
+    PREFS=("$WOLF_FI_REPO_PREFS")
+elif [ -z "${WOLF_FI_REPO_LIST:-}" ] && [ -f /etc/apt/preferences.d/99-wolf-fi-repo ]; then
+    PREFS=(/etc/apt/preferences.d/99-wolf-fi-repo)
 else
     PREFS=()
 fi
 
-# Old user/organisation Pages paths and the former official floatingskies URL.
-PAT='floatingskies\.github\.io/(kurani-[^/[:space:]]+|clover(-[^/[:space:]]+)?)/debian'
-REPL='clover-devel.github.io/clover/debian'
+# Old user/organisation Pages paths (floatingskies and the former wolf-fi org).
+PAT='(floatingskies\.github\.io/(kurani-[^/[:space:]]+|wolf-fi(-[^/[:space:]]+)?)|wolf-fi\.github\.io/(wolf-fi(-[^/[:space:]]+)?))/debian'
+REPL='wolf-fi-os-maintainers.github.io/wolf-fi/debian'
 changed=0
 
 for f in "${FILES[@]}"; do
@@ -68,11 +68,11 @@ done
 
 for f in "${PREFS[@]}"; do
     [ -f "$f" ] || continue
-    if grep -Eq '^Pin: origin floatingskies\.github\.io([[:space:]]|$)' "$f" 2>/dev/null; then
+    if grep -Eq '^Pin: origin (floatingskies|wolf-fi)\.github\.io([[:space:]]|$)' "$f" 2>/dev/null; then
         if [ "$DRY" -eq 1 ]; then
             echo "would fix pin: $f"
         else
-            sed -i -E 's/^Pin: origin floatingskies\.github\.io/Pin: origin clover-devel.github.io/' "$f"
+            sed -i -E 's/^Pin: origin (floatingskies|wolf-fi)\.github\.io/Pin: origin wolf-fi-os-maintainers.github.io/' "$f"
             echo "fixed pin: $f"
         fi
         changed=1

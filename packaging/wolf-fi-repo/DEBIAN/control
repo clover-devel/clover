@@ -1,0 +1,12 @@
+Package: wolf-fi-repo
+Version: 27.01.9~alfa
+Architecture: all
+Maintainer: Wolf-Fi OS <wolf-fi@localhost>
+Installed-Size: 1
+Depends: wolf-fi-archive-keyring, apt
+Section: admin
+Priority: optional
+Description: Official Wolf-Fi APT repository (GitHub Pages)
+ Adds /etc/apt/sources.list.d/wolf-fi.list pointing to the signed Wolf-Fi
+ repository on GitHub Pages and pins its origin above the base archives,
+ so local and rebuilt packages are installed as updates.

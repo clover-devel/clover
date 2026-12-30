@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Wolf-Fi Snapshot
+Name[pt_BR]=Wolf-Fi Snapshot
+Comment=Create a bootable live ISO from this Wolf-Fi system, with your apps and settings.
+Comment[pt_BR]=Crie uma ISO live inicializável deste sistema Wolf-Fi, com seus apps e ajustes.
+Exec=/usr/local/bin/wolf-fi-snapshot
+Icon=media-record
+Terminal=false
+Categories=System;Utility;Archiving;
+Keywords=snapshot;iso;live;remaster;distro;backup;wolf-fi;
+StartupNotify=true

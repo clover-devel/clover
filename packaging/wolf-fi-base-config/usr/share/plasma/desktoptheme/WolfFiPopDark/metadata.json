@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "WolfFiPopDark",
+        "Name": "Wolf-Fi Pop Dark (alias)",
+        "Description": "Alias of the Wolf-Fi Pop Dark Plasma theme (kept for old configs)",
+        "License": "LGPL-2.0-or-later",
+        "Authors": [{"Name": "Wolf-Fi OS"}],
+        "Category": ""
+    },
+    "X-Plasma-API": "5.0"
+}

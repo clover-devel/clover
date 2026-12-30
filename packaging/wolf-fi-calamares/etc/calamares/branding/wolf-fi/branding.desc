@@ -1,0 +1,42 @@
+---
+componentName: wolf-fi
+
+welcomeStyleCalamares: true
+welcomeExpandingLogo: false
+windowExpanding: normal
+windowSize: 940px, 620px
+windowPlacement: center
+
+strings:
+    productName:         Wolf-Fi OS
+    shortProductName:    Wolf-Fi
+    version:             27.01.9~alfa
+    shortVersion:        27.01.9~alfa
+    versionedName:       Wolf-Fi OS 27.01
+    shortVersionedName:  Wolf-Fi 27.01
+    bootloaderEntryName: Wolf-Fi OS
+    productUrl:          https://github.com/wolf-fi-os-maintainers/wolf-fi
+    supportUrl:          https://github.com/wolf-fi-os-maintainers/wolf-fi/issues
+    knownIssuesUrl:      https://github.com/wolf-fi-os-maintainers/wolf-fi/issues
+    releaseNotesUrl:     https://github.com/wolf-fi-os-maintainers/wolf-fi/releases
+    donateUrl:           https://github.com/wolf-fi-os-maintainers/wolf-fi
+
+sidebar: widget
+navigation: widget
+
+images:
+    productLogo:         "wolf-fi-logo.png"
+    productIcon:         "wolf-fi-logo.png"
+    productWelcome:      "wolf-fi-wordmark.png"
+
+style:
+    SidebarBackground:         "#f4f7fb"
+    SidebarText:               "#16242f"
+    SidebarTextCurrent:        "#ffffff"
+    SidebarBackgroundCurrent:  "#35bfa4"
+
+# O Calamares 3.3 exige a chave slideshow. O show.qml apresenta a distro,
+# suas melhorias e recursos com o wolf-fi-wordmark.png e a fonte Zilla Slab.
+slideshow:               "show.qml"
+slideshowAPI:            2
+

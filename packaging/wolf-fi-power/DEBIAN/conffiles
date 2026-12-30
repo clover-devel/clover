@@ -1,0 +1,2 @@
+/etc/default/wolf-fi-thermal
+/etc/modprobe.d/wolf-fi-thermal.conf

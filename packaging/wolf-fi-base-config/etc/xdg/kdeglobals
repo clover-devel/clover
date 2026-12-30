@@ -1,0 +1,5 @@
+# Wolf-Fi OS - tema global Pop!_OS-inspired (escuro por padrão)
+[KDE]
+LookAndFeelPackage=org.wolf-fi.pop-dark.desktop
+DefaultLightLookAndFeel=org.wolf-fi.pop-light.desktop
+DefaultDarkLookAndFeel=org.wolf-fi.pop-dark.desktop

@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Wolf-Fi OS - wolf-fi-keys
+
+Keyboard shortcut helper for KDE Plasma 6. Configures Super+/ to open this
+shortcut list using kglobalshortcutsrc.
+
+  wolf-fi-keys [status|list|apply] [--text] [--json] [--dry-run]
+  wolf-fi-keys --popup
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+VERSION = "27.01.9~alfa"
+
+SHORTCUTS = [
+    {"keys": "Super+/", "action": "Wolf-Fi keyboard shortcuts", "command": "/usr/local/bin/wolf-fi-keys --popup"},
+    {"keys": "Super+Return", "action": "Open terminal", "command": "konsole"},
+    {"keys": "Super+E", "action": "Open file manager", "command": "dolphin"},
+    {"keys": "Super+D", "action": "Show desktop", "command": "ToggleShowDesktop"},
+    {"keys": "Super+L", "action": "Lock screen", "command": "loginctl lock-session"},
+    {"keys": "Print", "action": "Screenshot", "command": "spectacle"},
+    {"keys": "Super+Space", "action": "Application launcher", "command": "krunner"},
+    {"keys": "Super+Y", "action": "Toggle KWin auto-tiling", "command": "kwin_tiling"},
+    {"keys": "Alt+Tab", "action": "Switch windows", "command": "task switcher"},
+]
+
+
+def language_pt():
+    lang = os.environ.get("WOLF_FI_LANG", "").strip().lower()
+    if not lang:
+        cfg = Path(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))) / "wolf-fi" / "language"
+        try:
+            if cfg.is_file():
+                lang = cfg.read_text(encoding="utf-8").strip().lower()
+        except OSError:
+            pass
+    return lang.startswith("pt")
+
+
+def t(en, pt):
+    return pt if language_pt() else en
+
+
+def home_dir():
+    return Path(os.environ.get("HOME", os.path.expanduser("~")))
+
+
+def config_home():
+    return Path(os.environ.get("XDG_CONFIG_HOME", str(home_dir() / ".config")))
+
+
+def data_home():
+    return Path(os.environ.get("XDG_DATA_HOME", str(home_dir() / ".local" / "share")))
+
+
+def detect_de():
+    value = " ".join(
+        os.environ.get(name, "") for name in
+        ("WOLF_FI_DESKTOP_ENV", "XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP", "DESKTOP_SESSION")
+    ).lower()
+    if any(word in value for word in ("kde", "plasma")):
+        return "plasma"
+    for rel in ("/etc/wolf-fi/desktop-env", "/etc/wolf-fi-release"):
+        try:
+            text = Path(rel).read_text(encoding="utf-8", errors="replace").lower()
+        except OSError:
+            continue
+        if "plasma" in text or "wolf-fi" in text:
+            return "plasma"
+    return "plasma"
+
+
+def desktop_file():
+    path = data_home() / "applications" / "wolf-fi-keys.desktop"
+    content = (
+        "[Desktop Entry]\n"
+        "Type=Application\n"
+        "Name=Wolf-Fi Keys\n"
+        "Name[pt_BR]=Atalhos do Wolf-Fi\n"
+        "Comment=Wolf-Fi keyboard shortcuts\n"
+        "Comment[pt_BR]=Atalhos de teclado do Wolf-Fi\n"
+        "Exec=/usr/local/bin/wolf-fi-keys --popup\n"
+        "Icon=input-keyboard\n"
+        "Terminal=false\n"
+        "Categories=Utility;\n"
+    )
+    return path, content
+
+
+def ensure_desktop(opts, actions):
+    path, content = desktop_file()
+    if path.is_file():
+        try:
+            if path.read_text(encoding="utf-8", errors="replace") == content:
+                return
+        except OSError:
+            pass
+    actions.append("write %s" % path)
+    if not opts["dry_run"]:
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+        except OSError:
+            pass
+
+
+def update_kde_shortcut(config_file, opts, actions):
+    """Set Super+/ for wolf-fi-keys.desktop in a Plasma 6 kglobalshortcutsrc."""
+    section = "[services][wolf-fi-keys.desktop]"
+    entry = "_launch=Meta+/,none"
+    lines = []
+    try:
+        if config_file.is_file():
+            lines = config_file.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        lines = []
+    if section in [line.strip() for line in lines]:
+        out = []
+        i = 0
+        while i < len(lines):
+            if lines[i].strip() == section:
+                out.append(lines[i])
+                i += 1
+                replaced = False
+                while i < len(lines) and not lines[i].strip().startswith("["):
+                    if lines[i].strip().startswith("_launch="):
+                        out.append(entry)
+                        replaced = True
+                    else:
+                        out.append(lines[i])
+                    i += 1
+                if not replaced:
+                    out.append(entry)
+                continue
+            out.append(lines[i])
+            i += 1
+        new_text = "\n".join(out) + "\n"
+    else:
+        base = "\n".join(lines)
+        if base and not base.endswith("\n"):
+            base += "\n"
+        if base:
+            base += "\n"
+        new_text = base + section + "\n" + entry + "\n"
+    actions.append("set %s %s %s" % (config_file, section, entry))
+    if not opts["dry_run"]:
+        try:
+            config_file.parent.mkdir(parents=True, exist_ok=True)
+            config_file.write_text(new_text, encoding="utf-8")
+        except OSError:
+            pass
+    kw = shutil.which("kwriteconfig6")
+    if kw:
+        actions.append("%s --file kglobalshortcutsrc --group services --group wolf-fi-keys.desktop --key _launch Meta+/,none" % kw)
+        if not opts["dry_run"]:
+            try:
+                subprocess.run([kw, "--file", str(config_file),
+                                "--group", "services", "--group", "wolf-fi-keys.desktop",
+                                "--key", "_launch", "Meta+/,none"],
+                               capture_output=True, check=False, timeout=15)
+            except (OSError, subprocess.SubprocessError):
+                pass
+
+
+def binding_status():
+    path = config_home() / "kglobalshortcutsrc"
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        text = ""
+    active = "wolf-fi-keys.desktop" in text and ("Meta+/" in text or "Super+/" in text)
+    return active, str(path)
+
+
+def emit(opts, de, active, config_path, actions=None):
+    data = {
+        "ok": True,
+        "de": de,
+        "shortcut": "Super+/",
+        "binding": "Meta+/",
+        "active": bool(active),
+        "config": config_path,
+        "dry_run": bool(opts["dry_run"]),
+        "shortcuts": SHORTCUTS,
+    }
+    if actions is not None:
+        data["actions"] = actions
+    if opts["json"]:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return 0
+    if opts.get("quiet"):
+        return 0
+    print("Wolf-Fi Keys (%s) - %s" % (de, "active" if active else "not configured"))
+    print("  Super+/ -> %s" % config_path)
+    for item in SHORTCUTS:
+        print("  %-14s %s" % (item["keys"], item["action"]))
+    for action in actions or []:
+        print("  " + action)
+    return 0
+
+
+def popup():
+    lines = ["Wolf-Fi keyboard shortcuts", ""]
+    for item in SHORTCUTS:
+        lines.append("%-14s %s" % (item["keys"], item["action"]))
+    text = "\n".join(lines)
+    zenity = shutil.which("zenity")
+    if zenity and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        try:
+            proc = subprocess.run([zenity, "--text-info", "--no-markup", "--title=Wolf-Fi Keys",
+                                   "--width=520", "--height=360"],
+                                  input=text, capture_output=True, text=True, check=False, timeout=120)
+            if proc.returncode == 0:
+                return 0
+        except (OSError, subprocess.SubprocessError):
+            pass
+    print(text)
+    return 0
+
+
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    opts = {"json": False, "dry_run": False, "text": False, "quiet": False, "popup": False}
+    positional = []
+    for arg in args:
+        if arg == "--json":
+            opts["json"] = True
+        elif arg == "--dry-run":
+            opts["dry_run"] = True
+        elif arg == "--text":
+            opts["text"] = True
+        elif arg in ("--quiet", "-q"):
+            opts["quiet"] = True
+        elif arg == "--popup":
+            opts["popup"] = True
+        elif arg in ("-h", "--help"):
+            print("Usage: wolf-fi-keys [status|list|apply] [--text] [--json] [--dry-run]")
+            return 0
+        elif arg in ("--version", "-V"):
+            print("wolf-fi-keys %s" % VERSION)
+            return 0
+        elif arg.startswith("-"):
+            print("wolf-fi-keys: unknown option: %s" % arg, file=sys.stderr)
+            return 2
+        else:
+            positional.append(arg)
+    if opts["popup"]:
+        return popup()
+    de = detect_de()
+    cmd = positional[0] if positional else "status"
+    active, config_path = binding_status()
+    if cmd in ("status", "list"):
+        return emit(opts, de, active, config_path)
+    if cmd == "apply":
+        actions = []
+        ensure_desktop(opts, actions)
+        update_kde_shortcut(config_home() / "kglobalshortcutsrc", opts, actions)
+        if opts["dry_run"]:
+            return emit(opts, de, active, config_path, actions)
+        active_after, config_path = binding_status()
+        return emit(opts, de, active_after, config_path, actions)
+    print("wolf-fi-keys: unknown command: %s" % cmd, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

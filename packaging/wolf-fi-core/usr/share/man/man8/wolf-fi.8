@@ -1,0 +1,121 @@
+.TH WOLF_FI 8 "2026-12-30" "Wolf-Fi OS 27.01.9~alfa" "Wolf-Fi System Administration"
+.SH NAME
+wolf-fi \- unified Wolf-Fi OS command line
+.SH SYNOPSIS
+.B wolf-fi
+[\fI\,options\/\fR] \fI\,command\/\fR [\fI\,arguments\/\fR]
+.SH DESCRIPTION
+.B wolf-fi
+is the unified entry point for the Wolf-Fi tools. It routes each module
+namespace to the installed legacy command (for example
+.B wolf-fi init
+runs
+.BR wolf-fi-init )
+and adds core commands for status, edition detection, dynamic action schema
+validation, SDDM session mode and ecosystem compatibility checks.
+All legacy commands (\fBwolf-fi-*\fR, \fBcentral-wolf-fi\fR, \fByogurt\fR) keep
+working with their original flags and exit codes.
+.PP
+Wolf-Fi uses SysVinit by default and runit as an optional alternative.
+It never requires or activates systemd.
+.SH OPTIONS
+.TP
+.BR \-\-json
+Machine-readable JSON output. Strictly sober: no colors and no ASCII art.
+.TP
+.BR \-\-dry\-run
+Show the exact actions that would run and change nothing.
+.TP
+.BR \-\-text
+Plain technical text output.
+.TP
+.BR \-q ", " \-\-quiet
+Suppress non-error messages.
+.TP
+.BR \-\-fun
+Print the Wolf-Fi ASCII banner. Only honored on the Desktop edition when
+stdout is a terminal and no machine-readable flag is set. Summit and Server
+stay strictly technical.
+.TP
+.BR \-\-no\-color
+Disable ANSI colors.
+.TP
+.BR \-h ", " \-\-help
+Show usage.
+.TP
+.BR \-V ", " \-\-version
+Show the command version.
+.SH CORE COMMANDS
+.TP
+.B status
+Show edition, profile, detected init, kernel, log directory and backend tools.
+.TP
+.B edition
+Show the detected edition and profile.
+.TP
+.BR actions " " validate|list|dirs
+Validate or list the JSON action packs in
+.IR /usr/share/wolf-fi/central/actions.d ,
+.IR /etc/wolf-fi/central\-actions.d
+and
+.IR ~/.config/wolf-fi/central\-actions.d .
+.TP
+.BR session " " status|x11|wayland
+Show or change the SDDM session mode. Plasma X11
+.RB ( plasmax11.desktop )
+is the default; Wayland sessions are hidden with dpkg\-divert and can be
+enabled and disabled reversibly without breaking APT upgrades.
+.TP
+.B compat status
+Report elogind and systemd-standalone tmpfiles/sysusers readiness for
+Flatpak, rootless containers and modern applications.
+.SH MODULE COMMANDS
+init, init\-gui, power, thermal, doctor, doctor\-gui, services, look, zram,
+snapshot, update, update\-check, welcome, settings, central, sucuri, hardware,
+firewall, apparmor, enterprise, enterprise\-gui, backup, migrate, migrate\-lite,
+profile, dev, rescue, manual, am, store, yogurt, store\-gui, sound, themes,
+conky, safety, server, desktop\-sync, terminal, browser, language,
+typography\-sync, wallpaper\-sync, store\-catalog, gaming, liquorix.
+.PP
+Each module routes to the matching
+.BR wolf-fi\-*
+tool; unknown names fall back to
+.BR wolf-fi\-<name>
+when that command exists.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+General failure.
+.TP
+.B 2
+Usage error.
+.TP
+.B 4
+Root permission required.
+.TP
+.B 127
+Command not found.
+.SH FILES
+.TP
+.I /usr/lib/wolf-fi/libwolf_fi.sh
+Shared shell library.
+.TP
+.I /usr/lib/wolf-fi/wolf_fi_core
+Shared Python package.
+.TP
+.I /usr/share/wolf-fi/wolf-fi\-logo.txt
+ASCII logo used by \-\-fun.
+.TP
+.I /var/log/wolf-fi/wolf-fi.log
+Structured JSON-lines log (falls back to the user state directory).
+.SH SEE ALSO
+.BR wolf-fi\-init (8),
+.BR wolf-fi\-doctor (8),
+.BR wolf-fi\-services (8),
+.BR wolf-fi\-power (8),
+.BR wolf-fi\-look (8),
+.BR wolf-fi\-session\-mode (8),
+.BR yogurt (1)

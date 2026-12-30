@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Wolf-Fi Keys
+Name[pt_BR]=Atalhos do Wolf-Fi
+Comment=Wolf-Fi keyboard shortcuts
+Comment[pt_BR]=Atalhos de teclado do Wolf-Fi
+Exec=/usr/local/bin/wolf-fi-keys --popup
+Icon=input-keyboard
+Terminal=false
+Categories=Utility;

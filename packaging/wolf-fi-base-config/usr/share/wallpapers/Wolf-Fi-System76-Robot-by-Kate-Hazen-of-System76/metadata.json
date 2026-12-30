@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "Wolf-Fi-System76-Robot-by-Kate-Hazen-of-System76",
+        "Name": "Robot by Kate Hazen of System76",
+        "Description": "System76 wallpaper (Kate Hazen of System76 / System76, CC BY-SA 4.0)",
+        "License": "CC-BY-SA-4.0",
+        "Authors": [
+            "Kate Hazen of System76 / System76"
+        ]
+    }
+}

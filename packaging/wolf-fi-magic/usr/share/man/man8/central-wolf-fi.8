@@ -1,0 +1,34 @@
+.TH CENTRAL-WOLF_FI 8 "2026-12-30" "Wolf-Fi OS 27.01.9~alfa" "Wolf-Fi System Administration"
+.SH NAME
+central-wolf-fi \- Sucuri, the Wolf-Fi control center
+.SH SYNOPSIS
+.B central-wolf-fi
+[\fI\,--dry-run [ACTION] | --text | --version\/\fR]
+.SH DESCRIPTION
+Friendly GTK 3 control center with categories (Home, Programs, Hardware,
+Software, Appearance, Wolf-Fi For Everyone, System, Network, Security,
+Enterprise, Settings and Tools), instant search and an action preview that
+shows the exact command before it runs.
+Actions that need root open through wolf-fi-magic-cmd after showing the exact
+command. Dynamic JSON action packs are loaded from
+.IR /usr/share/wolf-fi/central/actions.d ,
+.IR /etc/wolf-fi/central\-actions.d
+and
+.IR ~/.config/wolf-fi/central\-actions.d .
+Each pack is validated against the schema in wolf_fi_core.actions; invalid
+packs are ignored so the window always opens. Validate packs with
+.BR "wolf-fi actions validate" .
+.SH OPTIONS
+.TP
+.BR \-\-dry-run [ACTION]
+List all actions and commands, or the exact command of one action.
+.TP
+.BR \-\-text
+Short text summary for CI and terminals.
+.TP
+.BR \-\-version
+Show the version.
+.SH SEE ALSO
+.BR wolf-fi (8),
+.BR wolf-fi\-services (8),
+.BR wolf-fi\-doctor (8)

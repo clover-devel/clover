@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wolf-Fi Desktop Sync
+Comment=Creates or removes the installer shortcut for Live or installed systems.
+Exec=/usr/local/bin/wolf-fi-desktop-sync
+Icon=wolf-fi-tux
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

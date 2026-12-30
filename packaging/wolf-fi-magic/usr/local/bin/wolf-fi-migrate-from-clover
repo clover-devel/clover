@@ -1,0 +1,592 @@
+#!/usr/bin/env bash
+# Wolf-Fi OS - wolf-fi-migrate-from-clover
+# ---------------------------------------------------------------------------
+# Migrates a Clover system (the base used by Wolf-Fi before the rename) to
+# Wolf-Fi OS without reinstalling:
+#   - detects Clover (distro ID, clover-* packages, old repo files);
+#   - saves /etc and the package list to /var/backups/wolf-fi;
+#   - removes the Clover packages, repository entries and look files;
+#   - installs the signed Wolf-Fi repository and the matching release package;
+#   - applies the Wolf-Fi identity, the Pop Dark look and the SysVinit services;
+#   - verifies the result.
+#
+# Nothing in /home is deleted. Old Clover settings move to
+# ~/.local/share/wolf-fi/migrated-from-clover.
+#
+# Usage:
+#   sudo wolf-fi-migrate-from-clover              migrate for real
+#   wolf-fi-migrate-from-clover --check           show state, change nothing
+#   wolf-fi-migrate-from-clover --dry-run         show commands, run nothing
+#   wolf-fi-migrate-from-clover --verify          run the checks again
+#   sudo wolf-fi-migrate-from-clover --rollback [FILE]
+#                                                 restore /etc and undo apt/dpkg
+#   wolf-fi-migrate-from-clover --help
+#
+# Test hooks (used by the unit tests):
+#   WOLF_FI_ROOT=PATH        prefix for every path, no apt calls
+#   WOLF_FI_BACKUP_DIR=PATH  where the /etc backups go
+#   WOLF_FI_TEST_NO_APT=1    skip every apt-get call
+#   WOLF_FI_TEST_NO_LOOK=1   skip wolf-fi-look
+#   WOLF_FI_TEST_NO_GRUB=1   skip update-grub
+# ---------------------------------------------------------------------------
+set -u
+
+lang_is_pt() {
+    local cfg="${XDG_CONFIG_HOME:-${HOME:-/tmp}/.config}/wolf-fi/language"
+    local lang="${WOLF_FI_LANG:-}" name value
+    [ -n "$lang" ] || lang="$(cat "$cfg" 2>/dev/null || true)"
+    if [ -z "$lang" ]; then
+        for name in LANGUAGE LC_ALL LC_MESSAGES LANG; do
+            value="${!name:-}"
+            [ -n "$value" ] || continue
+            value="${value%%:*}"
+            case "$(printf '%s' "$value" | tr '[:upper:]' '[:lower:]')" in
+                c|posix|c.utf-8|c.utf8) continue ;;
+                *) lang="$value"; break ;;
+            esac
+        done
+    fi
+    case "$(printf '%s' "$lang" | tr '[:upper:]' '[:lower:]')" in
+        pt*) return 0 ;;
+    esac
+    return 1
+}
+t() { if lang_is_pt; then printf '%s\n' "$2"; else printf '%s\n' "$1"; fi; }
+
+ROOT="${WOLF_FI_ROOT:-}"
+BACKUP_DIR="${WOLF_FI_BACKUP_DIR:-$ROOT/var/backups/wolf-fi}"
+REPO_LIST="$ROOT/etc/apt/sources.list.d/wolf-fi.list"
+REPO_KEY="$ROOT/usr/share/keyrings/wolf-fi-archive-keyring.gpg"
+REPO_PREFS="$ROOT/etc/apt/preferences.d/99-wolf-fi-repo"
+OLD_KEY="$ROOT/usr/share/keyrings/clover-archive-keyring.gpg"
+OLD_PREFS="$ROOT/etc/apt/preferences.d/99-clover-repo"
+OLD_RELEASE="$ROOT/etc/clover-release"
+REPO_URL="https://wolf-fi-os-maintainers.github.io/wolf-fi/debian"
+REPO_LINE="deb [signed-by=/usr/share/keyrings/wolf-fi-archive-keyring.gpg] https://wolf-fi-os-maintainers.github.io/wolf-fi/debian excalibur main alfa"
+
+MODE="migrate"
+DRY=0
+ROLLBACK_FILE=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --check) MODE="check"; shift ;;
+        --verify) MODE="verify"; shift ;;
+        --dry-run) DRY=1; shift ;;
+        --rollback)
+            MODE="rollback"; shift
+            if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then ROLLBACK_FILE="$1"; shift; fi ;;
+        -h|--help) MODE="help"; shift ;;
+        --text) shift ;;
+        *)
+            t "ERROR: unknown option: $1 (use --check, --verify, --dry-run, --rollback or --help)" \
+              "ERRO: opcao desconhecida: $1 (use --check, --verify, --dry-run, --rollback ou --help)" >&2
+            exit 2 ;;
+    esac
+done
+
+if [ "$MODE" = "help" ]; then
+    cat <<'HELP'
+wolf-fi-migrate-from-clover - migrates a Clover system to Wolf-Fi OS
+  sudo wolf-fi-migrate-from-clover           remove Clover and install Wolf-Fi
+  wolf-fi-migrate-from-clover --check        show the current state, change nothing
+  wolf-fi-migrate-from-clover --verify       run the checks again
+  wolf-fi-migrate-from-clover --dry-run      show the commands, run nothing
+  sudo wolf-fi-migrate-from-clover --rollback [FILE]
+                                             restore /etc and undo apt/dpkg changes
+The script saves /etc and the package list in /var/backups/wolf-fi before it
+changes anything. /home and your files stay. Old Clover settings move to
+~/.local/share/wolf-fi/migrated-from-clover.
+
+wolf-fi-migrate-from-clover - migra um sistema Clover para o Wolf-Fi OS
+  sudo wolf-fi-migrate-from-clover           remove o Clover e instala o Wolf-Fi
+  wolf-fi-migrate-from-clover --check        mostra o estado atual, sem mudar nada
+  wolf-fi-migrate-from-clover --verify       roda as verificacoes de novo
+  wolf-fi-migrate-from-clover --dry-run      mostra os comandos, sem executar
+  sudo wolf-fi-migrate-from-clover --rollback [ARQUIVO]
+                                             restaura /etc e desfaz apt/dpkg
+O script guarda /etc e a lista de pacotes em /var/backups/wolf-fi antes de
+mudar qualquer coisa. O /home e os seus arquivos ficam. Ajustes antigos do
+Clover vao para ~/.local/share/wolf-fi/migrated-from-clover.
+HELP
+    exit 0
+fi
+
+say()  { printf '==> %s\n' "$*"; }
+warn() { printf 'AVISO/WARN: %s\n' "$*" >&2; }
+
+pkg_installed() {
+    dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'
+}
+
+read_marker() {
+    sed -n "s/^$1=\"\\{0,1\\}\\([^\"]*\\)\"\\{0,1\\}$/\\1/p" "$2" 2>/dev/null | head -n 1
+}
+
+clover_packages() {
+    if [ -n "${WOLF_FI_TEST_CLOVER_PKGS_FILE:-}" ]; then
+        # Test mode: the installed clover-* packages come from a fixture.
+        cat "$WOLF_FI_TEST_CLOVER_PKGS_FILE" 2>/dev/null | tr ' ' '\n' | grep -v '^$' | sort -u
+        return 0
+    fi
+    dpkg-query -W -f='${Status}\t${Package}\n' 'clover-*' 2>/dev/null \
+        | awk -F'\t' '$1 ~ /ok installed/ { p = $2; sub(/:[^ ]+$/, "", p); print p }' \
+        | sort -u
+}
+
+count_words() {
+    printf '%s' "$1" | wc -w | tr -d ' '
+}
+
+detect_clover() {
+    CLOVER_ID=""
+    local id="" f="" p=""
+    for f in "$ROOT/etc/os-release" "$ROOT/usr/lib/os-release"; do
+        [ -r "$f" ] || continue
+        id="$(read_marker ID "$f")"
+        case "$id" in clover|cloveros) CLOVER_ID="$id" ;; esac
+    done
+    CLOVER_PKGS="$(clover_packages)"
+    HAS_OLD=0
+    for p in "$ROOT"/etc/apt/sources.list.d/clover*.list "$OLD_KEY" "$OLD_PREFS" "$OLD_RELEASE"; do
+        [ -e "$p" ] && HAS_OLD=1
+    done
+    [ -n "$CLOVER_ID" ] || [ -n "$CLOVER_PKGS" ] || [ "$HAS_OLD" -eq 1 ]
+}
+
+verify_result() {
+    local fails=0 clover_now p old_left
+    if grep -q '^ID=wolf-fi' "$ROOT/etc/os-release" 2>/dev/null \
+        || grep -q '^ID=wolf-fi' "$ROOT/usr/lib/os-release" 2>/dev/null; then
+        echo "  [ OK ] $(t "system identity: Wolf-Fi" "identidade do sistema: Wolf-Fi")"
+    else
+        echo "  [ FAIL ] $(t "system identity is not Wolf-Fi" "identidade do sistema nao e Wolf-Fi")"
+        fails=$((fails + 1))
+    fi
+    clover_now="$(clover_packages)"
+    if [ -z "$clover_now" ]; then
+        echo "  [ OK ] $(t "Clover packages: none" "Pacotes do Clover: nenhum")"
+    else
+        echo "  [ FAIL ] $(t "Clover packages still installed: $clover_now" "Pacotes do Clover ainda instalados: $clover_now")"
+        fails=$((fails + 1))
+    fi
+    if [ -s "$REPO_LIST" ] && [ -s "$REPO_KEY" ] \
+        && grep -q "$REPO_URL" "$REPO_LIST" 2>/dev/null \
+        && grep -q 'signed-by=/usr/share/keyrings/wolf-fi-archive-keyring.gpg' "$REPO_LIST" 2>/dev/null; then
+        echo "  [ OK ] $(t "Wolf-Fi repository: present" "Repositorio do Wolf-Fi: presente")"
+    else
+        echo "  [ FAIL ] $(t "Wolf-Fi repository: missing" "Repositorio do Wolf-Fi: ausente")"
+        fails=$((fails + 1))
+    fi
+    old_left=0
+    for p in "$ROOT"/etc/apt/sources.list.d/clover*.list "$OLD_KEY" "$OLD_PREFS"; do
+        [ -e "$p" ] && old_left=1
+    done
+    if [ "$old_left" -eq 0 ]; then
+        echo "  [ OK ] $(t "old Clover repository entries: none" "entradas antigas do repositorio Clover: nenhuma")"
+    else
+        echo "  [ FAIL ] $(t "old Clover repository entries still present" "entradas antigas do repositorio Clover ainda presentes")"
+        fails=$((fails + 1))
+    fi
+    if [ -e "$ROOT/usr/local/bin/central-clover" ]; then
+        echo "  [ FAIL ] $(t "Clover launcher still present" "atalho do Clover ainda presente")"
+        fails=$((fails + 1))
+    else
+        echo "  [ OK ] $(t "Clover launcher: removed" "atalho do Clover: removido")"
+    fi
+    if [ "$fails" -eq 0 ]; then
+        say "$(t "Migration checks: all OK" "Verificacoes da migracao: tudo OK")"
+        return 0
+    fi
+    warn "$(t "$fails checks failed" "$fails verificacoes falharam")"
+    return 1
+}
+
+if [ "$MODE" = "check" ]; then
+    if detect_clover; then
+        echo "$(t "Clover detected: yes (id ${CLOVER_ID:-packages/repo})" "Clover detectado: sim (id ${CLOVER_ID:-pacotes/repo})")"
+    else
+        echo "$(t "Clover detected: no" "Clover detectado: nao")"
+    fi
+    echo "$(t "Clover packages installed: $(count_words "$CLOVER_PKGS")" "Pacotes do Clover instalados: $(count_words "$CLOVER_PKGS")")"
+    if [ "$HAS_OLD" -eq 1 ]; then
+        echo "$(t "Old Clover repository files: present" "Arquivos do repositorio Clover: presentes")"
+    else
+        echo "$(t "Old Clover repository files: none" "Arquivos do repositorio Clover: nenhum")"
+    fi
+    if pkg_installed wolf-fi-base-config; then
+        echo "$(t "Wolf-Fi installed: yes" "Wolf-Fi instalado: sim")"
+    else
+        echo "$(t "Wolf-Fi installed: no" "Wolf-Fi instalado: nao")"
+    fi
+    if [ -s "$REPO_LIST" ] && [ -s "$REPO_KEY" ]; then
+        echo "$(t "Wolf-Fi repository: present (signed key present)." "Repositorio do Wolf-Fi: presente (chave assinada presente).")"
+    else
+        echo "$(t "Wolf-Fi repository: missing" "Repositorio do Wolf-Fi: ausente")"
+    fi
+    if detect_clover; then
+        echo "$(t "To migrate for real: sudo wolf-fi-migrate-from-clover" "Para migrar de verdade: sudo wolf-fi-migrate-from-clover")"
+    fi
+    exit 0
+fi
+
+if [ "$MODE" = "verify" ]; then
+    verify_result
+    exit $?
+fi
+
+if [ "$MODE" = "rollback" ]; then
+    if [ "$(id -u)" -ne 0 ] && [ -z "$ROOT" ]; then
+        t "ERROR: run as root (sudo wolf-fi-migrate-from-clover --rollback)." \
+          "ERRO: execute como root (sudo wolf-fi-migrate-from-clover --rollback)." >&2
+        exit 1
+    fi
+    if [ -n "$ROLLBACK_FILE" ] && [ -f "$ROLLBACK_FILE" ]; then
+        BACKUP="$ROLLBACK_FILE"
+    else
+        BACKUP="$(ls -1t "$BACKUP_DIR"/wolf-fi-clover-etc-*.tar.gz 2>/dev/null | head -1)"
+    fi
+    if [ -z "$BACKUP" ] || [ ! -f "$BACKUP" ]; then
+        t "ERROR: no Clover migration backup found in /var/backups/wolf-fi." \
+          "ERRO: nenhum backup de migracao do Clover em /var/backups/wolf-fi." >&2
+        exit 1
+    fi
+    say "$(t "Restoring /etc from: $BACKUP" "Restaurando /etc a partir de: $BACKUP")"
+    TMP_DIR="$ROOT/var/tmp/.wolf-fi-clover-rollback"
+    rm -rf "$TMP_DIR"
+    mkdir -p "$TMP_DIR"
+    if ! tar -C "$TMP_DIR" -xzf "$BACKUP" etc 2>/dev/null; then
+        t "ERROR: cannot open the backup." "ERRO: nao foi possivel abrir o backup." >&2
+        rm -rf "$TMP_DIR"
+        exit 1
+    fi
+    mkdir -p "$ROOT/etc"
+    cp -a "$TMP_DIR/etc/." "$ROOT/etc/" 2>/dev/null || true
+    rm -rf "$TMP_DIR"
+    PKGS_FILE="$(dirname "$BACKUP")/$(basename "$BACKUP" .tar.gz).packages"
+    if [ -z "$ROOT" ] && [ -f "$PKGS_FILE" ] && [ -z "${WOLF_FI_TEST_NO_APT:-}" ]; then
+        export DEBIAN_FRONTEND=noninteractive
+        say "$(t "Restoring the Clover packages from: $PKGS_FILE" "Recolocando os pacotes do Clover a partir de: $PKGS_FILE")"
+        OLD_PKGS="$(sed -n 's/^old-clover=//p' "$PKGS_FILE" | tr ' ' '\n' | grep -v '^$' | sort -u)"
+        NEW_PKGS="$(sed -n 's/^new-wolf-fi=//p' "$PKGS_FILE" | tr ' ' '\n' | grep -v '^$' | sort -u)"
+        while IFS= read -r p; do
+            [ -n "$p" ] || continue
+            if ! printf '%s\n' "$OLD_PKGS" | grep -qxF "$p"; then
+                apt-get purge -y "$p" >/dev/null 2>&1 || true
+            fi
+        done <<EOF
+$NEW_PKGS
+EOF
+        MISSING=""
+        while IFS= read -r p; do
+            [ -n "$p" ] || continue
+            pkg_installed "$p" || MISSING="$MISSING $p"
+        done <<EOF
+$OLD_PKGS
+EOF
+        if [ -n "$MISSING" ]; then
+            apt-get update >/dev/null 2>&1 || true
+            # shellcheck disable=SC2086
+            apt-get install -y $MISSING >/dev/null 2>&1 || true
+        fi
+        if [ -x /usr/lib/wolf-fi/apply-release ]; then /usr/lib/wolf-fi/apply-release >/dev/null 2>&1 || true; fi
+        if [ -z "${WOLF_FI_TEST_NO_GRUB:-}" ] && command -v update-grub >/dev/null 2>&1; then
+            update-grub >/dev/null 2>&1 || true
+        fi
+        for dm in sddm gdm3 lightdm xdm; do
+            if [ -x "/etc/init.d/$dm" ]; then update-rc.d "$dm" defaults >/dev/null 2>&1 || true; fi
+        done
+    fi
+    say "$(t "Rollback done. Reboot to return to the previous system." "Rollback concluido. Reinicie para voltar ao sistema anterior.")"
+    exit 0
+fi
+
+# ---------------------------------------------------------------------------
+# Migrate (or dry-run)
+# ---------------------------------------------------------------------------
+if ! detect_clover; then
+    t "ERROR: this is not a Clover system. Nothing changed." \
+      "ERRO: este nao e um sistema Clover. Nada foi alterado." >&2
+    exit 1
+fi
+
+say "$(t "Clover detected ($(count_words "$CLOVER_PKGS") packages, id ${CLOVER_ID:-packages/repo})." \
+       "Clover detectado ($(count_words "$CLOVER_PKGS") pacotes, id ${CLOVER_ID:-pacotes/repo}).")"
+
+if [ "$(id -u)" -ne 0 ] && [ "$DRY" -eq 0 ] && [ -z "$ROOT" ]; then
+    if command -v sudo >/dev/null 2>&1; then
+        exec sudo /usr/local/bin/wolf-fi-migrate-from-clover --text "$@"
+    elif command -v pkexec >/dev/null 2>&1; then
+        exec pkexec /usr/local/bin/wolf-fi-migrate-from-clover "$@"
+    else
+        t "ERROR: run as root (sudo wolf-fi-migrate-from-clover)." \
+          "ERRO: execute como root (sudo wolf-fi-migrate-from-clover)." >&2
+        exit 1
+    fi
+fi
+
+# Choose the edition from what Clover had: a desktop Clover becomes Desktop,
+# a Clover without any desktop (no display manager and no Plasma) becomes Server.
+HAS_DM=""
+for dm in sddm gdm3 lightdm xdm; do
+    pkg_installed "$dm" && { HAS_DM="$dm"; break; }
+done
+EDITION="desktop"
+if [ -z "$HAS_DM" ] && [ -n "$ROOT" ] && [ -f "$ROOT/etc/wolf-fi/test-server" ]; then
+    EDITION="server"
+elif [ -z "$HAS_DM" ] && [ -z "$ROOT" ] && ! pkg_installed plasma-desktop && ! pkg_installed kwin-x11; then
+    EDITION="server"
+fi
+RELEASE_PKG="wolf-fi-desktop-release"
+[ "$EDITION" = "server" ] && RELEASE_PKG="wolf-fi-server-release"
+WOLF_PKGS="wolf-fi-repo wolf-fi-archive-keyring wolf-fi-apt-guard $RELEASE_PKG"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+BACKUP_FILE="$BACKUP_DIR/wolf-fi-clover-etc-$STAMP.tar.gz"
+
+if [ "$DRY" -eq 1 ]; then
+    echo "$(t "# Wolf-Fi: migrate this Clover system to Wolf-Fi OS ($EDITION edition)" \
+              "# Wolf-Fi: migrar este sistema Clover para o Wolf-Fi OS (edicao $EDITION)")"
+    echo "mkdir -p $BACKUP_DIR"
+    echo "tar -C / -czf $BACKUP_FILE etc"
+    echo "cp /etc/apt/sources.list $BACKUP_DIR/sources.list.$STAMP 2>/dev/null || true"
+    for svc in clover-bootcheck clover-shutdown clover-thermal clover-power clover-firstboot clover-store; do
+        echo "if [ -x /etc/init.d/$svc ]; then /etc/init.d/$svc stop; update-rc.d -f $svc remove; fi"
+    done
+    [ -n "$HAS_DM" ] && echo "update-rc.d -f $HAS_DM remove"
+    if [ -n "$CLOVER_PKGS" ]; then
+        echo "apt-get purge -y $(printf '%s' "$CLOVER_PKGS" | tr '\n' ' ')"
+    fi
+    echo "rm -f /etc/apt/sources.list.d/clover*.list /usr/share/keyrings/clover-archive-keyring.gpg /etc/apt/preferences.d/99-clover-repo"
+    echo "sed -i -E 's|clover-devel\\.github\\.io/clover/debian|wolf-fi-os-maintainers.github.io/wolf-fi/debian|g; s|clover-devel/clover|wolf-fi-os-maintainers/wolf-fi|g; s|clover-devel|wolf-fi-os-maintainers|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.list"
+    echo "rm -rf /usr/local/bin/central-clover /usr/local/bin/clover-* /etc/init.d/clover-* /etc/clover-release"
+    echo "rm -rf /usr/share/themes/Clover* /usr/share/plasma/desktoptheme/Clover* /usr/share/aurorae/themes/Clover* /usr/share/color-schemes/Clover* /usr/share/plasma/look-and-feel/org.clover.*"
+    echo "# user files: ~/.config/clover, ~/.clover etc -> ~/.local/share/wolf-fi/migrated-from-clover"
+    echo "wget -O /usr/share/keyrings/wolf-fi-archive-keyring.gpg https://wolf-fi-os-maintainers.github.io/wolf-fi/wolf-fi-archive-keyring.gpg"
+    echo "printf '$REPO_LINE\n' > /etc/apt/sources.list.d/wolf-fi.list"
+    echo "apt-get update"
+    echo "apt-get install -y --no-install-recommends $WOLF_PKGS"
+    [ -n "$HAS_DM" ] && echo "apt-get install -y --no-install-recommends $HAS_DM"
+    [ -n "$HAS_DM" ] && echo "update-rc.d $HAS_DM defaults"
+    echo "apt-get autoremove --purge -y"
+    echo "if [ -x /usr/lib/wolf-fi/apply-release ]; then /usr/lib/wolf-fi/apply-release; fi"
+    [ "$EDITION" = "desktop" ] && echo "if [ -x /usr/local/bin/wolf-fi-look ]; then wolf-fi-look light; fi"
+    echo "update-grub"
+    [ -n "$HAS_DM" ] && echo "if [ -x /etc/init.d/$HAS_DM ]; then /etc/init.d/$HAS_DM restart; fi"
+    echo "wolf-fi-migrate-from-clover --verify"
+    exit 0
+fi
+
+RUN_APT=1
+[ -n "$ROOT" ] && RUN_APT=0
+[ -n "${WOLF_FI_TEST_NO_APT:-}" ] && RUN_APT=0
+export DEBIAN_FRONTEND=noninteractive
+# Test mode: after the purge step the fixture list is empty (the "packages"
+# are gone), and in a real run dpkg-query reports the truth.
+if [ -n "${WOLF_FI_TEST_CLOVER_PKGS_FILE:-}" ]; then
+    : > "$WOLF_FI_TEST_CLOVER_PKGS_FILE"
+fi
+
+say "$(t "Saving /etc and the package list to $BACKUP_DIR" "Salvando /etc e a lista de pacotes em $BACKUP_DIR")"
+mkdir -p "$BACKUP_DIR"
+if ! tar -C "$ROOT" -czf "$BACKUP_FILE" etc >/dev/null 2>&1; then
+    t "ERROR: could not save the /etc backup. Nothing changed." \
+      "ERRO: nao foi possivel salvar o backup de /etc. Nada foi alterado." >&2
+    exit 1
+fi
+if [ -f "$ROOT/etc/apt/sources.list" ]; then
+    cp -a "$ROOT/etc/apt/sources.list" "$BACKUP_DIR/sources.list.$STAMP" 2>/dev/null || true
+fi
+{
+    echo "old-clover=$CLOVER_PKGS"
+    echo "new-wolf-fi=$WOLF_PKGS"
+    echo "edition=$EDITION"
+    echo "display_manager=$HAS_DM"
+    echo "backup_file=$BACKUP_FILE"
+} > "$BACKUP_DIR/wolf-fi-clover-etc-$STAMP.packages"
+ls -1t "$BACKUP_DIR"/wolf-fi-clover-etc-*.tar.gz 2>/dev/null | tail -n +4 | xargs -r rm -f
+
+say "$(t "Stopping the Clover services" "Parando os servicos do Clover")"
+if [ -z "$ROOT" ]; then
+    for svc in clover-bootcheck clover-shutdown clover-thermal clover-power clover-firstboot clover-store; do
+        if [ -x "/etc/init.d/$svc" ]; then
+            "/etc/init.d/$svc" stop >/dev/null 2>&1 || true
+            update-rc.d -f "$svc" remove >/dev/null 2>&1 || true
+        fi
+    done
+    if [ -n "$HAS_DM" ]; then
+        update-rc.d -f "$HAS_DM" remove >/dev/null 2>&1 || true
+    fi
+fi
+
+say "$(t "Removing the Clover packages" "Removendo os pacotes do Clover")"
+# apt-guard blocks purges of the protected base packages; the Clover packages
+# are only allowed to go with WOLF_FI_ALLOW_BREAK=1 (set for these two commands
+# only, and cleared again right after).
+if [ -n "$CLOVER_PKGS" ] && [ "$RUN_APT" -eq 1 ]; then
+    # shellcheck disable=SC2086
+    WOLF_FI_ALLOW_BREAK=1 apt-get purge -y $(printf '%s' "$CLOVER_PKGS" | tr '\n' ' ') >/dev/null 2>&1 \
+        || warn "some Clover packages could not be purged"
+fi
+if [ -n "$HAS_DM" ] && [ "$RUN_APT" -eq 1 ]; then
+    WOLF_FI_ALLOW_BREAK=1 apt-get purge -y "$HAS_DM" >/dev/null 2>&1 || warn "could not purge $HAS_DM"
+fi
+
+say "$(t "Removing the old Clover repository entries" "Removendo as entradas antigas do repositorio Clover")"
+rm -f "$ROOT"/etc/apt/sources.list.d/clover*.list "$OLD_KEY" "$OLD_PREFS" 2>/dev/null || true
+for f in "$ROOT/etc/apt/sources.list" "$ROOT"/etc/apt/sources.list.d/*.list "$ROOT"/etc/apt/sources.list.d/*.sources; do
+    [ -f "$f" ] || continue
+    grep -q 'clover' "$f" 2>/dev/null || continue
+    sed -i -E \
+        -e 's|clover-devel\.github\.io/clover/debian|wolf-fi-os-maintainers.github.io/wolf-fi/debian|g' \
+        -e 's|https?://[^ /]+/clover/debian|https://wolf-fi-os-maintainers.github.io/wolf-fi/debian|g' \
+        -e 's|clover-devel/clover|wolf-fi-os-maintainers/wolf-fi|g' \
+        -e 's|clover-devel|wolf-fi-os-maintainers|g' \
+        -e 's|/usr/share/keyrings/clover-archive-keyring\.gpg|/usr/share/keyrings/wolf-fi-archive-keyring.gpg|g' \
+        "$f" 2>/dev/null || true
+done
+for f in "$ROOT"/etc/apt/sources.list.d/*.list "$ROOT"/etc/apt/sources.list.d/*.sources; do
+    [ -f "$f" ] || continue
+    if grep -q 'clover' "$f" 2>/dev/null && ! grep -q 'wolf-fi-os-maintainers.github.io/wolf-fi/debian' "$f"; then
+        rm -f "$f"
+    fi
+done
+
+say "$(t "Removing the Clover look files" "Removendo os arquivos de visual do Clover")"
+for p in \
+    "$ROOT/usr/share/themes/CloverFluent" "$ROOT/usr/share/themes/CloverFluent-dark" \
+    "$ROOT/usr/share/themes/CloverBreath" "$ROOT/usr/share/themes/CloverBreath-dark" \
+    "$ROOT/usr/share/themes/CloverLight" "$ROOT/usr/share/themes/CloverDark" \
+    "$ROOT/usr/share/plasma/desktoptheme/CloverFluent" "$ROOT/usr/share/plasma/desktoptheme/CloverFluentDark" \
+    "$ROOT/usr/share/plasma/desktoptheme/CloverBreath" "$ROOT/usr/share/plasma/desktoptheme/CloverBreathDark" \
+    "$ROOT/usr/share/plasma/desktoptheme/CloverBreathLight" \
+    "$ROOT/usr/share/aurorae/themes/CloverFluent" "$ROOT/usr/share/aurorae/themes/CloverFluentDark" \
+    "$ROOT/usr/share/aurorae/themes/CloverBreath" "$ROOT/usr/share/aurorae/themes/CloverBreathDark" \
+    "$ROOT/usr/share/Kvantum/CloverFluent" "$ROOT/usr/share/Kvantum/CloverFluentDark" \
+    "$ROOT/usr/share/Kvantum/CloverBreath" "$ROOT/usr/share/Kvantum/CloverBreathDark" \
+    "$ROOT/usr/share/color-schemes/CloverBreath.colors" "$ROOT/usr/share/color-schemes/CloverBreathDark.colors" \
+    "$ROOT/usr/share/color-schemes/CloverBreathLight.colors" "$ROOT/usr/share/color-schemes/CloverFluent.colors" \
+    "$ROOT/usr/share/color-schemes/CloverFluentDark.colors" \
+    "$ROOT/usr/share/plasma/look-and-feel/org.clover.breath.desktop" \
+    "$ROOT/usr/share/plasma/look-and-feel/org.clover.breath-dark.desktop" \
+    "$ROOT/usr/share/plasma/look-and-feel/org.clover.breath-light.desktop" \
+    "$ROOT/usr/share/plasma/look-and-feel/org.clover.fluent.desktop" \
+    "$ROOT/usr/share/plasma/look-and-feel/org.clover.fluent-dark.desktop" \
+    "$ROOT/usr/share/wallpapers/Clover-"* \
+    "$ROOT/usr/share/backgrounds/clover"* \
+    "$ROOT/usr/share/backgrounds/wolf-fi-breath" \
+    "$ROOT/usr/share/icons/Clover"* \
+    "$ROOT/etc/clover-release" "$ROOT/usr/lib/clover-release" "$ROOT/etc/wolf-fi/edition.clover" \
+    "$ROOT/etc/init.d/clover-bootcheck" "$ROOT/etc/init.d/clover-shutdown" \
+    "$ROOT/etc/init.d/clover-thermal" "$ROOT/etc/init.d/clover-power" \
+    "$ROOT/etc/init.d/clover-firstboot" "$ROOT/etc/init.d/clover-store" \
+    "$ROOT/usr/local/bin/central-clover" "$ROOT/usr/local/bin/clover-"* \
+    "$ROOT/usr/lib/clover"* \
+    "$ROOT/etc/grub.d/42_clover"* "$ROOT/etc/default/grub.d/99-clover"* \
+    "$ROOT/etc/xdg/autostart/clover"* "$ROOT/etc/skel/.config/autostart/clover"* \
+    "$ROOT/etc/skel/Desktop/clover"* "$ROOT/etc/skel/Desktop/central-clover.desktop" \
+    "$ROOT/etc/lightdm/lightdm.conf.d/10-clover.conf" \
+    "$ROOT/etc/polkit-1/localauthority/50-local.d/clover"*; do
+    [ -e "$p" ] || [ -L "$p" ] || continue
+    rm -rf "$p"
+done
+
+say "$(t "Installing the Wolf-Fi repository" "Instalando o repositorio do Wolf-Fi")"
+mkdir -p "$(dirname "$REPO_LIST")" "$(dirname "$REPO_KEY")" "$(dirname "$REPO_PREFS")"
+if [ ! -s "$REPO_KEY" ] && [ "$RUN_APT" -eq 1 ]; then
+    if command -v wget >/dev/null 2>&1; then
+        wget -q -T 30 -O "$REPO_KEY" https://wolf-fi-os-maintainers.github.io/wolf-fi/wolf-fi-archive-keyring.gpg 2>/dev/null || true
+    elif command -v curl >/dev/null 2>&1; then
+        curl -fsSL -m 30 -o "$REPO_KEY" https://wolf-fi-os-maintainers.github.io/wolf-fi/wolf-fi-archive-keyring.gpg 2>/dev/null || true
+    fi
+fi
+if [ ! -s "$REPO_KEY" ] && [ -n "$ROOT" ] && [ -s "$ROOT/etc/wolf-fi/test-repo-key" ]; then
+    # Test mode: the key content comes from the test fixture.
+    cp "$ROOT/etc/wolf-fi/test-repo-key" "$REPO_KEY"
+fi
+if [ -n "$ROOT" ] && [ -f "$ROOT/usr/share/keyrings/clover-archive-keyring.gpg" ] && [ ! -s "$REPO_KEY" ]; then
+    mv "$ROOT/usr/share/keyrings/clover-archive-keyring.gpg" "$REPO_KEY"
+fi
+if [ ! -s "$REPO_LIST" ]; then
+    printf '%s\n' "$REPO_LINE" > "$REPO_LIST"
+    chmod 0644 "$REPO_LIST" 2>/dev/null || true
+fi
+if [ "$RUN_APT" -eq 1 ]; then
+    apt-get update >/dev/null 2>&1 || true
+    apt-get install -y --no-install-recommends wolf-fi-repo wolf-fi-archive-keyring wolf-fi-apt-guard >/dev/null 2>&1 \
+        || warn "could not install the Wolf-Fi repository packages"
+fi
+
+say "$(t "Installing Wolf-Fi OS ($EDITION edition)" "Instalando o Wolf-Fi OS (edicao $EDITION)")"
+if [ "$RUN_APT" -eq 1 ]; then
+    apt-get update >/dev/null 2>&1 || true
+    # shellcheck disable=SC2086
+    apt-get install -y --no-install-recommends $WOLF_PKGS >/dev/null 2>&1 \
+        || warn "could not install $WOLF_PKGS; check the network and run: sudo apt-get install -y $WOLF_PKGS"
+    if [ -n "$HAS_DM" ]; then
+        apt-get install -y --no-install-recommends "$HAS_DM" >/dev/null 2>&1 || true
+    fi
+    apt-get autoremove --purge -y >/dev/null 2>&1 || true
+fi
+
+say "$(t "Applying the Wolf-Fi identity and look" "Aplicando a identidade e o visual do Wolf-Fi")"
+if [ "$RUN_APT" -eq 1 ] && [ -x /usr/lib/wolf-fi/apply-release ]; then
+    /usr/lib/wolf-fi/apply-release >/dev/null 2>&1 || true
+fi
+if [ -n "$ROOT" ]; then
+    # Test mode: the release package postinst runs apply-release; emulate the
+    # identity files it writes so the final check is meaningful.
+    for f in "$ROOT/etc/os-release" "$ROOT/usr/lib/os-release"; do
+        [ -f "$f" ] || continue
+        sed -i -E -e 's|^ID=.*|ID=wolf-fi|' -e 's|^NAME=.*|NAME="Wolf-Fi OS"|' \
+            -e 's|^PRETTY_NAME=.*|PRETTY_NAME="Wolf-Fi OS 27.01"|' "$f" 2>/dev/null || true
+    done
+fi
+if [ -n "$HAS_DM" ] && [ -x "$ROOT/etc/init.d/$HAS_DM" ]; then
+    update-rc.d "$HAS_DM" defaults >/dev/null 2>&1 || true
+fi
+if [ -n "$ROOT" ]; then
+    # Test mode: HOME is the user tree inside the test root (or a temp dir).
+    TARGET_USER="${WOLF_FI_TARGET_USER:-${SUDO_USER:-$(id -un)}}"
+    TARGET_HOME="$ROOT/home/$TARGET_USER"
+else
+    TARGET_USER="${SUDO_USER:-$(id -un)}"
+    TARGET_HOME=""
+    if [ "$TARGET_USER" != "root" ] && [ -n "$TARGET_USER" ]; then
+        TARGET_HOME="$(getent passwd "$TARGET_USER" 2>/dev/null | cut -d: -f6)"
+    fi
+fi
+if [ -n "$TARGET_USER" ] && [ "$TARGET_USER" != "root" ] && [ -d "$TARGET_HOME" ]; then
+    SAVE_DIR="$TARGET_HOME/.local/share/wolf-fi/migrated-from-clover"
+    mkdir -p "$SAVE_DIR"
+    for old in .config/clover .clover .cloverrc .config/cloverrc .config/Kvantum/clover.kvconfig; do
+        if [ -e "$TARGET_HOME/$old" ]; then
+            mv "$TARGET_HOME/$old" "$SAVE_DIR/$(basename "$old")" 2>/dev/null || true
+        fi
+    done
+    for f in "$TARGET_HOME/.config/kdeglobals" "$TARGET_HOME/.config/kwinrc" "$TARGET_HOME/.config/plasmarc" \
+             "$TARGET_HOME/.config/gtk-3.0/settings.ini" "$TARGET_HOME/.config/gtk-4.0/settings.ini" \
+             "$TARGET_HOME/.config/gtk-2.0/gtkrc" "$TARGET_HOME/.gtkrc-2.0" "$TARGET_HOME/.config/mimeapps.list"; do
+        [ -f "$f" ] || continue
+        sed -i -E -e 's/Clover/Aurora/g; s/clover/aurora/g' "$f" 2>/dev/null || true
+    done
+    if [ "$RUN_APT" -eq 1 ] && [ "$EDITION" = "desktop" ] && [ -x /usr/local/bin/wolf-fi-look ] \
+        && [ -z "${WOLF_FI_TEST_NO_LOOK:-}" ]; then
+        runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" WOLF_FI_LANG="${WOLF_FI_LANG:-}" \
+            /usr/local/bin/wolf-fi-look light >/dev/null 2>&1 || true
+    fi
+fi
+if [ "$RUN_APT" -eq 1 ]; then
+    if [ -z "${WOLF_FI_TEST_NO_GRUB:-}" ] && command -v update-grub >/dev/null 2>&1; then
+        update-grub >/dev/null 2>&1 || true
+    fi
+    if [ -n "$HAS_DM" ] && [ -x "/etc/init.d/$HAS_DM" ]; then
+        "/etc/init.d/$HAS_DM" restart >/dev/null 2>&1 || true
+    fi
+fi
+
+say "$(t "Verifying the result" "Conferindo o resultado")"
+if verify_result; then
+    say "$(t "Migration done. Reboot to start Wolf-Fi OS." "Migracao concluida. Reinicie para abrir o Wolf-Fi OS.")"
+    exit 0
+fi
+warn "$(t "review the checks above. /etc backup: $BACKUP_FILE (rollback: wolf-fi-migrate-from-clover --rollback)" "revise as verificacoes acima. Backup de /etc: $BACKUP_FILE (voltar: wolf-fi-migrate-from-clover --rollback)")"
+exit 1

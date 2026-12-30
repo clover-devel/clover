@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Clover (clover) - 03-build-iso.sh
+# Wolf-Fi (wolf-fi) - 03-build-iso.sh
 # ---------------------------------------------------------------------------
-# Gera a ISO híbrida (BIOS + UEFI) do Clover (Devuan Excalibur + SysVinit):
+# Gera a ISO híbrida (BIOS + UEFI) do Wolf-Fi (Devuan Excalibur + SysVinit):
 #   - Limpeza final rigorosa do chroot antes do SquashFS
 #   - SquashFS com zstd nível 19 (máxima compressão)
 #   - Copia kernel e initramfs (live-boot) para /live
-#   - Cria grub.cfg com as entradas Live (live-config-sysvinit + usuário clover)
+#   - Cria grub.cfg com as entradas Live (live-config-sysvinit + usuário wolf-fi)
 #   - Gera packages.manifest e backports.policy (dentro e fora da ISO)
 #   - Empacota com grub-mkrescue (xorriso): híbrida BIOS+UEFI
 #   - Gera SHA256SUMS e verifica o limite (2050 MB por padrão)
@@ -17,7 +17,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # shellcheck source=scripts/edition.sh
 . "$SCRIPT_DIR/edition.sh"
-clover_load_edition "$REPO_ROOT" || exit 1
+wolf_fi_load_edition "$REPO_ROOT" || exit 1
 
 # Reproducible builds: fixed SOURCE_DATE_EPOCH (git HEAD by default), UTC and
 # deterministic SquashFS/ISO timestamps. Override SOURCE_DATE_EPOCH if needed.
@@ -29,26 +29,26 @@ export LC_ALL=C TZ=UTC
 umask 022
 SOURCE_DATE_ISO="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y%m%d%H%M%S00 2>/dev/null || date -u +%Y%m%d%H%M%S00)"
 
-WORK_DIR="${CLOVER_WORK:-/tmp/clover-build}"
+WORK_DIR="${WOLF_FI_WORK:-/tmp/wolf-fi-build}"
 CHROOT_DIR="$WORK_DIR/chroot"
 ISO_DIR="$WORK_DIR/iso"
-DIST_DIR="${CLOVER_DIST:-$REPO_ROOT/dist}"
-ISO_NAME="${CLOVER_ISO_NAME:-clover-amd64.iso}"
+DIST_DIR="${WOLF_FI_DIST:-$REPO_ROOT/dist}"
+ISO_NAME="${WOLF_FI_ISO_NAME:-wolf-fi-amd64.iso}"
 ISO_PATH="$DIST_DIR/$ISO_NAME"
 MANIFEST_NAME="packages.manifest"
 POLICY_NAME="backports.policy"
 
 # Compressão: zstd nível 19 (pode trocar para xz com BCJ x86 se preferir).
-SQUASH_COMP="${CLOVER_SQUASH_COMP:-zstd}"
-ZSTD_LEVEL="${CLOVER_ZSTD_LEVEL:-19}"
-SQUASH_BLOCK="${CLOVER_SQUASH_BLOCK:-1M}"
+SQUASH_COMP="${WOLF_FI_SQUASH_COMP:-zstd}"
+ZSTD_LEVEL="${WOLF_FI_ZSTD_LEVEL:-19}"
+SQUASH_BLOCK="${WOLF_FI_SQUASH_BLOCK:-1M}"
 
 # Limite duro: 2050 MB (decimal). Alvo: ~1,94 GB.
-MAX_ISO_MB="${CLOVER_MAX_ISO_MB:-2050}"
+MAX_ISO_MB="${WOLF_FI_MAX_ISO_MB:-2050}"
 MAX_ISO_BYTES=$(( MAX_ISO_MB * 1000000 ))
 
-log() { printf '\033[1;34m[clover]\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m[clover]\033[0m %s\n' "$*"; }
+log() { printf '\033[1;34m[wolf-fi]\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33m[wolf-fi]\033[0m %s\n' "$*"; }
 die() { echo "ERRO: $*" >&2; exit 1; }
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -117,7 +117,7 @@ log "Manifest: $(wc -l < "$DIST_DIR/$MANIFEST_NAME") pacotes."
 # --- Política de backports (documentada e verificável) ---
 log "Gerando backports.policy..."
 {
-    echo "# Clover (clover) - Política de repositórios e backports ($CLOVER_EDITION_NAME)"
+    echo "# Wolf-Fi (wolf-fi) - Política de repositórios e backports ($WOLF_FI_EDITION_NAME)"
     echo "# Base: Devuan Excalibur estável (Debian 13 Trixie), init=sysvinit, sem systemd"
     echo "# Gerado em: $(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo
@@ -150,7 +150,7 @@ if mksquashfs -help 2>&1 | grep -q -- '-all-time'; then
     # mksquashfs recusa SOURCE_DATE_EPOCH no ambiente junto com -mkfs-time/-all-time.
     REPRO_ENV=(env -u SOURCE_DATE_EPOCH)
 fi
-SQUASH_PROCESSORS="${CLOVER_SQUASH_PROCESSORS:-1}"
+SQUASH_PROCESSORS="${WOLF_FI_SQUASH_PROCESSORS:-1}"
 if [ "$SQUASH_COMP" = "zstd" ]; then
     ${REPRO_ENV[@]+"${REPRO_ENV[@]}"} mksquashfs "$CHROOT_DIR" "$ISO_DIR/live/filesystem.squashfs" \
         -comp zstd -Xcompression-level "$ZSTD_LEVEL" \
@@ -161,37 +161,37 @@ elif [ "$SQUASH_COMP" = "xz" ]; then
         -comp xz -Xbcj x86 -b "$SQUASH_BLOCK" -noappend -no-progress -processors "$SQUASH_PROCESSORS" \
         ${REPRO_FLAGS[@]+"${REPRO_FLAGS[@]}"}
 else
-    die "CLOVER_SQUASH_COMP inválido: $SQUASH_COMP (use zstd ou xz)"
+    die "WOLF_FI_SQUASH_COMP inválido: $SQUASH_COMP (use zstd ou xz)"
 fi
 log "SquashFS: $(du -h "$ISO_DIR/live/filesystem.squashfs" | cut -f1)"
 
 # --- Kernel, initrd e metadados do live-boot ---
 cp "$VMLINUZ" "$ISO_DIR/live/vmlinuz"
 cp "$INITRD"  "$ISO_DIR/live/initrd.img"
-if [ "$CLOVER_DESKTOP" = "1" ]; then
-    case "${CLOVER_DESKTOP_ENV:-kde}" in
+if [ "$WOLF_FI_DESKTOP" = "1" ]; then
+    case "${WOLF_FI_DESKTOP_ENV:-kde}" in
         trinity) DE_LABEL="Trinity Desktop" ;;
         openbox) DE_LABEL="OpenBox + Polybar" ;;
         *) DE_LABEL="KDE Plasma 6" ;;
     esac
-    printf '%s 26.12 - Devuan Excalibur (Debian 13) - SysVinit - %s\n' "$CLOVER_EDITION_NAME" "$DE_LABEL" > "$ISO_DIR/.disk/info"
+    printf '%s 26.12 - Devuan Excalibur (Debian 13) - SysVinit - %s\n' "$WOLF_FI_EDITION_NAME" "$DE_LABEL" > "$ISO_DIR/.disk/info"
 else
-    printf '%s 26.12 - Devuan Excalibur (Debian 13) - SysVinit - Calamares console/text\n' "$CLOVER_EDITION_NAME" > "$ISO_DIR/.disk/info"
+    printf '%s 26.12 - Devuan Excalibur (Debian 13) - SysVinit - Calamares console/text\n' "$WOLF_FI_EDITION_NAME" > "$ISO_DIR/.disk/info"
 fi
-printf 'clover\n' > "$ISO_DIR/.disk/base_installable"
+printf 'wolf-fi\n' > "$ISO_DIR/.disk/base_installable"
 
 # --- Tema do GRUB (o mesmo do sistema instalado) ---
 mkdir -p "$ISO_DIR/boot/grub/themes"
-rm -rf "$ISO_DIR/boot/grub/themes/clover"
-cp -a "$REPO_ROOT/packaging/clover-base-config/boot/grub/themes/clover" \
-    "$ISO_DIR/boot/grub/themes/clover"
+rm -rf "$ISO_DIR/boot/grub/themes/wolf-fi"
+cp -a "$REPO_ROOT/packaging/wolf-fi-base-config/boot/grub/themes/wolf-fi" \
+    "$ISO_DIR/boot/grub/themes/wolf-fi"
 
 # --- Configuração do GRUB (BIOS + UEFI) ---
 # Boot normal com SysVinit (PID 1 = /sbin/init). O Desktop usa splash; o
 # Server inicia em console de texto (sem ambiente gráfico).
 {
     cat <<'EOF'
-# Clover GNU/Linux - Live ISO boot menu (SysVinit)
+# Wolf-Fi OS - Live ISO boot menu (SysVinit)
 # Base: Devuan Excalibur (Debian Trixie), sem systemd.
 set default=0
 set timeout=5
@@ -202,45 +202,42 @@ insmod jpeg
 insmod png
 set gfxmode=1920x1080,1280x1024,1024x768,auto
 terminal_output gfxterm
-loadfont ($root)/boot/grub/themes/clover/zilla-regular-14.pf2
-loadfont ($root)/boot/grub/themes/clover/zilla-regular-18.pf2
-loadfont ($root)/boot/grub/themes/clover/zilla-bold-18.pf2
-loadfont ($root)/boot/grub/themes/clover/zilla-bold-24.pf2
-set theme=($root)/boot/grub/themes/clover/theme.txt
+loadfont ($root)/boot/grub/themes/wolf-fi/font.pf2
+set theme=($root)/boot/grub/themes/wolf-fi/theme.txt
 EOF
-    if [ "$CLOVER_SERVER" = "1" ] || [ "$CLOVER_DESKTOP" = "0" ]; then
+    if [ "$WOLF_FI_SERVER" = "1" ] || [ "$WOLF_FI_DESKTOP" = "0" ]; then
         cat <<EOF
 
-menuentry "$CLOVER_EDITION_NAME Live - start (console)" --class clover --class linux {
-    linux /live/vmlinuz boot=live components username=clover quiet console=tty0 zswap.enabled=0 nowatchdog
+menuentry "$WOLF_FI_EDITION_NAME Live - start (console)" --class wolf-fi --class linux {
+    linux /live/vmlinuz boot=live components username=wolf-fi quiet console=tty0 zswap.enabled=0 nowatchdog
     initrd /live/initrd.img
 }
 
-menuentry "$CLOVER_EDITION_NAME Live - compatibility mode (nomodeset)" --class linux {
-    linux /live/vmlinuz boot=live components username=clover nomodeset console=tty0 zswap.enabled=0 nowatchdog
+menuentry "$WOLF_FI_EDITION_NAME Live - compatibility mode (nomodeset)" --class linux {
+    linux /live/vmlinuz boot=live components username=wolf-fi nomodeset console=tty0 zswap.enabled=0 nowatchdog
     initrd /live/initrd.img
 }
 
-menuentry "$CLOVER_EDITION_NAME Live - serial console (ttyS0)" --class linux {
-    linux /live/vmlinuz boot=live components username=clover console=ttyS0,115200n8 nosplash zswap.enabled=0 nowatchdog
+menuentry "$WOLF_FI_EDITION_NAME Live - serial console (ttyS0)" --class linux {
+    linux /live/vmlinuz boot=live components username=wolf-fi console=ttyS0,115200n8 nosplash zswap.enabled=0 nowatchdog
     initrd /live/initrd.img
 }
 EOF
     else
         cat <<EOF
 
-menuentry "$CLOVER_EDITION_NAME Live - start" --class clover --class linux {
-    linux /live/vmlinuz boot=live components username=clover quiet splash zswap.enabled=0 nowatchdog
+menuentry "$WOLF_FI_EDITION_NAME Live - start" --class wolf-fi --class linux {
+    linux /live/vmlinuz boot=live components username=wolf-fi quiet splash zswap.enabled=0 nowatchdog
     initrd /live/initrd.img
 }
 
-menuentry "Clover Live - compatibility mode (nomodeset, old GPUs)" --class linux {
-    linux /live/vmlinuz boot=live components username=clover nomodeset zswap.enabled=0 nowatchdog
+menuentry "Wolf-Fi Live - compatibility mode (nomodeset, old GPUs)" --class linux {
+    linux /live/vmlinuz boot=live components username=wolf-fi nomodeset zswap.enabled=0 nowatchdog
     initrd /live/initrd.img
 }
 
-menuentry "Clover Live - serial diagnosis (console=ttyS0)" --class linux {
-    linux /live/vmlinuz boot=live components username=clover console=ttyS0,115200n8 nosplash zswap.enabled=0 nowatchdog
+menuentry "Wolf-Fi Live - serial diagnosis (console=ttyS0)" --class linux {
+    linux /live/vmlinuz boot=live components username=wolf-fi console=ttyS0,115200n8 nosplash zswap.enabled=0 nowatchdog
     initrd /live/initrd.img
 }
 EOF
@@ -265,7 +262,7 @@ rm -f "$ISO_PATH"
 grub-mkrescue \
     -o "$ISO_PATH" \
     "$ISO_DIR" \
-    -- -volid "CLOVER" -compliance "iso_9660_level=3" \
+    -- -volid "WOLF_FI" -compliance "iso_9660_level=3" \
     --modification-date="$SOURCE_DATE_ISO"
 
 # --- Checksums de todos os artefatos (ISO, manifest e policy) ---

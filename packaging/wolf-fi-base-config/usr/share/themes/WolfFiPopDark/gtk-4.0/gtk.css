@@ -1,0 +1,17 @@
+@define-color bg_color #191d26;
+@define-color surface_color #222732;
+@define-color elevated_color #2c3340;
+@define-color border_color #3a4354;
+@define-color fg_color #f2f5f8;
+@define-color muted_color #a7b1c0;
+@define-color accent_color #48b9c7;
+@define-color accent2_color #2f80ed;
+
+window, .background { background-color: @bg_color; color: @fg_color; }
+headerbar, menubar, toolbar, notebook header { background-color: @surface_color; border-bottom: 1px solid @border_color; }
+button, .button { background-color: @elevated_color; color: @fg_color; border: 1px solid @border_color; border-radius: 6px; padding: 6px 12px; }
+button:hover { background-color: #343d4d; }
+button:active, button:checked, :selected { background-color: @accent_color; color: #10151c; }
+entry, textview { background-color: @bg_color; color: @fg_color; border: 1px solid @border_color; border-radius: 6px; }
+scale trough highlight, progressbar progress { background-color: @accent_color; }
+tooltip { background-color: @elevated_color; color: @fg_color; border: 1px solid @border_color; }

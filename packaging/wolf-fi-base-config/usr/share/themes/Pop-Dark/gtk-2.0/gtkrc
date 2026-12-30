@@ -1,0 +1,8 @@
+style "wolf-fi-pop-dark" {
+  bg[NORMAL] = "#191d26"
+  base[NORMAL] = "#191d26"
+  fg[NORMAL] = "#f2f5f8"
+  bg[SELECTED] = "#48b9c7"
+  fg[SELECTED] = "#10151c"
+}
+class "GtkWidget" style "wolf-fi-pop-dark"

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Wolf-Fi - postinst do wolf-fi-gaming
+# Aplica os ajustes nativos (sysctl e grupos do usuario) sem systemd.
+set -e
+
+if [ -x /usr/local/bin/wolf-fi-gaming ]; then
+    /usr/local/bin/wolf-fi-gaming apply --quiet || true
+fi
+
+exit 0

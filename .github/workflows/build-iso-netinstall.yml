@@ -1,4 +1,4 @@
-name: Build Clover Netinstall ISO
+name: Build Wolf-Fi Netinstall ISO
 
 on:
   workflow_dispatch:
@@ -36,9 +36,16 @@ jobs:
 
       - name: Validar repositório (verify-repo.sh)
         run: bash scripts/verify-repo.sh --no-iso
+      - name: Compilar o site (site/build.py)
+        run: |
+          set -euo pipefail
+          ver="$(sed -n 's/^WOLF_FI_VERSION="\(.*\)"$/\1/p' VERSION | head -n1)"
+          count="$(bash scripts/make-local-pkgs.sh "$RUNNER_TEMP/site-pkgs" >/dev/null 2>&1; find "$RUNNER_TEMP/site-pkgs" -name '*.deb' | wc -l)"
+          python3 site/build.py --out "$RUNNER_TEMP/site" --version "$ver" --count "$count"
+          test -s "$RUNNER_TEMP/site/index.html"
 
   build-iso-netinstall:
-    name: Build Clover Netinstall ISO amd64 (base mínima, Calamares, SysVinit)
+    name: Build Wolf-Fi Netinstall ISO amd64 (base mínima, Calamares, SysVinit)
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 240
@@ -58,46 +65,46 @@ jobs:
       - name: Cache do debootstrap e dos pacotes
         uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/clover-build-netinstall/cache
-          key: clover-netinstall-debootstrap-${{ hashFiles('config/editions/netinstall.env', 'config/sources.list', 'config/packages-netinstall.list') }}
-          restore-keys: clover-netinstall-debootstrap-
+          path: ${{ runner.temp }}/wolf-fi-build-netinstall/cache
+          key: wolf-fi-netinstall-debootstrap-${{ hashFiles('config/editions/netinstall.env', 'config/sources.list', 'config/packages-netinstall.list') }}
+          restore-keys: wolf-fi-netinstall-debootstrap-
 
-      - name: Construir a ISO Clover Netinstall
+      - name: Construir a ISO Wolf-Fi Netinstall
         env:
-          CLOVER_EDITION: netinstall
-          CLOVER_SQUASH_COMP: ${{ inputs.squash_comp || 'zstd' }}
-          CLOVER_ZSTD_LEVEL: ${{ inputs.zstd_level || '19' }}
-          CLOVER_WORK: ${{ runner.temp }}/clover-build-netinstall
-          CLOVER_DIST: ${{ github.workspace }}/dist
+          WOLF_FI_EDITION: netinstall
+          WOLF_FI_SQUASH_COMP: ${{ inputs.squash_comp || 'zstd' }}
+          WOLF_FI_ZSTD_LEVEL: ${{ inputs.zstd_level || '19' }}
+          WOLF_FI_WORK: ${{ runner.temp }}/wolf-fi-build-netinstall
+          WOLF_FI_DIST: ${{ github.workspace }}/dist
         run: |
-          sudo -E env CLOVER_EDITION=netinstall CLOVER_ISO_NAME=clover-netinstall-amd64.iso \
-            CLOVER_WORK="$CLOVER_WORK" CLOVER_DIST="$CLOVER_DIST" \
-            CLOVER_SQUASH_COMP="$CLOVER_SQUASH_COMP" \
-            CLOVER_ZSTD_LEVEL="$CLOVER_ZSTD_LEVEL" \
-            CLOVER_MAX_ISO_MB=1300 \
+          sudo -E env WOLF_FI_EDITION=netinstall WOLF_FI_ISO_NAME=wolf-fi-netinstall-amd64.iso \
+            WOLF_FI_WORK="$WOLF_FI_WORK" WOLF_FI_DIST="$WOLF_FI_DIST" \
+            WOLF_FI_SQUASH_COMP="$WOLF_FI_SQUASH_COMP" \
+            WOLF_FI_ZSTD_LEVEL="$WOLF_FI_ZSTD_LEVEL" \
+            WOLF_FI_MAX_ISO_MB=1300 \
             bash scripts/build.sh
 
       - name: Verificar tamanho (<= 1300 MB) e SHA256SUMS
-        run: make check-size ISO_NAME=clover-netinstall-amd64.iso MAX_ISO_MB=1300
+        run: make check-size ISO_NAME=wolf-fi-netinstall-amd64.iso MAX_ISO_MB=1300
 
       - name: Smoke test estrutural da ISO (BIOS+UEFI, kernel, initrd, squashfs)
-        run: bash scripts/verify-repo.sh --iso dist/clover-netinstall-amd64.iso
+        run: bash scripts/verify-repo.sh --iso dist/wolf-fi-netinstall-amd64.iso
 
       - name: Salvar logs do build
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-logs-netinstall
-          path: ${{ runner.temp }}/clover-build-netinstall/logs/*.log
+          path: ${{ runner.temp }}/wolf-fi-build-netinstall/logs/*.log
           if-no-files-found: ignore
           retention-days: 14
 
       - name: Publicar ISO e artefatos
         uses: actions/upload-artifact@v4
         with:
-          name: clover-netinstall-iso
+          name: wolf-fi-netinstall-iso
           path: |
-            dist/clover-netinstall-amd64.iso
+            dist/wolf-fi-netinstall-amd64.iso
             dist/SHA256SUMS
             dist/packages.manifest
             dist/backports.policy
@@ -118,16 +125,16 @@ jobs:
         run: |
           source VERSION
           {
-            echo "## Clover Netinstall ${CLOVER_VERSION}"
+            echo "## Wolf-Fi Netinstall ${WOLF_FI_VERSION}"
             echo ""
-            echo "- Versão: ${CLOVER_VERSION}"
-            echo "- Edição: Clover Netinstall (base mínima, seleção de drivers/edição/metapacotes via Calamares)"
+            echo "- Versão: ${WOLF_FI_VERSION}"
+            echo "- Edição: Wolf-Fi Netinstall (base mínima, seleção de drivers/edição/metapacotes via Calamares)"
             echo "- Data e hora do build (UTC): $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
             echo "- Commit: \\`${GITHUB_SHA}\\`"
             echo ""
             echo "### Arquivos"
             echo ""
-            echo "- \\`clover-netinstall-amd64.iso\\`: netinstall, SysVinit, BIOS e UEFI"
+            echo "- \\`wolf-fi-netinstall-amd64.iso\\`: netinstall, SysVinit, BIOS e UEFI"
           } > release-body-netinstall.md
 
       - name: Release (tags v*)
@@ -136,7 +143,7 @@ jobs:
         with:
           body_path: release-body-netinstall.md
           files: |
-            dist/clover-netinstall-amd64.iso
+            dist/wolf-fi-netinstall-amd64.iso
             dist/SHA256SUMS-netinstall
             dist/packages.manifest-netinstall
             dist/backports.policy-netinstall

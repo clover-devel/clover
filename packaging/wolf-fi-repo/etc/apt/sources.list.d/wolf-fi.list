@@ -1,0 +1,3 @@
+# Wolf-Fi (wolf-fi) - repositório APT oficial (GitHub Pages, assinado)
+# Chave: /usr/share/keyrings/wolf-fi-archive-keyring.gpg (pacote wolf-fi-archive-keyring)
+deb [signed-by=/usr/share/keyrings/wolf-fi-archive-keyring.gpg] https://wolf-fi-os-maintainers.github.io/wolf-fi/debian excalibur main alfa

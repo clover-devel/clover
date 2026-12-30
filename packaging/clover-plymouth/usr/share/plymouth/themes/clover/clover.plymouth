@@ -1,8 +1,0 @@
-[Plymouth Theme]
-Name=Clover
-Description=Clover GNU/Linux boot splash with Clover logo and SysVinit/runit commands
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/clover
-ScriptFile=/usr/share/plymouth/themes/clover/clover.script

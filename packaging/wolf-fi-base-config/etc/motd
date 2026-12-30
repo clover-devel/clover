@@ -1,0 +1,24 @@
+ ▄▄▄▄▄ ▄▄▄     ▄▄▄▄▄ ▄▄▄▄▄▄  ▄▄▄▄▄ ▄▄▄▄▄
+▒▄▀▀▀░ ░█░    ░▄▀▀█░ ░█ ░█░ ▒▄▀▀▀░ ░█▀▀▄░
+▓█▓    ▒█▒    ▒█░▒█▒ ▒█░ █▒ ▓█▀▀▒  ▒█▀▀▄▄
+██▄▄▄▓ ▓█▄▄▄▒ ▓█▄▄▀▓ ▓▀▄▄▀▓ ██▄▄▄▓ ▓█▓▓█▓
+▀▀▀▀▀▀ ▀▀▀▀▀▀ ▀▀▀▀▀   ▀▀▀▀  ▀▀▀▀▀▀ ▀▀▀▀▀▀
+
+ Wolf-Fi OS 27.01
+ Easy for everyone - SysVinit (runit optional) + KDE Plasma 6
+ Base: Devuan Excalibur (Debian 13 compatible)
+
+ - Sucuri: configure everything (or the desktop icon)
+ - Install to disk:       wolf-fi-install  (Calamares)
+ - Diagnosis:             wolf-fi-doctor --text
+ - Recovery:              wolf-fi-rescue
+ - Services:              wolf-fi-services
+ - Init freedom:          wolf-fi-init status | list | set sysvinit|runit
+ - Themes:                wolf-fi-look light|dark|breeze|breeze-dark
+ - Wallpaper to SDDM:     wolf-fi-wallpaper-sync
+ - Update without reinstall: wolf-fi-migrate
+ - Work and documents:    Sucuri > Software
+ - Help:                  wolf-fi-help
+ - Signed APT repo:       /etc/apt/sources.list.d/wolf-fi.list (pre-installed)
+
+ Update with: wolf-fi-update   (or: sudo apt update && sudo apt upgrade)

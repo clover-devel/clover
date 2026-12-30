@@ -1,0 +1,15 @@
+#!/bin/sh
+# Wolf-Fi Summit release - postinst
+set -e
+
+if [ "$1" = "configure" ]; then
+    if [ -x /usr/lib/wolf-fi/apply-release ]; then
+        /usr/lib/wolf-fi/apply-release || true
+    fi
+    # Summit and Server apply the Wolf-Fi hardening baseline automatically.
+    if [ -x /usr/local/bin/wolf-fi-hardening ]; then
+        /usr/local/bin/wolf-fi-hardening apply --quiet >/dev/null 2>&1 || true
+    fi
+fi
+
+exit 0

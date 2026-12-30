@@ -1,0 +1,14 @@
+Package: wolf-fi-power
+Version: 27.01.9~alfa
+Architecture: all
+Maintainer: Wolf-Fi OS <wolf-fi@localhost>
+Installed-Size: 1
+Depends: python3, power-profiles-daemon, iw, lm-sensors, pciutils, coreutils, procps, sysvinit-utils
+Section: admin
+Priority: optional
+Description: Power profiles and thermal tuning for Wolf-Fi without systemd
+ Adds a SysVinit service for power-profiles-daemon and the wolf-fi-power
+ command (status, list, set balanced|power-saver|performance, thermal).
+ Adds wolf-fi-thermal: audio power save, Wi-Fi power save via iw, safe
+ MacBook fan floor on applesmc and temperature readings. Useful for
+ MacBooks, Broadcom Wi-Fi and laptops. No systemd and no systemctl.

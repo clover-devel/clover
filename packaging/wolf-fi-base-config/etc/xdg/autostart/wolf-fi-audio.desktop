@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Wolf-Fi Audio (PipeWire)
+Comment=Starts PipeWire, WirePlumber and PulseAudio compatibility in SysVinit sessions.
+Exec=/usr/lib/wolf-fi/wolf-fi-audio-session
+TryExec=/usr/bin/pipewire
+Icon=audio-volume-high-symbolic
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

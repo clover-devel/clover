@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Wolf-Fi Browser Selector
+Name[pt_BR]=Seletor de Navegadores Wolf-Fi
+Comment=Install browsers and manage profiles
+Comment[pt_BR]=Instalar navegadores e gerenciar perfis
+Exec=/usr/local/bin/wolf-fi-browser-selector
+Icon=internet-web-browser
+Type=Application
+Categories=Network;WebBrowser;Settings;
+Terminal=false

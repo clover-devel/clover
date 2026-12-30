@@ -1,0 +1,11 @@
+#!/bin/sh
+# Wolf-Fi Desktop release - postinst
+set -e
+
+if [ "$1" = "configure" ]; then
+    if [ -x /usr/lib/wolf-fi/apply-release ]; then
+        /usr/lib/wolf-fi/apply-release || true
+    fi
+fi
+
+exit 0

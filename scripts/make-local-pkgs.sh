@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Clover (clover) - make-local-pkgs.sh
+# Wolf-Fi (wolf-fi) - make-local-pkgs.sh
 # ---------------------------------------------------------------------------
-# Constrói os pacotes .deb locais do Clover a partir de packaging/:
-#   - clover-base-config  (branding, sysctl, zram SysVinit, skel, wallpapers...)
-#   - clover-magic        (Sucuri, doctor, ajuda, instalador...)
+# Constrói os pacotes .deb locais do Wolf-Fi a partir de packaging/:
+#   - wolf-fi-base-config  (branding, sysctl, zram SysVinit, skel, wallpapers...)
+#   - wolf-fi-magic        (Sucuri, doctor, ajuda, instalador...)
 #
 # Assim nenhuma customização sobrescreve arquivos de pacotes do Debian/Devuan
 # de forma silenciosa: tudo é propriedade de um pacote registrado no dpkg.
@@ -18,11 +18,11 @@ export SOURCE_DATE_EPOCH LC_ALL=C TZ=UTC
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-WORK_DIR="${CLOVER_WORK:-/tmp/clover-build}"
+WORK_DIR="${WOLF_FI_WORK:-/tmp/wolf-fi-build}"
 OUT_DIR="${1:-$WORK_DIR/pkgs}"
 STAGE_ROOT="$WORK_DIR/pkg-stage"
 
-log() { printf '\033[1;34m[clover-pkg]\033[0m %s\n' "$*"; }
+log() { printf '\033[1;34m[wolf-fi-pkg]\033[0m %s\n' "$*"; }
 die() { echo "ERRO: $*" >&2; exit 1; }
 
 command -v dpkg-deb >/dev/null 2>&1 || die "dpkg-deb não encontrado."
@@ -57,10 +57,10 @@ for pkgdir in "$REPO_ROOT"/packaging/*/; do
     [ -d "$stage/etc/sv" ] && find "$stage/etc/sv" -type f -exec chmod 0755 {} +
     [ -d "$stage/etc/initramfs-tools/scripts" ] && find "$stage/etc/initramfs-tools/scripts" -type f -exec chmod 0755 {} +
     [ -d "$stage/etc/initramfs-tools/hooks" ] && find "$stage/etc/initramfs-tools/hooks" -type f -exec chmod 0755 {} +
-    [ -d "$stage/usr/lib/clover" ] && find "$stage/usr/lib/clover" -type f -exec chmod 0755 {} +
+    [ -d "$stage/usr/lib/wolf-fi" ] && find "$stage/usr/lib/wolf-fi" -type f -exec chmod 0755 {} +
     [ -d "$stage/usr/lib/live/config" ] && find "$stage/usr/lib/live/config" -type f -exec chmod 0755 {} +
     [ -d "$stage/opt/am" ] && find "$stage/opt/am" -type f -exec chmod 0755 {} +
-    [ -f "$stage/etc/sudoers.d/clover-live" ] && chmod 0440 "$stage/etc/sudoers.d/clover-live"
+    [ -f "$stage/etc/sudoers.d/wolf-fi-live" ] && chmod 0440 "$stage/etc/sudoers.d/wolf-fi-live"
     # Atalhos na Área de Trabalho precisam ser executáveis para o Plasma confiar neles.
     [ -d "$stage/etc/skel/Desktop" ] && find "$stage/etc/skel/Desktop" -name '*.desktop' -exec chmod 0755 {} +
 

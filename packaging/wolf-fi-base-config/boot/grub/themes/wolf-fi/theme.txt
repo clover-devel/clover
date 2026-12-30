@@ -1,0 +1,57 @@
+# Wolf-Fi OS - GRUB2 theme (Pop!_OS / Pop OS grub-theme layout with the Wolf-Fi logo)
+# Base: https://github.com/pop-os/grub-theme (Linux Vimix layout, GPL-3.0, see LICENSE-pop)
+# Logo: official wolf-fi-linux-logo.png (root project), no AI-generated or SVG artwork.
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "stretch"
+desktop-color: "#191d26"
+terminal-font: "Unifont Regular 16"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
+# Logo image (Wolf-Fi wolf head)
++ image {
+    left = 50%-50
+    top = 50%-75
+    width = 100
+    height = 100
+    file = "logo.png"
+}
+
+# Boot menu
++ boot_menu {
+    left = 50%-240
+    top = 56%
+    width = 480
+    height = 34%
+    item_font = "Unifont Regular 16"
+    item_color = "#f2f5f8"
+    selected_item_color = "#f2f5f8"
+    item_height = 32
+    item_spacing = 24
+    selected_item_pixmap_style = "select_*.png"
+}
+
+# Countdown label
++ label {
+    top = 90%
+    left = 35%
+    width = 30%
+    align = "center"
+    id = "__timeout__"
+    text = "Booting in %d seconds"
+    color = "#f2f5f8"
+}
+
++ label {
+    top = 2%
+    left = 35%
+    width = 30%
+    align = "center"
+    text = "Wolf-Fi OS"
+    font = "Unifont Regular 16"
+    color = "#f2f5f8"
+}

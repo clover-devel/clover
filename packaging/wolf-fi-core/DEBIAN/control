@@ -1,0 +1,18 @@
+Package: wolf-fi-core
+Version: 27.01.9~alfa
+Architecture: all
+Maintainer: Wolf-Fi OS <wolf-fi@localhost>
+Installed-Size: 1
+Depends: bash, python3, coreutils, findutils, grep, sed
+Recommends: wolf-fi-base-config, wolf-fi-magic, wolf-fi-power
+Section: admin
+Priority: optional
+Description: Wolf-Fi shared library and unified command line (wolf-fi)
+ Provides the shared shell library (/usr/lib/wolf-fi/libwolf_fi.sh), the Python
+ package wolf_fi_core (structured logging, edition/init detection, action pack
+ schema validation, session mode helper and backend bridge) and the unified
+ 'wolf-fi' command. 'wolf-fi <module>' routes to the existing tools
+ (wolf-fi-init, wolf-fi-power, wolf-fi-doctor, wolf-fi-services, wolf-fi-look,
+ wolf-fi-zram and all other wolf-fi-* commands) while keeping every legacy
+ command working as before. Supports --json, --dry-run, --text, --quiet and
+ the optional --fun desktop banner. No systemd dependency.

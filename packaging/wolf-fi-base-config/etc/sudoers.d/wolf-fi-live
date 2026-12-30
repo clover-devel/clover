@@ -1,0 +1,3 @@
+# Wolf-Fi live user: passwordless sudo.
+# The installer removes this file from the installed system.
+wolf-fi ALL=(ALL:ALL) NOPASSWD: ALL

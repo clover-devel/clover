@@ -1,0 +1,4 @@
+# Wolf-Fi OS - GTK 2 apps follow the Wolf-Fi Pop Dark look (wolf-fi-look switches it).
+gtk-theme-name = "Pop-Dark"
+gtk-icon-theme-name = "Pop-Extended-dark"
+gtk-font-name = "Inter 10"

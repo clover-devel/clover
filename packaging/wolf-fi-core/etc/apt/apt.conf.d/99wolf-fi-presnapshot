@@ -1,0 +1,3 @@
+// Wolf-Fi OS - lightweight snapshot before APT operations
+// Keeps critical config in /var/lib/wolf-fi/presnapshots (newest 10 only).
+DPkg::Pre-Invoke { "if [ -x /usr/local/bin/wolf-fi-presnapshot ]; then /usr/local/bin/wolf-fi-presnapshot create --reason apt --quiet >/dev/null 2>&1 || true; fi"; };

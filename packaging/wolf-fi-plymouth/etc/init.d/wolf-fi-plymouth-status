@@ -1,0 +1,48 @@
+#!/bin/sh
+
+### BEGIN INIT INFO
+# Provides:          wolf-fi-plymouth-status
+# Required-Start:    plymouth
+# Required-Stop:
+# Should-Stop:
+# Default-Start:     S
+# Default-Stop:      0 1 6
+# Short-Description: Show SysVinit commands on the Wolf-Fi Plymouth splash
+# Description:       Sends the SysVinit boot commands (rcS/rc2 init scripts)
+#                    to Plymouth so the Wolf-Fi splash shows the init at work.
+### END INIT INFO
+
+PATH="/sbin:/bin:/usr/sbin:/usr/bin"
+FEED="/usr/lib/wolf-fi/wolf-fi-plymouth-feed"
+NAME="wolf-fi-plymouth-status"
+
+[ -r "/etc/default/${NAME}" ] && . "/etc/default/${NAME}"
+
+case "${1:-}" in
+    start)
+        [ "${WOLF_FI_PLYMOUTH_STATUS:-1}" = "1" ] || exit 0
+        [ -x "$FEED" ] || exit 0
+        if /usr/bin/plymouth --ping >/dev/null 2>&1; then
+            "$FEED" status "booting with sysvinit" >/dev/null 2>&1 || true
+            "$FEED" watch 120 >/dev/null 2>&1 &
+        fi
+        ;;
+    stop)
+        pkill -f 'wolf-fi-plymouth-feed watch' >/dev/null 2>&1 || true
+        ;;
+    restart|force-reload)
+        "$0" stop
+        "$0" start
+        ;;
+    status)
+        if [ -x "$FEED" ]; then
+            printf 'init: %s\n' "$("$FEED" init 2>/dev/null || echo unknown)"
+        fi
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart|force-reload|status}" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

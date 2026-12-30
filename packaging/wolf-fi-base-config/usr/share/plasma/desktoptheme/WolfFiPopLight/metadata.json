@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "WolfFiPopLight",
+        "Name": "Wolf-Fi Pop Light",
+        "Description": "KDE Plasma theme with the Breeze structure and the Pop!_OS palette (Pop Light)",
+        "License": "LGPL-2.0-or-later",
+        "Authors": [{"Name": "Wolf-Fi OS"}],
+        "Category": ""
+    },
+    "X-Plasma-API": "5.0"
+}

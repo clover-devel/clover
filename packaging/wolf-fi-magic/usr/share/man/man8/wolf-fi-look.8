@@ -1,0 +1,32 @@
+.TH WOLF_FI-LOOK 8 "2026-12-30" "Wolf-Fi OS 27.01.9~alfa" "Wolf-Fi System Administration"
+.SH NAME
+wolf-fi-look \- apply a Wolf-Fi look live across Plasma, Trinity, OpenBox and GTK
+.SH SYNOPSIS
+.B wolf-fi-look
+\fI\,light|dark|fluent|fluent-dark|breeze|breeze-dark\/\fR
+[\fI\,--dry-run\/\fR] [\fI\,--text\/\fR]
+.br
+.B wolf-fi-look session
+\fI\,status|x11|wayland\/\fR [\fI\,--dry-run\/\fR] [\fI\,--json\/\fR]
+.SH DESCRIPTION
+Applies a Wolf-Fi theme live without logout or restart to KDE Plasma, Trinity
+Desktop, OpenBox (Polybar/Rofi/Dunst), GTK 2/3/4 applications (Sucuri, Yogurt
+and Wolf-Fi tools) and, when run as root, the TDM/LightDM login screens.
+Themes: Wolf-Fi Light, Wolf-Fi Dark, Wolf-Fi Fluent, Wolf-Fi Fluent Dark, Breeze
+and Breeze Dark.
+The
+.B session
+subcommand delegates to
+.BR wolf-fi\-session\-mode (8)
+to switch the SDDM session between Plasma X11 (default) and Wayland.
+.SH OPTIONS
+.TP
+.BR \-\-dry-run
+Show the exact actions without applying them.
+.TP
+.BR \-\-text
+Plain text output.
+.SH SEE ALSO
+.BR wolf-fi (8),
+.BR wolf-fi\-session\-mode (8),
+.BR wolf-fi\-themes (1)
