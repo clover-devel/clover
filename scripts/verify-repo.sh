@@ -2054,7 +2054,7 @@ else
     fail "clover-welcome wizard/autostart checks failed"
 fi
 if python3 packaging/clover-magic/usr/local/bin/clover-settings --dry-run >"$TMP/cfgdry" 2>&1 \
-    && for id in welcome update-check browser zram-manager swappiness-low swappiness-default firewall-enable firewall-harden apparmor-enable theme-fluent terminal; do grep -q "^$id |" "$TMP/cfgdry" || exit 1; done \
+    && for id in welcome update-check browser zram-manager swappiness-low swappiness-default firewall-enable firewall-harden apparmor-enable theme-fluent-dark terminal; do grep -q "^$id |" "$TMP/cfgdry" || exit 1; done \
     && python3 packaging/clover-magic/usr/local/bin/clover-settings --text 2>/dev/null | grep -q 'System and startup' \
     && python3 packaging/clover-magic/usr/local/bin/clover-settings --text 2>/dev/null | grep -q 'Performance and memory' \
     && grep -q 'clover-look {key}' packaging/clover-magic/usr/local/bin/clover-settings \
