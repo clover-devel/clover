@@ -160,6 +160,7 @@ def cmd_text():
         ("purge <package>", "remove package and config/data", "remover pacote e configuração/dados"),
         ("autoremove", "remove unused dependencies", "remover dependências sem uso"),
         ("clean", "clean caches / unused apps", "limpar caches / apps sem uso"),
+        ("recipes [list|install NAME]", "install curated app combos (APT metapackages/local lists)", "instalar combos prontos de apps (metapacotes APT/listas locais)"),
         ("build <URL>", "turn GitHub/GitLab release into a .deb", "transformar release GitHub/GitLab em .deb"),
         ("repos <URL>", "list GitHub/GitLab release assets", "listar arquivos da release GitHub/GitLab"),
         ("doctor", "check package sources and database", "verificar fontes e banco de pacotes"),
@@ -345,6 +346,66 @@ def cmd_action(action, args, opts):
         core.invalidate_search_cache()
     return rc
 
+def cmd_recipes(tail, opts):
+    sub = tail[0] if tail else "list"
+    if sub in ("list", "show", "ls"):
+        if sub == "show":
+            if len(tail) < 2:
+                raise YogurtError(tr("Usage: yogurt recipes show <name>", "Uso: yogurt recipes show <nome>"))
+            items = [core.recipe_info(tail[1])]
+        else:
+            items = core.list_recipes()
+        if opts.get("json"):
+            print(json.dumps({"ok": True, "action": "recipes", "recipes": items}, ensure_ascii=False, indent=2))
+            return 0
+        for item in items:
+            title = item["title_pt"] if core.tr("en", "pt") == "pt" else item["title"]
+            desc = item["desc_pt"] if core.tr("en", "pt") == "pt" else item["desc"]
+            icon = ">"
+            print(paint(f"{icon} {item['name']:<10}", BOLD, CYAN) + paint(f" {title}", BOLD))
+            print("  " + paint(desc, DIM))
+            meta = item.get("metapackage") or ""
+            pkgs = ", ".join(item.get("packages") or [])
+            if meta:
+                print("  " + paint(tr("Metapackage: ", "Metapacote: "), YELLOW) + meta)
+            if pkgs:
+                print("  " + paint(tr("Local list: ", "Lista local: "), YELLOW) + pkgs)
+        if sub != "show":
+            print()
+            print(paint(tr("Install a recipe with: yogurt recipes install <name>",
+                           "Instale uma receita com: yogurt recipes install <nome>"), DIM))
+        return 0
+    if sub in ("install", "apply", "add"):
+        names = tail[1:]
+        if not names:
+            raise YogurtError(tr("Usage: yogurt recipes install <name>...",
+                                 "Uso: yogurt recipes install <nome>..."))
+        commands = core.build_recipe_commands(names)
+        if not commands:
+            if opts.get("json"):
+                print(json.dumps({"ok": False, "action": "recipes", "error": "empty recipe"},
+                                 ensure_ascii=False))
+                return 1
+            print(paint(tr("Empty recipe.", "Receita vazia."), YELLOW))
+            return 1
+        if opts.get("json"):
+            if opts["dry_run"]:
+                print(json.dumps({"ok": True, "dry_run": True, "action": "recipes",
+                                  "recipes": names, "commands": commands}, ensure_ascii=False))
+                return 0
+            captured = []
+            rc = core.run_commands(commands, dry_run=False, echo=captured.append)
+            print(json.dumps({"ok": rc == 0, "action": "recipes", "recipes": names,
+                              "commands": commands, "exit_code": rc, "output": captured},
+                             ensure_ascii=False))
+            core.invalidate_search_cache()
+            return rc
+        rc = core.run_commands(commands, dry_run=opts["dry_run"])
+        core.invalidate_search_cache()
+        return rc
+    raise YogurtError(tr("Unknown recipes action: ", "Acao de receitas desconhecida: ") + sub)
+
+
 def cmd_build(url, opts):
     if not looks_like_repo(url):
         raise YogurtError(tr("Usage: yogurt build <github|gitlab URL|gh:owner/repo|gl:group/repo>",
@@ -428,6 +489,8 @@ def main(argv=None):
             return cmd_updates(opts)
         if action in ("update", "upgrade", "clean", "autoremove", "install", "remove", "purge"):
             return cmd_action(action, tail, opts)
+        if action in ("recipes", "recipe", "combos", "combo"):
+            return cmd_recipes(tail, opts)
         if action == "build":
             if not tail:
                 raise YogurtError(tr("Usage: yogurt build <URL>", "Uso: yogurt build <URL>"))

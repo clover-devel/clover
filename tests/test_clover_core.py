@@ -493,6 +493,97 @@ class RecoveryPhase4Tests(unittest.TestCase):
         self.assertTrue(any("rc2.d" in a or "rc*.d" in a or "fstab" in a for a in plan["actions"]))
 
 
+class UXPhase5Tests(unittest.TestCase):
+    def test_look_adaptive_day_night_and_battery(self):
+        look = REPO_ROOT / "packaging" / "clover-magic" / "usr" / "local" / "bin" / "clover-look"
+        base_env = dict(os.environ, CLOVER_LANG="en", HOME="/tmp", XDG_CONFIG_HOME="/tmp/clover-test-cfg")
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(base_env, HOME=tmp, XDG_CONFIG_HOME=str(Path(tmp) / ".config"),
+                       CLOVER_BATTERY_PERCENT="50", CLOVER_BATTERY_STATUS="Discharging")
+            proc = subprocess.run(["bash", str(look), "adaptive", "--dry-run", "--json", "--hour", "10"],
+                                  capture_output=True, text=True, env=env, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            data = json.loads(proc.stdout)
+            self.assertEqual(data["theme"], "light")
+            self.assertFalse(data["battery_saver"])
+            proc = subprocess.run(["bash", str(look), "auto", "--dry-run", "--json", "--hour", "22"],
+                                  capture_output=True, text=True, env=env, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(json.loads(proc.stdout)["theme"], "dark")
+            low = dict(env, CLOVER_BATTERY_PERCENT="10", CLOVER_BATTERY_STATUS="Discharging")
+            proc = subprocess.run(["bash", str(look), "battery", "--dry-run", "--json", "--hour", "10"],
+                                  capture_output=True, text=True, env=low, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            plan = json.loads(proc.stdout)
+            self.assertTrue(plan["battery_saver"])
+            self.assertTrue(any("Compositing" in a and "false" in a for a in plan["actions"]))
+            self.assertTrue(any("picom" in a for a in plan["actions"]))
+
+    def test_clover_keys_detection_and_openbox_apply(self):
+        tool = (REPO_ROOT / "packaging" / "clover-magic" / "usr" / "local" / "bin" / "clover-keys")
+        with tempfile.TemporaryDirectory() as tmp:
+            base_env = dict(os.environ, HOME=tmp, CLOVER_LANG="en",
+                            XDG_CONFIG_HOME=str(Path(tmp) / ".config"),
+                            XDG_DATA_HOME=str(Path(tmp) / ".local" / "share"),
+                            XDG_CURRENT_DESKTOP="KDE", PYTHONDONTWRITEBYTECODE="1")
+            proc = subprocess.run([sys.executable, str(tool), "status", "--json"],
+                                  capture_output=True, text=True, env=base_env, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            data = json.loads(proc.stdout)
+            self.assertEqual(data["de"], "plasma")
+            self.assertEqual(data["shortcut"], "Super+/")
+            (Path(tmp) / ".config" / "openbox").mkdir(parents=True)
+            rc = Path(tmp) / ".config" / "openbox" / "rc.xml"
+            rc.write_text("<openbox_config><keyboard></keyboard></openbox_config>\n", encoding="utf-8")
+            ob_env = dict(base_env, XDG_CURRENT_DESKTOP="OpenBox")
+            proc = subprocess.run([sys.executable, str(tool), "apply", "--dry-run", "--json"],
+                                  capture_output=True, text=True, env=ob_env, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            dry = json.loads(proc.stdout)
+            self.assertEqual(dry["de"], "openbox")
+            self.assertTrue(dry["dry_run"])
+            self.assertNotIn("W-slash", rc.read_text(encoding="utf-8"))
+            proc = subprocess.run([sys.executable, str(tool), "apply", "--json"],
+                                  capture_output=True, text=True, env=ob_env, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("W-slash", rc.read_text(encoding="utf-8"))
+            desktop = Path(tmp) / ".local" / "share" / "applications" / "clover-keys.desktop"
+            self.assertTrue(desktop.is_file())
+            shipped = (REPO_ROOT / "packaging" / "clover-openbox" / "etc" / "skel"
+                       / ".config" / "openbox" / "rc.xml").read_text(encoding="utf-8")
+            self.assertIn('key="W-slash"', shipped)
+            for de in ("Trinity", "TDE"):
+                env = dict(base_env, XDG_CURRENT_DESKTOP=de)
+                proc = subprocess.run([sys.executable, str(tool), "--json"], capture_output=True,
+                                      text=True, env=env, check=False)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertEqual(json.loads(proc.stdout)["de"], "trinity")
+
+    def test_yogurt_recipes_metapackages_and_lists(self):
+        cli = REPO_ROOT / "packaging" / "yogurt" / "usr" / "local" / "bin" / "yogurt"
+        env = dict(os.environ, CLOVER_LANG="en", PYTHONDONTWRITEBYTECODE="1")
+        proc = subprocess.run([sys.executable, str(cli), "--dry-run", "--json", "recipes", "list"],
+                              capture_output=True, text=True, env=env, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)
+        names = [item["name"] for item in data["recipes"]]
+        self.assertIn("gaming", names)
+        self.assertIn("developer", names)
+        proc = subprocess.run([sys.executable, str(cli), "--dry-run", "--json",
+                               "recipes", "install", "gaming"],
+                              capture_output=True, text=True, env=env, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        plan = json.loads(proc.stdout)
+        cmd_text = " ".join(plan["commands"][0][0])
+        self.assertIn("apt-get install -y clover-gaming", cmd_text)
+        self.assertIn("winetricks", cmd_text)
+        proc = subprocess.run([sys.executable, str(cli), "--dry-run", "recipes", "install", "student"],
+                              capture_output=True, text=True, env=env, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("apt-get install -y", proc.stdout)
+        self.assertIn("libreoffice-writer", proc.stdout)
+
+
 class BootThemeTests(unittest.TestCase):
     """GRUB (EndeavourOS layout + Coast of Emerald + Clover logo) and Plymouth."""
 

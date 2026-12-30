@@ -115,6 +115,135 @@ RECOMMENDED = (
     "steam", "audacity", "transmission-gtk", "okular", "ark", "htop",
 )
 
+RECIPES = {
+    "student": {
+        "title": "Student",
+        "title_pt": "Estudante",
+        "desc": "Study, notes, PDF/OCR and programming basics (local APT package list).",
+        "desc_pt": "Estudos, anotacoes, PDF/OCR e programacao basica (lista local de pacotes APT).",
+        "metapackage": "",
+        "packages": [
+            "libreoffice-writer", "libreoffice-calc", "libreoffice-impress",
+            "libreoffice-gtk3", "libreoffice-l10n-pt-br",
+            "fonts-crosextra-carlito", "fonts-crosextra-caladea", "fonts-liberation",
+            "zotero", "anki", "pdfarranger", "qpdf", "ocrmypdf", "tesseract-ocr",
+            "tesseract-ocr-eng", "tesseract-ocr-por", "poppler-utils",
+            "git", "python3", "python3-pip", "python3-venv", "fish",
+        ],
+    },
+    "office": {
+        "title": "Office",
+        "title_pt": "Escritorio",
+        "desc": "Office suite, passwords, money and documents (local APT package list).",
+        "desc_pt": "Suite de escritorio, senhas, financas e documentos (lista local de pacotes APT).",
+        "metapackage": "",
+        "packages": [
+            "libreoffice-writer", "libreoffice-calc", "libreoffice-impress",
+            "libreoffice-draw", "libreoffice-gtk3", "libreoffice-l10n-pt-br",
+            "fonts-crosextra-carlito", "fonts-crosextra-caladea", "fonts-liberation",
+            "homebank", "keepassxc", "pdfarranger", "qpdf", "ocrmypdf",
+            "tesseract-ocr", "tesseract-ocr-eng", "tesseract-ocr-por",
+            "poppler-utils", "simple-scan",
+        ],
+    },
+    "developer": {
+        "title": "Developer",
+        "title_pt": "Desenvolvedor",
+        "desc": "Clover development kit via the clover-devel APT metapackage.",
+        "desc_pt": "Kit de desenvolvimento do Clover pelo metapacote APT clover-devel.",
+        "metapackage": "clover-devel",
+        "packages": ["git", "build-essential"],
+    },
+    "gaming": {
+        "title": "Gaming",
+        "title_pt": "Jogos",
+        "desc": "Clover gaming metapackage plus Wine, GameMode and Vulkan tools.",
+        "desc_pt": "Metapacote de jogos do Clover com Wine, GameMode e Vulkan.",
+        "metapackage": "clover-gaming",
+        "packages": ["wine", "winetricks", "gamemode", "mesa-vulkan-drivers",
+                     "vulkan-tools", "joystick"],
+    },
+    "multimedia": {
+        "title": "Multimedia",
+        "title_pt": "Multimidia",
+        "desc": "Clover multimedia metapackage plus common audio/video apps.",
+        "desc_pt": "Metapacote de multimidia do Clover com apps de audio/video.",
+        "metapackage": "clover-multimedia",
+        "packages": ["vlc", "ffmpeg", "audacity", "obs-studio", "mpv"],
+    },
+    "design": {
+        "title": "Design",
+        "title_pt": "Design",
+        "desc": "Clover design metapackage plus GIMP, Inkscape, Krita and Blender.",
+        "desc_pt": "Metapacote de design do Clover com GIMP, Inkscape, Krita e Blender.",
+        "metapackage": "clover-design",
+        "packages": ["gimp", "inkscape", "krita", "blender"],
+    },
+    "privacy": {
+        "title": "Privacy",
+        "title_pt": "Privacidade",
+        "desc": "Passwords, VPN/encryption and sandboxed browsers (local APT list).",
+        "desc_pt": "Senhas, VPN/criptografia e navegadores isolados (lista local APT).",
+        "metapackage": "",
+        "packages": ["keepassxc", "tor", "torbrowser-launcher", "veracrypt",
+                     "firejail", "gufw"],
+    },
+    "server": {
+        "title": "Server basics",
+        "title_pt": "Base de servidor",
+        "desc": "Clover Server metapackage with SSH, fail2ban and UFW.",
+        "desc_pt": "Metapacote Clover Server com SSH, fail2ban e UFW.",
+        "metapackage": "clover-server",
+        "packages": ["openssh-server", "fail2ban", "ufw"],
+    },
+}
+
+
+def list_recipes() -> list:
+    return [
+        {"name": name, "title": data["title"], "title_pt": data["title_pt"],
+         "desc": data["desc"], "desc_pt": data["desc_pt"],
+         "metapackage": data.get("metapackage", ""),
+         "packages": list(data.get("packages", [])),
+         "all_packages": ([data["metapackage"]] if data.get("metapackage") else []) +
+                         list(data.get("packages", []))}
+        for name, data in RECIPES.items()
+    ]
+
+
+def recipe_info(name: str) -> dict:
+    validate_name(name, "recipe")
+    if name not in RECIPES:
+        raise YogurtError(tr("Unknown recipe: ", "Receita desconhecida: ") + name +
+                          " (use: " + ", ".join(RECIPES) + ")")
+    data = RECIPES[name]
+    return {
+        "name": name,
+        "title": data["title"],
+        "title_pt": data["title_pt"],
+        "desc": data["desc"],
+        "desc_pt": data["desc_pt"],
+        "metapackage": data.get("metapackage", ""),
+        "packages": list(data.get("packages", [])),
+        "all_packages": ([data["metapackage"]] if data.get("metapackage") else []) +
+                        list(data.get("packages", [])),
+    }
+
+
+def build_recipe_commands(names: list) -> list:
+    """Return APT install commands for recipes (metapackages + local lists)."""
+    packages = []
+    for name in names:
+        info = recipe_info(name)
+        for pkg in info["all_packages"]:
+            if pkg not in packages:
+                packages.append(pkg)
+    if not packages:
+        return []
+    backend = BACKENDS["apt"]
+    return [backend.action_command("install", packages)]
+
+
 CATEGORIES = (
     ("all", "All", "Todas", "package-x-generic"),
     ("office", "Office", "Escritório", "applications-office"),

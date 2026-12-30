@@ -106,6 +106,9 @@
     <keybind key="Print">
       <action name="Execute"><command>scrot $HOME/Pictures/screenshot-%Y%m%d-%H%M%S.png</command></action>
     </keybind>
+    <keybind key="W-slash">
+      <action name="Execute"><command>/usr/local/bin/clover-keys --popup</command></action>
+    </keybind>
     <keybind key="W-S-r">
       <action name="Reconfigure"/>
     </keybind>

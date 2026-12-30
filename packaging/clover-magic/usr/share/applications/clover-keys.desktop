@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Clover Keys
+Name[pt_BR]=Atalhos do Clover
+Comment=Clover keyboard shortcuts
+Comment[pt_BR]=Atalhos de teclado do Clover
+Exec=/usr/local/bin/clover-keys --popup
+Icon=input-keyboard
+Terminal=false
+Categories=Utility;

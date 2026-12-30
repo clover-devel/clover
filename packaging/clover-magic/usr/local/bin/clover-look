@@ -40,6 +40,25 @@ if [ "${1:-}" = "session" ] || [ "${1:-}" = "x11" ] || [ "${1:-}" = "wayland" ];
     fi
 fi
 
+# Adaptive time-of-day look and extreme battery saving (<20%): delegates to
+# the clover-look-adaptive helper (light by day, dark at night).
+if [ "${1:-}" = "adaptive" ] || [ "${1:-}" = "auto" ] || [ "${1:-}" = "battery" ] || [ "${1:-}" = "save" ]; then
+    shift
+    LOOK_ADAPTIVE="$(command -v clover-look-adaptive 2>/dev/null || true)"
+    if [ -z "$LOOK_ADAPTIVE" ]; then
+        LOOK_SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+        for cand in "$LOOK_SELF_DIR/../../../../clover-core/usr/local/bin/clover-look-adaptive" \
+                    /usr/lib/clover/clover-look-adaptive /usr/local/bin/clover-look-adaptive; do
+            if [ -x "$cand" ]; then LOOK_ADAPTIVE="$cand"; break; fi
+        done
+    fi
+    if [ -n "$LOOK_ADAPTIVE" ]; then
+        exec "$LOOK_ADAPTIVE" "$@"
+    fi
+    echo "clover-look: clover-look-adaptive helper not installed" >&2
+    exit 127
+fi
+
 lang_is_pt() {
     local cfg="${XDG_CONFIG_HOME:-${HOME:-/tmp}/.config}/clover/language"
     local lang="${CLOVER_LANG:-}" name value
@@ -106,6 +125,7 @@ if [ -z "$MODE" ] || [ "$MODE" = "help" ]; then
         echo "  breeze | breeze-dark    Breeze Light / Breeze Dark"
         echo "  fluent | fluent-dark    Clover Fluent / Dark (Fluent KDE, Aurorae, icones e GTK com cores Breath)"
         echo "  session x11|wayland     Alterna a sessao do SDDM (X11 padrao; Wayland opcional)"
+        echo "  adaptive|auto|battery   Visual por horario (claro de dia, escuro a noite) e economia extrema <20% de bateria"
         echo "  Aplica em Plasma, Trinity, OpenBox, GTK 2/3/4 (Sucuri, Yogurt e ferramentas) e login (root)"
     else
         echo "clover-look - Clover GNU/Linux look (Clover Light/Dark and Breeze), live"
@@ -116,6 +136,7 @@ if [ -z "$MODE" ] || [ "$MODE" = "help" ]; then
         echo "  breeze | breeze-dark    Breeze Light / Breeze Dark"
         echo "  fluent | fluent-dark    Clover Fluent / Dark (Fluent KDE, Aurorae, icons and GTK with Breath colours)"
         echo "  session x11|wayland     Switch the SDDM session (X11 default; Wayland optional)"
+        echo "  adaptive|auto|battery   Time-of-day look (light by day, dark at night) and extreme battery saving <20%"
         echo "  Applies to Plasma, Trinity, OpenBox, GTK 2/3/4 (Sucuri, Yogurt and tools) and login (root)"
     fi
     exit 0
