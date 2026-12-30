@@ -1,0 +1,56 @@
+.TH YOGURT 1 "2026-12-30" "Clover GNU/Linux 26.12.36" "Clover User Commands"
+.SH NAME
+yogurt \- unified package manager (APT, Flatpak, Homebrew, AM, AppImage)
+.SH SYNOPSIS
+.B yogurt
+[\fI\,--dry-run\/\fR] [\fI\,--json\/\fR] \fI\,command\/\fR [\fI\,arguments\/\fR]
+.SH DESCRIPTION
+Unified package manager for Clover GNU/Linux with one interface for APT/dpkg,
+Flatpak, Homebrew/Linuxbrew and AM AppImages. It can also turn compatible
+GitHub/GitLab releases with Linux binaries into
+.B .deb
+packages.
+.SH COMMANDS
+.TP
+.B search \fIterm\fR
+Search packages across the available sources.
+.TP
+.B info \fIpackage\fR
+Show package details.
+.TP
+.BR list ", " updates
+List installed packages or available upgrades.
+.TP
+.BR install ", " remove ", " purge ", " update ", " upgrade ", " autoremove ", " clean
+Run the package action across sources (use \fBsource:package\fR to select one).
+.TP
+.B build \fIURL\fR
+Build a .deb from a GitHub/GitLab release.
+.TP
+.B repos \fIURL\fR
+List compatible release assets for a repository.
+.TP
+.B doctor
+Check the package manager health.
+.SH OPTIONS
+.TP
+.BR \-\-dry-run
+Print the exact commands without running them.
+.TP
+.BR \-\-json
+Structured JSON output for GUIs and scripts.
+.TP
+.BR \-\-source \fIsource\fR
+Restrict to apt, flatpak, brew, am or appimage.
+.TP
+.BR \-\-text
+Show help and command summary.
+.SH EXAMPLES
+.B yogurt search firefox
+.br
+.B yogurt --dry-run install apt:jq
+.br
+.B yogurt --json updates
+.SH SEE ALSO
+.BR clover (8),
+.BR yogurt-gui (1)

@@ -1,0 +1,60 @@
+.TH CLOVER-SESSION-MODE 8 "2026-12-30" "Clover GNU/Linux 26.12.36" "Clover System Administration"
+.SH NAME
+clover-session-mode \- reversible Plasma X11 / Wayland switch for SDDM
+.SH SYNOPSIS
+.B clover-session-mode
+[\fI\,status|x11|wayland\/\fR] [\fI\,--dry-run\/\fR] [\fI\,--json\/\fR]
+.SH DESCRIPTION
+Clover boots SDDM with the Plasma X11 session
+.RB ( plasmax11.desktop )
+by default and with
+.B kwin-x11
+installed. Wayland session files shipped by
+.B plasma-workspace
+are hidden from SDDM by moving each
+.I /usr/share/wayland-sessions/*.desktop
+to
+.IR *.clover-disabled
+through
+.BR dpkg-divert .
+This keeps APT upgrades of plasma-workspace consistent, because the diversion
+is recorded by dpkg.
+.PP
+.B clover-session-mode wayland
+removes the diversion (restoring the sessions) and points the SDDM session to
+the Plasma Wayland entry. Running
+.B clover-session-mode x11
+hides them again. Both directions are reversible and can be previewed with
+.BR \-\-dry-run .
+.SH COMMANDS
+.TP
+.B status
+Show the current mode, the number of visible and hidden Wayland sessions and
+the SDDM session line.
+.TP
+.B x11
+Hide Wayland sessions and set
+.IR Session=plasmax11.desktop .
+.TP
+.B wayland
+Restore Wayland sessions and set the SDDM session to the first Wayland entry.
+.SH OPTIONS
+.TP
+.BR \-\-dry-run
+Print the planned actions without changing files.
+.TP
+.BR \-\-json
+Print one JSON object.
+.TP
+.BR \-\-help
+Show usage.
+.SH ENVIRONMENT
+.TP
+.I CLOVER_ROOT
+Sandbox root for tests (uses plain file moves, no dpkg-divert).
+.SH EXIT STATUS
+0 on success, 2 on usage error, 4 when root is required.
+.SH SEE ALSO
+.BR clover (8),
+.BR clover\-look (8),
+.BR clover\-desktop\-sync (8)

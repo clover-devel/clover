@@ -34,6 +34,32 @@ clover_load_edition() {
     set -a
     . "$env_file"
     set +a
+    # Declarative layers (config/layers/): compose CLOVER_LAYERS into a
+    # package list for this build. A fix in a shared layer (00-base-core,
+    # 10-kernel-*, 20-de-*) reaches every edition automatically. The legacy
+    # config/packages*.list stays as fallback and is kept in sync by
+    # scripts/compose-edition.sh --check-all.
+    if [ -n "${CLOVER_LAYERS:-}" ] && [ -d "$root/config/layers" ]; then
+        local _layer _lf _layers_ok=1 _out
+        local _files=()
+        for _layer in $CLOVER_LAYERS; do
+            _lf="$root/config/layers/$_layer/packages.list"
+            if [ ! -f "$_lf" ]; then
+                _layers_ok=0
+                break
+            fi
+            _files+=("$_lf")
+        done
+        if [ "$_layers_ok" -eq 1 ] && [ "${#_files[@]}" -gt 0 ]; then
+            _out="${CLOVER_WORK:-${TMPDIR:-/tmp}}/clover-edition-${ed}.list"
+            mkdir -p "$(dirname "$_out")" 2>/dev/null || true
+            if awk '{ sub(/#.*/, ""); if (NF) { p = $1; if (!(p in seen)) { seen[p] = 1; print p } } }' \
+                "${_files[@]}" > "$_out.tmp" 2>/dev/null; then
+                mv -f "$_out.tmp" "$_out"
+                CLOVER_PACKAGES_LIST="$_out"
+            fi
+        fi
+    fi
     if [ -z "${CLOVER_DESKTOP_ENV:-}" ]; then
         case "$CLOVER_EDITION" in
             desktop|summit) CLOVER_DESKTOP_ENV="kde" ;;

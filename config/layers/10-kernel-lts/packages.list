@@ -1,0 +1,7 @@
+# Layer 10-kernel-lts - conservative LTS kernel only (Summit/Server/Netinstall)
+# Uses the LTS kernel from the Devuan Excalibur base archive, no backports kernel.
+
+linux-image-amd64
+linux-headers-amd64
+initramfs-tools
+zstd

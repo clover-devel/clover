@@ -12,6 +12,22 @@
 # ---------------------------------------------------------------------------
 set -u
 
+# Session mode switch (X11 default, Wayland optional): delegate to the
+# reversible helper so clover-desktop-sync can also flip the SDDM session.
+case "${1:-}" in
+    --session|session)
+        shift
+        if command -v clover >/dev/null 2>&1; then
+            exec clover session "$@"
+        elif [ -x /usr/lib/clover/clover-session-mode ]; then
+            exec /usr/lib/clover/clover-session-mode "$@"
+        else
+            echo "clover-desktop-sync: clover-session-mode not installed" >&2
+            exit 127
+        fi
+        ;;
+esac
+
 LIVE=0
 if [ "${CLOVER_FORCE_LIVE:-0}" = "1" ]; then
     LIVE=1

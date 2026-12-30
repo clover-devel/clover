@@ -43,6 +43,22 @@ import subprocess
 from pathlib import Path
 
 
+def _load_clover_core():
+    """Make the shared clover_core package importable (installed or repo)."""
+    here = Path(__file__).resolve()
+    candidates = [Path("/usr/lib/clover")]
+    for parent in here.parents:
+        candidates.append(parent / "usr" / "lib" / "clover")
+        candidates.append(parent / "packaging" / "clover-core" / "usr" / "lib" / "clover")
+    for cand in candidates:
+        if (cand / "clover_core" / "__init__.py").is_file():
+            path = str(cand)
+            if path not in sys.path:
+                sys.path.insert(0, path)
+            return True
+    return False
+
+
 def _load_clover_ui():
     """Make the shared clover-ui module importable (installed or in the repo)."""
     here = Path(__file__).resolve()
@@ -59,10 +75,15 @@ def _load_clover_ui():
 
 
 _load_clover_ui()
+_load_clover_core()
 try:
     import clover_ui
 except Exception:  # pragma: no cover - clover-ui is a hard dependency
     clover_ui = None
+try:
+    from clover_core import actions as clover_actions_schema
+except Exception:  # pragma: no cover - clover-core is optional at runtime
+    clover_actions_schema = None
 
 APP_NAME = "Sucuri"
 APP_VERSION = "26.12.36"
@@ -1365,6 +1386,18 @@ def load_external_actions():
                 data = json.loads(pack.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue
+            # Schema validation (clover_core.actions): a broken pack is skipped
+            # as a whole so the Sucuri always opens. Top-level object packs
+            # with {"schema": 1, "actions": [...]} are accepted too.
+            if clover_actions_schema is not None:
+                errors = clover_actions_schema.validate_action_pack(
+                    data, str(pack), categories=sorted(valid_cats))
+                if errors:
+                    continue
+                if isinstance(data, dict):
+                    data = data.get("actions", [])
+            if isinstance(data, dict):
+                data = data.get("actions", [])
             if not isinstance(data, list):
                 continue
             for raw in data:

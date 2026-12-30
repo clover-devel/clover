@@ -14,6 +14,13 @@ if [ "$1" = "configure" ]; then
     # Correções de permissões (sudoers precisa ser 0440).
     [ -f /etc/sudoers.d/clover-live ] && chmod 0440 /etc/sudoers.d/clover-live || true
 
+    # Session mode: Plasma X11 is the default; Wayland can be enabled and
+    # disabled reversibly with: clover session x11|wayland
+    mkdir -p /etc/clover 2>/dev/null || true
+    if [ ! -s /etc/clover/session-mode ]; then
+        printf 'x11\n' > /etc/clover/session-mode 2>/dev/null || true
+    fi
+
     # machine-id válido: elogind e D-Bus não iniciam com /etc/machine-id vazio.
     if [ ! -s /etc/machine-id ]; then
         if [ -s /var/lib/dbus/machine-id ]; then

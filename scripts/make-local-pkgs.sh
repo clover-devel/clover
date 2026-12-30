@@ -49,6 +49,9 @@ for pkgdir in "$REPO_ROOT"/packaging/*/; do
     done
     [ -d "$stage/usr/local/bin" ] && find "$stage/usr/local/bin" -type f -exec chmod 0755 {} +
     [ -d "$stage/etc/init.d" ] && find "$stage/etc/init.d" -type f -exec chmod 0755 {} +
+    [ -d "$stage/etc/sv" ] && find "$stage/etc/sv" -type f -exec chmod 0755 {} +
+    [ -d "$stage/etc/initramfs-tools/scripts" ] && find "$stage/etc/initramfs-tools/scripts" -type f -exec chmod 0755 {} +
+    [ -d "$stage/etc/initramfs-tools/hooks" ] && find "$stage/etc/initramfs-tools/hooks" -type f -exec chmod 0755 {} +
     [ -d "$stage/usr/lib/clover" ] && find "$stage/usr/lib/clover" -type f -exec chmod 0755 {} +
     [ -d "$stage/usr/lib/live/config" ] && find "$stage/usr/lib/live/config" -type f -exec chmod 0755 {} +
     [ -d "$stage/opt/am" ] && find "$stage/opt/am" -type f -exec chmod 0755 {} +

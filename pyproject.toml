@@ -1,0 +1,23 @@
+[project]
+name = "clover-core"
+version = "26.12.36"
+description = "Clover GNU/Linux shared library, unified CLI and test suite"
+requires-python = ">=3.9"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+extend-exclude = ["packaging/*/usr/share", "site", "docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]
+
+[tool.flake8]
+max-line-length = 120
+exclude = [".git", "packaging/*/usr/share", "site"]

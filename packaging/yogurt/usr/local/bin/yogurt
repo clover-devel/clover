@@ -36,6 +36,7 @@ Usage:
   yogurt --text                   show help and commands
   yogurt --version
 """
+import json
 import os
 import sys
 from pathlib import Path
@@ -87,6 +88,7 @@ def parse_options(argv):
         "output": None,
         "arch": None,
         "no_color": False,
+        "json": False,
     }
     rest = []
     i = 0
@@ -113,6 +115,8 @@ def parse_options(argv):
             opts["arch"] = arg.split("=", 1)[1]
         elif arg == "--no-color":
             opts["no_color"] = True
+        elif arg == "--json":
+            opts["json"] = True
         elif arg in ("--yes", "-y"):
             pass
         elif arg in ("-h", "--help"):
@@ -201,8 +205,21 @@ def print_rows(rows, show_source=True):
     return 0
 
 
+def _pkg_dict(p):
+    return {
+        "source": getattr(p, "source", ""),
+        "name": getattr(p, "name", ""),
+        "version": getattr(p, "version", "") or "",
+        "installed": bool(getattr(p, "installed", False)),
+        "summary": getattr(p, "summary", "") or "",
+    }
+
+
 def cmd_search(terms, opts):
     rows = core.search_packages(terms, opts["sources"] or None)
+    if opts.get("json"):
+        print(json.dumps({"ok": True, "action": "search", "results": [_pkg_dict(p) for p in rows]}, ensure_ascii=False))
+        return 0
     return print_rows(rows)
 
 
@@ -210,10 +227,13 @@ def _label(text):
     return paint(text, BOLD, CYAN) + paint(": ", DIM)
 
 
-def cmd_info(ref):
+def cmd_info(ref, opts=None):
     if looks_like_repo(ref):
         return cmd_repos(ref)
     data = core.info_package(ref)
+    if opts and opts.get("json"):
+        print(json.dumps({"ok": True, "action": "info", "result": data}, ensure_ascii=False, default=str))
+        return 0
     src = data.get('source', '?')
     print(_label(tr('Source', 'Fonte')) + paint(src, SOURCE_COLORS.get(src, CYAN), BOLD) +
           paint(f" ({core.SOURCE_LABELS.get(src, '')})", DIM))
@@ -235,6 +255,9 @@ def cmd_info(ref):
 
 def cmd_updates(opts):
     rows = core.list_upgradable(opts["sources"] or None)
+    if opts.get("json"):
+        print(json.dumps({"ok": True, "action": "updates", "results": [_pkg_dict(p) for p in rows]}, ensure_ascii=False))
+        return 0
     if not rows:
         print(paint(tr("Everything is up to date.", "Tudo está atualizado."), GREEN))
         return 0
@@ -245,6 +268,9 @@ def cmd_updates(opts):
 
 def cmd_list(opts):
     rows = core.list_installed(opts["sources"] or None)
+    if opts.get("json"):
+        print(json.dumps({"ok": True, "action": "list", "results": [_pkg_dict(p) for p in rows]}, ensure_ascii=False))
+        return 0
     if not rows:
         print(paint(tr("No installed packages found.", "Nenhum pacote instalado encontrado."), YELLOW))
         return 0
@@ -298,8 +324,22 @@ def cmd_action(action, args, opts):
     else:
         raise YogurtError("Unknown action: " + action)
     if not commands:
+        if opts.get("json"):
+            print(json.dumps({"ok": False, "action": action, "error": "no package source available"}, ensure_ascii=False))
+            return 1
         print(paint(tr("No package source is available for this action.", "Nenhuma fonte de pacotes disponível para esta ação."), YELLOW))
         return 1
+    if opts.get("json"):
+        if opts["dry_run"]:
+            print(json.dumps({"ok": True, "dry_run": True, "action": action, "commands": commands}, ensure_ascii=False))
+            return 0
+        captured = []
+        rc = core.run_commands(commands, dry_run=False, echo=captured.append)
+        print(json.dumps({"ok": rc == 0, "action": action, "commands": commands,
+                          "exit_code": rc, "output": captured}, ensure_ascii=False))
+        if action in ("install", "remove", "purge", "upgrade", "update"):
+            core.invalidate_search_cache()
+        return rc
     rc = core.run_commands(commands, dry_run=opts["dry_run"])
     if action in ("install", "remove", "purge", "upgrade", "update"):
         core.invalidate_search_cache()
@@ -377,7 +417,7 @@ def main(argv=None):
         if action == "info":
             if not tail:
                 raise YogurtError(tr("Usage: yogurt info <package>", "Uso: yogurt info <pacote>"))
-            return cmd_info(tail[0])
+            return cmd_info(tail[0], opts)
         if action in ("list", "list-installed"):
             if tail and not opts["sources"] and tail[0] in core.SOURCES:
                 opts["sources"] = [tail[0]]

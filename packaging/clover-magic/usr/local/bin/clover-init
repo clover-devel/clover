@@ -150,6 +150,7 @@ case "$CMD" in
             echo "apt-get update && apt-get install -y $PKG"
             if [ "$TARGET" = "runit" ]; then
                 echo "mkdir -p /etc/service"
+                echo "[ -x /etc/sv/clover-plymouth-status/run ] && ln -sfn /etc/sv/clover-plymouth-status /etc/service/clover-plymouth-status  # Clover Plymouth status" 
                 echo "# runit-init conflicts with sysvinit-core; clover-init set sysvinit restores SysVinit"
                 echo "# runit supervision: sv status /etc/service/* (create links in /etc/service from /etc/sv or /etc/init.d)"
             else
@@ -192,6 +193,10 @@ case "$CMD" in
         fi
         if [ "$TARGET" = "runit" ]; then
             mkdir -p /etc/service
+            # Clover Plymouth theme: supervise the status feeder if installed.
+            if [ -x /etc/sv/clover-plymouth-status/run ]; then
+                ln -sfn /etc/sv/clover-plymouth-status /etc/service/clover-plymouth-status 2>/dev/null || true
+            fi
             if ! command -v sv >/dev/null 2>&1; then
                 apt-get install -y --no-install-recommends runit >/dev/null 2>&1 || true
             fi

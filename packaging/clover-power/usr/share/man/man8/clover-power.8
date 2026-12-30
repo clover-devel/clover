@@ -1,0 +1,36 @@
+.TH CLOVER-POWER 8 "2026-12-30" "Clover GNU/Linux 26.12.36" "Clover System Administration"
+.SH NAME
+clover-power \- power profiles for power-profiles-daemon under SysVinit
+.SH SYNOPSIS
+.B clover-power
+[\fI\,status|list|set balanced|power-saver|performance|thermal on|off|status\/\fR]
+[\fI\,--dry-run\/\fR] [\fI\,--text\/\fR]
+.SH DESCRIPTION
+Front-end for power-profiles-daemon without systemd. KDE PowerDevil and the
+Power settings use the same daemon through D-Bus. The SysVinit service is
+installed by the clover-power package.
+.SH COMMANDS
+.TP
+.B status
+Show daemon state, current profile, available profiles and thermal mode.
+.TP
+.B list
+List the available profiles.
+.TP
+.B set
+Set the profile (balanced, power-saver or performance).
+.TP
+.B thermal
+Forward the request to
+.BR clover\-thermal (8).
+.SH OPTIONS
+.TP
+.BR \-\-dry-run
+Show the exact command without changing anything.
+.TP
+.BR \-\-text
+Plain text output.
+.SH SEE ALSO
+.BR clover (8),
+.BR clover\-thermal (8),
+.BR powerprofilesctl (1)

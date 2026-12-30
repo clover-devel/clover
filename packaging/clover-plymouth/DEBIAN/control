@@ -1,0 +1,16 @@
+Package: clover-plymouth
+Version: 26.12.36
+Architecture: all
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 1
+Depends: plymouth, initramfs-tools
+Recommends: clover-base-config
+Section: admin
+Priority: optional
+Description: Clover GNU/Linux Plymouth boot theme (logo + SysVinit/runit commands)
+ Boot splash theme for Clover GNU/Linux based on the biglinux Plymouth theme
+ (animated-boot.script, MIT). Shows the Clover logo, the animation frames and
+ the live boot commands of the active init: SysVinit init scripts
+ (/etc/rcS.d, /etc/rc2.d -> "sysvinit: running /etc/init.d/<service> start")
+ or runit services (/etc/service -> "runit: sv status /etc/service/<service>").
+ No systemd dependency; works with SysVinit (default) and runit.

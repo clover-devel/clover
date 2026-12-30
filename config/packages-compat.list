@@ -1,0 +1,14 @@
+# Clover GNU/Linux - Ecosystem compatibility layer (optional packages)
+# ---------------------------------------------------------------------------
+# elogind and libpam-elogind are already part of the main package lists on
+# every edition (session, power and polkit without systemd).
+#
+# Modern apps, Flatpak and rootless containers expect the standalone
+# tmpfiles/sysusers binaries without pulling systemd as PID 1. They are
+# optional: 02-chroot-setup.sh installs each package only when the configured
+# Devuan/Clover archive offers it (apt-cache show), so a mirror without them
+# never breaks the ISO build. Check the state with: clover compat status
+elogind
+libpam-elogind
+systemd-standalone-tmpfiles
+systemd-standalone-sysusers
