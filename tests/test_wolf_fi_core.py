@@ -632,6 +632,15 @@ class BootThemeTests(unittest.TestCase):
         self.assertIn('text = "Wolf-Fi OS"', theme)
         self.assertIn('selected_item_pixmap_style = "select_*.png"', theme)
         self.assertIn('font = "Unifont Regular 16"', theme)
+        # Layout: small centered logo above a centered menu (fixed pixel size).
+        self.assertIn('left = 50%-48', theme)
+        self.assertIn('top = 10%', theme)
+        self.assertIn('width = 96', theme)
+        self.assertIn('height = 96', theme)
+        self.assertIn('left = 50%-260', theme)
+        self.assertIn('width = 520', theme)
+        self.assertNotIn('left = 50%-50', theme)
+        self.assertNotIn('left = 50%-240', theme)
         for bad in ("Bamboo", "Breath", "Alfredo", "zilla"):
             self.assertNotIn(bad, theme)
         for side in ("c", "n", "s", "e", "w", "nw", "ne", "sw", "se"):
