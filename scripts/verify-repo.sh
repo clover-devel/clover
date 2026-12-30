@@ -319,6 +319,11 @@ for icon_theme in Pop-Extended Pop-Extended-dark Pop-Extended-light; do
 done
 grep -q '^Inherits=.*Pop.*hicolor' "$SHARE/icons/Pop-Extended/index.theme" \
     && ok "Pop-Extended inherits Pop/Papirus/breeze/hicolor fallbacks" || fail "Pop-Extended Inherits invalid"
+grep -q '^Inherits=Pop,Papirus,breeze-dark,hicolor$' "$SHARE/icons/Pop-Extended-dark/index.theme" \
+    && [ -f "$SHARE/icons/Pop-Extended-dark/symbolic/apps/kdeconnect-symbolic.svg" ] \
+    && [ -f "$SHARE/icons/Pop-Extended-dark/symbolic/apps/org.kde.plasma.clipboard.svg" ] \
+    && ok "Pop-Extended-dark inherits breeze-dark and has KDE tray symbolic icons (light on dark panel)" \
+    || fail "Pop-Extended-dark lacks breeze-dark inheritance or KDE symbolic icons"
 [ ! -e "$SHARE/icons/hicolor/scalable/apps/wolf-fi-logo.svg" ] \
     && [ ! -e "$SHARE/icons/hicolor/scalable/apps/wolf-fi-doctor.svg" ] \
     && ok "no broken/embedded SVG icons in hicolor (PNG only)" || fail "broken SVG icons still present"
