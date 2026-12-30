@@ -34,7 +34,7 @@ O Wolf-Fi tem um repositório APT próprio, assinado, publicado no GitHub Pages:
 ## Assinatura
 
 - Chave: **Wolf-Fi Archive Signing Key** (`wolf-fi-archive@users.noreply.github.com`), RSA 4096, validade de 5 anos.
-- Fingerprint público: `3AA0EACA866D31DE4ED14FD6C786C78AF852238B`.
+- Fingerprint público: `813EAF7A3BDFEB89D292195E736E007546F23AFE`.
 - Chave pública no git: `repo/wolf-fi-archive-keyring.gpg` (e no pacote `wolf-fi-archive-keyring`).
 - Chave privada: só no secret `WOLF_FI_GPG_PRIVATE_KEY` do GitHub Actions, nunca no git.
 - Arquivos gerados: `Release`, `InRelease` (clearsign) e `Release.gpg` (assinatura destacada), com SHA256.
