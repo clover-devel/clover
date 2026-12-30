@@ -27,4 +27,4 @@ Os créditos também aparecem no site oficial e na janela **Sobre o Clover** da 
 ## Temas de inicialização
 
 - Tema GRUB do Clover: layout e slices de seleção/caixa de terminal adaptados do [tema GRUB do EndeavourOS](https://github.com/EndeavourOS-archive/grub2-theme-endeavouros) (GPL-3.0), com wallpaper Coast of Emerald, logo Clover e fontes Zilla Slab. Licença original em `packaging/clover-base-config/boot/grub/themes/clover/LICENSE-endeavouros`.
-- Tema Plymouth do Clover: baseado no [tema Plymouth do BigLinux](https://github.com/biglinux/plymouth-theme-biglinux) (MIT), com logo Clover e log dos comandos do SysVinit ou runit. Licença original em `packaging/clover-plymouth/usr/share/licenses/clover-plymouth/LICENSE-biglinux`.
+- Tema Plymouth do Clover: tema original do Clover, com logo Clover, fundo Coast of Emerald e log dos comandos do SysVinit ou runit. Usa só o logo do Clover e texto desenhado pelo Plymouth.

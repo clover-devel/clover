@@ -1,51 +1,48 @@
-# Clover GNU/Linux - Plymouth theme script
-# Based on the biglinux theme animated-boot.script (MIT, see LICENSE-biglinux).
-# Changes for Clover: Clover logo, Coast of Emerald dark backdrop, and a status
-# log fed by clover-plymouth-feed (shows "sysvinit: ..." or "runit: ..." commands).
+# Clover GNU/Linux - original Plymouth theme script
+# Uses only the Clover logo and text drawn by the Plymout script plugin.
+# No third-party logos, animation frames or image assets are included.
 
-# Background: Coast of Emerald dark blue/emerald tones.
+# Background: Coast of Emerald dark blue/emerald gradient.
 Window.SetBackgroundTopColor (0.04, 0.09, 0.13);
 Window.SetBackgroundBottomColor (0.02, 0.05, 0.08);
 
-# Loading images for both animations (biglinux frames, images/ directory).
-intro_total = 110;
-for (i = 1; i <= intro_total; i++) {
-    intro_animation[i] = Image("images/progress-" + i + ".png");
-}
-loop_frames = 65;
-for (i = 1; i <= loop_frames; i++) {
-    loop_animation[i] = Image("images/loop-progress-" + i + ".png");
-}
-
-# Clover logo above the animation.
+# Clover logo, centered in the upper half.
 logo_original = Image("images/logo.png");
-logo_image = logo_original.Scale(160, 160);
+logo_image = logo_original.Scale(200, 200);
 logo_sprite = Sprite(logo_image);
 logo_sprite.SetPosition(Window.GetWidth() / 2 - logo_image.GetWidth() / 2,
-                        Window.GetHeight() * 0.08, 50);
+                        Window.GetHeight() * 0.20, 50);
 
-animation_sprite = Sprite();
-animation_sprite.SetOpacity(1);
-animation_sprite.SetX(Window.GetWidth() / 2 - intro_animation[1].GetWidth() / 2);
-animation_sprite.SetY(Window.GetHeight() * 0.48 - intro_animation[1].GetHeight() / 2);
+# Product name below the logo.
+title_image = Image.Text("Clover GNU/Linux", 0.93, 0.96, 0.97, "DejaVu Sans");
+title_sprite = Sprite(title_image);
+title_sprite.SetPosition(Window.GetWidth() / 2 - title_image.GetWidth() / 2,
+                         Window.GetHeight() * 0.20 + 230, 50);
 
-progress = 1;
-intro_finished = 0;
+# Original Clover spinner: text frames drawn by Plymouth (no image files).
+spinner_frames = [];
+spinner_frames[1] = Image.Text(".", 0.21, 0.75, 0.64, "DejaVu Sans Mono");
+spinner_frames[2] = Image.Text("..", 0.21, 0.75, 0.64, "DejaVu Sans Mono");
+spinner_frames[3] = Image.Text("...", 0.21, 0.75, 0.64, "DejaVu Sans Mono");
+spinner_frames[4] = Image.Text("....", 0.21, 0.75, 0.64, "DejaVu Sans Mono");
+spinner_sprite = Sprite(spinner_frames[1]);
+spinner_sprite.SetPosition(Window.GetWidth() / 2 - spinner_frames[1].GetWidth() / 2,
+                           Window.GetHeight() * 0.60, 50);
+spinner_index = 1;
+tick = 0;
 
 fun refresh_callback() {
-    if (intro_finished == 0) {
-        current_frame = Math.Int(progress / 1.7);
-        if (current_frame < intro_total) {
-            animation_sprite.SetImage(intro_animation[current_frame + 1]);
-            progress++;
-        } else {
-            intro_finished = 1;
-            progress = 1;
+    tick++;
+    if (tick >= 18) {
+        tick = 0;
+        spinner_index++;
+        if (spinner_index > 4) {
+            spinner_index = 1;
         }
-    } else {
-        current_frame = Math.Int(progress / 1.7) % loop_frames;
-        animation_sprite.SetImage(loop_animation[current_frame + 1]);
-        progress++;
+        frame = spinner_frames[spinner_index];
+        spinner_sprite.SetImage(frame);
+        spinner_sprite.SetPosition(Window.GetWidth() / 2 - frame.GetWidth() / 2,
+                                   Window.GetHeight() * 0.60, 50);
     }
 }
 
@@ -53,92 +50,35 @@ Plymouth.SetRefreshFunction(refresh_callback);
 
 # Smooth exit.
 fun quit_callback() {
-    animation_sprite.SetOpacity(0);
     logo_sprite.SetOpacity(0);
+    title_sprite.SetOpacity(0);
+    spinner_sprite.SetOpacity(0);
 }
 
 Plymouth.SetQuitFunction(quit_callback);
 
-#----------------------------------------- Dialog --------------------------------
+#----------------------------------------- Password dialog --------------------------------
+# Text-only prompt: no box, lock, entry or bullet image assets.
 
-status = "normal";
+password_state = [];
+password_state[0] = Sprite(Image.Text(" ", 0.93, 0.96, 0.97, "DejaVu Sans"));
+password_state[0].SetOpacity(0);
 
-fun dialog_setup()
-  {
-    local.box;
-    local.lock;
-    local.entry;
+fun display_normal_callback() {
+    password_state[0].SetOpacity(0);
+}
 
-    box.image = Image("images/box.png");
-    lock.image = Image("images/lock.png");
-    entry.image = Image("images/entry.png");
-
-    box.sprite = Sprite(box.image);
-    box.x = Window.GetX() + Window.GetWidth()  / 2 - box.image.GetWidth ()/2;
-    box.y = Window.GetY() + Window.GetHeight() / 2 - box.image.GetHeight()/2;
-    box.z = 10000;
-    box.sprite.SetPosition(box.x, box.y, box.z);
-
-    lock.sprite = Sprite(lock.image);
-    lock.x = box.x + box.image.GetWidth()/2 - (lock.image.GetWidth() + entry.image.GetWidth()) / 2;
-    lock.y = box.y + box.image.GetHeight()/2 - lock.image.GetHeight()/2;
-    lock.z = box.z + 1;
-    lock.sprite.SetPosition(lock.x, lock.y, lock.z);
-
-    entry.sprite = Sprite(entry.image);
-    entry.x = lock.x + lock.image.GetWidth();
-    entry.y = box.y + box.image.GetHeight()/2 - entry.image.GetHeight()/2;
-    entry.z = box.z + 1;
-    entry.sprite.SetPosition(entry.x, entry.y, entry.z);
-
-    global.dialog.box = box;
-    global.dialog.lock = lock;
-    global.dialog.entry = entry;
-    global.dialog.bullet_image = Image("images/bullet.png");
-    dialog_opacity (1);
-  }
-
-fun dialog_opacity(opacity)
-  {
-    dialog.box.sprite.SetOpacity (opacity);
-    dialog.lock.sprite.SetOpacity (opacity);
-    dialog.entry.sprite.SetOpacity (opacity);
-    for (index = 0; dialog.bullet[index]; index++)
-      {
-        dialog.bullet[index].sprite.SetOpacity(opacity);
-      }
-  }
-
-fun display_normal_callback ()
-  {
-    global.status = "normal";
-    if (global.dialog)
-      dialog_opacity (0);
-  }
-
-fun display_password_callback (prompt, bullets)
-  {
-    global.status = "password";
-    if (!global.dialog)
-	dialog_setup();
-    else
-	dialog_opacity(1);
-    for (index = 0; dialog.bullet[index] || index < bullets; index++)
-      {
-        if (!dialog.bullet[index])
-          {
-            dialog.bullet[index].sprite = Sprite(dialog.bullet_image);
-            dialog.bullet[index].x = dialog.entry.x + index * dialog.bullet_image.GetWidth();
-            dialog.bullet[index].y = dialog.entry.y + dialog.entry.image.GetHeight() / 2 - dialog.bullet_image.GetHeight() / 2;
-            dialog.bullet[index].z = dialog.entry.z + 1;
-            dialog.bullet[index].sprite.SetPosition(dialog.bullet[index].x, dialog.bullet[index].y, dialog.bullet[index].z);
-          }
-        if (index < bullets)
-          dialog.bullet[index].sprite.SetOpacity(1);
-        else
-          dialog.bullet[index].sprite.SetOpacity(0);
-      }
-  }
+fun display_password_callback(prompt, bullets) {
+    text = prompt;
+    for (i = 0; i < bullets; i++) {
+        text = text + "*";
+    }
+    image = Image.Text(text, 0.93, 0.96, 0.97, "DejaVu Sans");
+    password_state[0].SetImage(image);
+    password_state[0].SetPosition(Window.GetWidth() / 2 - image.GetWidth() / 2,
+                                  Window.GetHeight() * 0.70, 100);
+    password_state[0].SetOpacity(1);
+}
 
 Plymouth.SetDisplayNormalFunction(display_normal_callback);
 Plymouth.SetDisplayPasswordFunction(display_password_callback);
@@ -157,7 +97,7 @@ status_max = 3;
 status_line_height = 26;
 status_y = Window.GetHeight() * 0.78;
 
-fun add_status_callback (text) {
+fun add_status_callback(text) {
     last_text = "";
     if (status_count > 0) {
         last_text = status_lines[status_count - 1];
@@ -185,7 +125,7 @@ fun add_status_callback (text) {
     }
 }
 
-fun hide_message_callback (text) {
+fun hide_message_callback(text) {
     for (i = 0; i < status_count; i++) {
         if (status_lines[i] == text) {
             status_sprites[i] = NULL;

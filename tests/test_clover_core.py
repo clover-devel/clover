@@ -2,7 +2,6 @@
 
 import json
 import os
-import stat
 import subprocess
 import sys
 import tempfile
@@ -394,17 +393,19 @@ class BootThemeTests(unittest.TestCase):
         self.assertIn("ScriptFile=/usr/share/plymouth/themes/clover/clover.script", ply)
         script = (self.THEME / "clover.script").read_text()
         for token in ("logo.png", "SetUpdateStatusFunction", "SetDisplayMessageFunction",
-                      "loop-progress-", "progress-", "sysvinit", "runit"):
+                      "spinner_frames", "Image.Text", "sysvinit", "runit"):
             self.assertIn(token, script)
-        self.assertIn("intro_total = 110;", script)
-        self.assertIn("loop_frames = 65;", script)
+        for forbidden in ("progress-", "loop-progress-", "box.png", "bullet.png",
+                          "entry.png", "lock.png", "biglinux"):
+            self.assertNotIn(forbidden, script)
         imgs = self.THEME / "images"
-        self.assertEqual(len(list(imgs.glob("progress-*.png"))), 110)
-        self.assertEqual(len(list(imgs.glob("loop-progress-*.png"))), 65)
-        for name in ("logo.png", "box.png", "bullet.png", "entry.png", "lock.png"):
-            self.assertTrue((imgs / name).is_file(), name)
+        self.assertEqual(sorted(p.name for p in imgs.iterdir()), ["logo.png"])
         self.assertGreater((imgs / "logo.png").stat().st_size, 1000)
-        self.assertTrue((self.PLY / "usr/share/licenses/clover-plymouth/LICENSE-biglinux").is_file())
+        self.assertFalse((self.PLY / "usr/share/licenses").exists())
+        for path in self.PLY.rglob("*"):
+            if path.is_file() and path.suffix in (".md", ".py", ".sh", ".script"):
+                self.assertNotIn("biglinux", path.read_text(errors="ignore").lower(), path)
+        self.assertNotIn("biglinux", (self.PLY / "DEBIAN" / "control").read_text().lower())
         self.assertTrue((self.PLY / "etc/init.d/clover-plymouth-status").is_file())
         self.assertTrue((self.PLY / "etc/sv/clover-plymouth-status/run").is_file())
 

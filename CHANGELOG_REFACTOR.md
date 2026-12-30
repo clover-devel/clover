@@ -214,9 +214,9 @@ See `config/layers/README.md` and the Phase 4 steps above.
 
 ### Plymouth (`clover-plymouth`)
 
-- New package `packaging/clover-plymouth` (theme
-  `/usr/share/plymouth/themes/clover`, based on biglinux's
-  `animated-boot.script`, MIT `LICENSE-biglinux`). Shows the Clover logo and a
+- New package `packaging/clover-plymouth` (original Clover theme at
+  `/usr/share/plymouth/themes/clover`, no third-party logos or animation
+  assets). Shows the Clover logo, a text-drawn progress indicator and a
   rolling status log with the active init and its boot commands:
   - SysVinit: `sysvinit: running /etc/init.d/<service> start` (from
     `/etc/rcS.d` and `/etc/rc2.d`); Plymouth's lsb hook also sends the

@@ -1,15 +1,15 @@
 # clover-plymouth
 
-Plymouth theme and init status feeder for Clover GNU/Linux.
+Original Plymouth theme and init status feeder for Clover GNU/Linux.
 
-Based on the BigLinux Plymouth theme
-(https://github.com/biglinux/plymouth-theme-biglinux, MIT; the original
-license is kept in `usr/share/licenses/clover-plymouth/LICENSE-biglinux`).
+The theme contains only the Clover logo and uses text drawn by the Plymouth
+script plugin. It does not include third-party logos or animation frames.
 
-Changes for Clover:
+Features:
 
-- Clover logo (`usr/share/plymouth/themes/clover/images/logo.png`) above the
-  animation, on a dark Coast of Emerald background.
+- Clover logo (`usr/share/plymouth/themes/clover/images/logo.png`) on a dark
+  Coast of Emerald background.
+- Text-drawn Clover progress indicator (`.`, `..`, `...`, `....`).
 - `clover.script` displays a rolling status log with the active init name and
   its boot commands:
   - SysVinit: `sysvinit: running /etc/init.d/<service> start` (from
@@ -28,7 +28,7 @@ Files:
 
 - `/usr/share/plymouth/themes/clover/clover.plymouth`
 - `/usr/share/plymouth/themes/clover/clover.script`
-- `/usr/share/plymouth/themes/clover/images/`
+- `/usr/share/plymouth/themes/clover/images/logo.png`
 - `/usr/lib/clover/clover-plymouth-feed`
 - `/etc/default/clover-plymouth`
 - `/etc/init.d/clover-plymouth-status`
