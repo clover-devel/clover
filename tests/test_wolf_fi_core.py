@@ -167,7 +167,7 @@ class CliTests(unittest.TestCase):
             "WOLF_FI_FORCE_FUN": "1",
         })
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        logo = (REPO_ROOT / "wolf-fi-linux-logo.txt").read_text(encoding="utf-8").strip().splitlines()[0]
+        logo = (REPO_ROOT / "wolf-fi-ascii.txt").read_text(encoding="utf-8").strip().splitlines()[0]
         self.assertNotIn(logo, proc.stdout)
 
     def test_status_fun_banner_on_desktop(self):
