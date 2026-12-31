@@ -10,6 +10,7 @@ Obrigado por ajudar o Clover. Este guia mostra onde está cada coisa, como testa
 |---|---|
 | `packaging/` | Fontes de cada pacote `.deb` local (`DEBIAN/` + arquivos). Edite ferramentas aqui. |
 | `config/` | Listas de pacotes, fontes do Devuan, preferências do APT e definições das edições (`config/editions/`). |
+| `assets/` | Fontes dos ícones e das artes originais de wallpapers. |
 | `scripts/` | Build da ISO, construtor de pacotes, construtor do repositório, verificação e scripts de release. |
 | `upstream/` | `rebuild.conf` e patches de pacotes upstream recompilados como `<versao>+cloverN`. |
 | `site/` | Fonte do site oficial (publicado em `clover-devel/site`). `site/index.html` é pt-BR e `site/en/index.html` é inglês. |
@@ -37,7 +38,7 @@ python3 -m py_compile <script-python-alterado>
 bash -n <script-shell-alterado>
 ```
 
-Remova qualquer `__pycache__` criado pelos testes antes de commitar. O `verify-repo.sh` recusa imagens soltas na raiz do repositório; imagens-fonte ficam dentro de `packaging/`.
+Remova qualquer `__pycache__` criado pelos testes antes de commitar. O `verify-repo.sh` recusa imagens soltas na raiz: fontes ficam em `assets/` e as cópias instaladas em `packaging/`.
 
 ## Gerar pacotes e testar
 
@@ -63,7 +64,7 @@ Para testar um binário sem instalar, rode com `PYTHONDONTWRITEBYTECODE=1`, `--d
 ## Convenções de commit e release
 
 - Escreva commits claros em português ou inglês, um assunto por commit.
-- Use a identidade do projeto: `git -c user.name='Clover GNU/Linux' -c user.email='clover@localhost' commit ...`.
+- Use a identidade `floatingskies`: `git -c user.name='floatingskies' -c user.email='arielcloss@gmail.com' commit ...`.
 - Não adicione trailers de coautoria neste projeto.
 - Fluxo de release: suba versões, atualize docs e site, rode `check-release.sh` e `verify-repo.sh`, gere pacotes/ISOs, faça o commit, crie a tag (`v26.12.x` em `main`, `27.01.*-alfa` em `alfa-27.01`) e envie a branch e a tag.
 - Nunca faça commit de chave privada. A chave de assinatura fica no secret `CLOVER_GPG_PRIVATE_KEY` do GitHub Actions.

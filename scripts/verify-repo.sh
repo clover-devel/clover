@@ -3144,8 +3144,8 @@ for f in packaging/clover-sound/DEBIAN/control \
          packaging/clover-themes/usr/share/icons/hicolor/256x256/apps/clover-themes.png; do
     [ -s "$f" ] || ST_OK=0
 done
-cmp -s clover-sound.png packaging/clover-sound/usr/share/icons/hicolor/256x256/apps/clover-sound.png || ST_OK=0
-cmp -s clover-themes.png packaging/clover-themes/usr/share/icons/hicolor/256x256/apps/clover-themes.png || ST_OK=0
+cmp -s assets/icons/clover-sound.png packaging/clover-sound/usr/share/icons/hicolor/256x256/apps/clover-sound.png || ST_OK=0
+cmp -s assets/icons/clover-themes.png packaging/clover-themes/usr/share/icons/hicolor/256x256/apps/clover-themes.png || ST_OK=0
 for f in packaging/clover-sound/usr/local/bin/clover-sound packaging/clover-themes/usr/local/bin/clover-themes; do
     [ -x "$f" ] || ST_OK=0
 done
@@ -3998,9 +3998,9 @@ else
     fail "clover-devel URLs, migration helpers or org profile incomplete"
 fi
 
-ROOT_IMAGES="$(find "$REPO_ROOT" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.svg' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) ! -name 'clover-logo.png' ! -name 'clover-logo.svg' ! -name 'clover-sound.png' ! -name 'clover-themes.png' ! -name 'Bliss.jpeg' ! -name 'Coast of Emerald.jpeg' ! -name 'Emerald Coast.jpeg' ! -name 'Lake.jpeg' ! -name 'Noronha.jpeg' ! -name 'Snowfall.jpeg' ! -name 'Sugarloaf.jpeg' ! -name 'Yosemite Valley Daytime.jpeg' ! -name 'Yosemite Valley Nighttime.jpeg' ! -name 'Candyland.jpeg' ! -name 'Summit.jpeg' ! -name 'Tails on Clover.jpeg' ! -name 'clover-wave.jpg' ! -name 'trinity-clover-logo.png' -print -quit 2>/dev/null || true)"
-if [ -s "$REPO_ROOT/clover-logo.png" ] && [ -s "$REPO_ROOT/clover-logo.svg" ] && [ -s "$REPO_ROOT/clover-sound.png" ] && [ -s "$REPO_ROOT/clover-themes.png" ] && [ -z "$ROOT_IMAGES" ]; then
-    ok "project root clean: clover-logo.png and clover-logo.svg are the logo sources, clover-sound.png and clover-themes.png are the Sound/Themes icon sources, trinity-clover-logo.png and clover-wave.jpg are the Trinity sources, clover-logo.txt the ASCII art and the nine original wallpaper JPEGs are kept outside packaging; no other stray png/svg/jpg files"
+ROOT_IMAGES="$(find "$REPO_ROOT" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.svg' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) ! -name 'clover-logo.png' ! -name 'clover-logo.svg' -print -quit 2>/dev/null || true)"
+if [ -s "$REPO_ROOT/clover-logo.png" ] && [ -s "$REPO_ROOT/clover-logo.svg" ] && [ -z "$ROOT_IMAGES" ]; then
+    ok "project root clean: only Clover logo sources remain; icons and wallpaper artwork are organized under assets/"
 else
     if [ ! -s "$REPO_ROOT/clover-logo.png" ]; then fail "missing logo source in project root: clover-logo.png"; fi
     if [ ! -s "$REPO_ROOT/clover-logo.svg" ]; then fail "missing logo source in project root: clover-logo.svg"; fi

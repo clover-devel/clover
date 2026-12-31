@@ -28,6 +28,7 @@ Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `ma
 
 Outros recursos / Other resources:
 
+- [Historical refactor notes](archive/CHANGELOG_REFACTOR.md) · [Resumo da refatoração](archive/REFACTOR_SUMMARY.md)
 - [Perfil da organização clover-devel / clover-devel organization profile](../org-profile/profile/README.md)
 - [Guia rápido de contribuição / Quick contributing guide](../CONTRIBUTING.md)
 - Site oficial / Official site: https://clover-devel.github.io/site/

@@ -27,4 +27,4 @@ Version scheme: `YY.MM.x` (year/month plus hotpatch, no codename). The 26.12 ser
 2. Add the release section to `docs/versoes.md` and update the version in `docs/README.md`, README and site pages.
 3. Run `bash scripts/check-release.sh` and `bash scripts/verify-repo.sh --no-iso`.
 4. Build the affected packages (`bash scripts/make-local-pkgs.sh /tmp/clover-pkgs`) and install/test on a system.
-5. Commit with `Clover GNU/Linux <clover@localhost>` (no co-authorship trailer), create the version tag on the correct line (`v26.12.x` on `main`; `27.01.9-alfa` on `alfa-27.01`) and publish the branch/tag that the release belongs to.
+5. Commit with `floatingskies <arielcloss@gmail.com>` (no co-authorship trailer), create the version tag on the correct line (`v26.12.x` on `main`; `27.01.9-alfa` on `alfa-27.01`) and publish the branch/tag that the release belongs to.

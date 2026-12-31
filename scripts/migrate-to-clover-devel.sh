@@ -126,7 +126,7 @@ if [ "$REWRITE" -eq 1 ]; then
         CHANGED_LIST="$(rewrite_refs apply)"
         if [ -n "$CHANGED_LIST" ]; then
             while IFS= read -r f; do [ -n "$f" ] && git add -- "$f"; done <<< "$CHANGED_LIST"
-            git -c user.name="Clover GNU/Linux" -c user.email="clover@localhost" \
+            git -c user.name="floatingskies" -c user.email="arielcloss@gmail.com" \
                 commit -q -m "maintenance: migra referencias de $OLD_ORG para $ORG"
             say "Referencias atualizadas e commitadas."
         else
@@ -238,7 +238,7 @@ if [ "$SKIP_PROFILE" -eq 0 ]; then
             done < <(git ls-files -z -- org-profile)
             git -C "$TMP_PROFILE" init -q -b main
             git -C "$TMP_PROFILE" add -A
-            git -C "$TMP_PROFILE" -c user.name="Clover GNU/Linux" -c user.email="clover@localhost" \
+            git -C "$TMP_PROFILE" -c user.name="floatingskies" -c user.email="arielcloss@gmail.com" \
                 commit -q -m "Perfil da organizacao Clover GNU/Linux"
             git -C "$TMP_PROFILE" push --force "https://github.com/$PROFILE_REPO.git" main
             rm -rf "$TMP_PROFILE"

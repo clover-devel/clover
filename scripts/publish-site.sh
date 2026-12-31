@@ -78,7 +78,7 @@ done < <(git ls-files -z -- site)
 
 git -C "$TMP" init -q -b main
 git -C "$TMP" add -A
-git -C "$TMP" -c user.name="Clover GNU/Linux" -c user.email="clover@localhost" \
+git -C "$TMP" -c user.name="floatingskies" -c user.email="arielcloss@gmail.com" \
     commit -q -m "Site do Clover GNU/Linux ($(date -u +%Y-%m-%d))"
 git -C "$TMP" push --force "$SITE_REMOTE" main
 echo "Site publicado em $SITE_REPO ($COUNT arquivos)."

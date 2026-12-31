@@ -10,6 +10,7 @@ Thank you for helping Clover. This guide shows where things live, how to test ch
 |---|---|
 | `packaging/` | Sources of every local `.deb` package (`DEBIAN/` + files). Edit tools here. |
 | `config/` | Parent package lists, Devuan sources, apt preferences and edition definitions (`config/editions/`). |
+| `assets/` | Source app icons and original wallpaper artwork. |
 | `scripts/` | ISO build, package builder, repository builder, verification and release scripts. |
 | `upstream/` | `rebuild.conf` and patches for upstream packages built as `<version>+cloverN`. |
 | `site/` | Source of the official website (published to `clover-devel/site`). `site/index.html` is pt-BR, `site/en/index.html` is English. |
@@ -37,7 +38,7 @@ python3 -m py_compile <changed-python-script>
 bash -n <changed-shell-script>
 ```
 
-Remove any `__pycache__` created by tests before committing. `verify-repo.sh` checks for stray images at the repository root; keep source images inside `packaging/`.
+Remove any `__pycache__` created by tests before committing. `verify-repo.sh` rejects loose images at the repository root: source files belong in `assets/`, installed copies in `packaging/`.
 
 ## Building packages and testing
 
@@ -63,7 +64,7 @@ To test a single binary without installing, run it with `PYTHONDONTWRITEBYTECODE
 ## Commit and release conventions
 
 - Write clear commits in Portuguese or English, one topic per commit.
-- Use project identity: `git -c user.name='Clover GNU/Linux' -c user.email='clover@localhost' commit ...`.
+- Use the `floatingskies` identity: `git -c user.name='floatingskies' -c user.email='arielcloss@gmail.com' commit ...`.
 - Do not add co-authorship trailers for this project.
 - Release flow: bump versions, update docs and site, run `check-release.sh` and `verify-repo.sh`, build packages/ISOs, commit, tag (`v26.12.x` on `main`, `27.01.*-alfa` on `alfa-27.01`) and push the branch and tag.
 - Never commit private signing keys. The repository key lives in the `CLOVER_GPG_PRIVATE_KEY` GitHub secret.

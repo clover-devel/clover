@@ -23,6 +23,7 @@ Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `ma
 - [Clover Fluent flagship design](design-clover-fluent.md)
 - [Team and credits](creditos.md)
 - [Contributing guide](contributing.md)
+- [Historical refactor notes](../archive/CHANGELOG_REFACTOR.md) · [Refactor summary](../archive/REFACTOR_SUMMARY.md)
 - [Organization profile clover-devel](../../org-profile/profile/README.md)
 - Official site (separate repository): https://clover-devel.github.io/site/
 

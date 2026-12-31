@@ -635,7 +635,8 @@ class ReleasePhase6Tests(unittest.TestCase):
         self.assertIn("SOURCE_DATE_EPOCH", pkgs)
         self.assertIn("-Xcompression-level", iso)
         self.assertIn("-all-time", iso)
-        self.assertIn("--modification-date", iso)
+        self.assertIn("-volume_date", iso)
+        self.assertIn("-alter_date_r", iso)
         self.assertIn("-processors", iso)
         lint = (REPO_ROOT / ".github/workflows/lint.yml").read_text(encoding="utf-8")
         self.assertIn("alfa-27.01", lint)
@@ -654,8 +655,9 @@ class ReleasePhase6Tests(unittest.TestCase):
             control = (REPO_ROOT / f"packaging/clover-{rel}-release/DEBIAN/control").read_text(encoding="utf-8")
             self.assertIn("clover-lite-release", control)
             self.assertIn("clover-summit-lite-release", control)
-        self.assertTrue((REPO_ROOT / "REFACTOR_SUMMARY.md").is_file())
-        summary = (REPO_ROOT / "REFACTOR_SUMMARY.md").read_text(encoding="utf-8")
+        summary_path = REPO_ROOT / "docs/archive/REFACTOR_SUMMARY.md"
+        self.assertTrue(summary_path.is_file())
+        summary = summary_path.read_text(encoding="utf-8")
         self.assertIn("build-summit-lite", summary)
         self.assertIn("SOURCE_DATE_EPOCH", summary)
 
