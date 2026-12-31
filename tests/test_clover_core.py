@@ -590,10 +590,10 @@ class ReleasePhase6Tests(unittest.TestCase):
         check = subprocess.run(["bash", str(compose), "--check-all"], capture_output=True,
                                text=True, check=False)
         self.assertEqual(check.returncode, 0, check.stderr)
-        for edition in ("lite", "server", "netinstall", "trinity", "openbox"):
-            retired = subprocess.run(["bash", str(compose), edition], capture_output=True,
+        for edition_id in ("lite", "server", "netinstall", "trinity", "openbox"):
+            retired = subprocess.run(["bash", str(compose), edition_id], capture_output=True,
                                      text=True, check=False)
-            self.assertNotEqual(retired.returncode, 0, edition)
+            self.assertNotEqual(retired.returncode, 0, edition_id)
         editions = sorted(path.stem for path in (REPO_ROOT / "config/editions").glob("*.env"))
         self.assertEqual(editions, ["desktop", "summit"])
 
@@ -636,9 +636,9 @@ class ReleasePhase6Tests(unittest.TestCase):
         self.assertIn("clover-desktop-release|clover-summit-release", script)
         self.assertIn("clover-*-release)", script)
         self.assertIn("clover-xfce|clover-trinity|clover-openbox", script)
-        for edition in ("desktop", "summit"):
-            control = (REPO_ROOT / f"packaging/clover-{edition}-release/DEBIAN/control")
-            self.assertTrue(control.is_file(), edition)
+        for edition_id in ("desktop", "summit"):
+            control = (REPO_ROOT / f"packaging/clover-{edition_id}-release/DEBIAN/control")
+            self.assertTrue(control.is_file(), edition_id)
 
 
 class BootThemeTests(unittest.TestCase):
