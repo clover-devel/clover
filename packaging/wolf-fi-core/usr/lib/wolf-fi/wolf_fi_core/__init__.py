@@ -23,5 +23,5 @@ __all__ = [
 ]
 
 APP_NAME = "wolf-fi-core"
-APP_VERSION = "27.01.10~alfa"
+APP_VERSION = "27.01.11~alfa"
 SCHEMA_VERSION = 1

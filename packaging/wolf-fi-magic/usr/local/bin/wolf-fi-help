@@ -28,7 +28,7 @@ except Exception:
 from wolf_fi_i18n import tr, tr_help
 
 APP_NAME = "Helper"
-APP_VERSION = "27.01.10~alfa"
+APP_VERSION = "27.01.11~alfa"
 RELEASE = "27.01"
 
 TOPICS = [
@@ -48,7 +48,7 @@ Where to click:
 Everything is safe to repeat and the Sucuri always shows the exact
 command before it runs. You can close any window and keep working.
 """),
-    ("themes", "Themes: Wolf-Fi Pop Light / Pop Dark (Breeze base, Pop palette) and Pop-Extended icons", """Wolf-Fi Pop Light and Pop Dark are the Wolf-Fi looks
+    ("themes", "Themes: Wolf-Fi Light / Pop Dark (Breeze base, Pop palette) and Pop-Extended icons", """Wolf-Fi Light and Pop Dark are the Wolf-Fi looks
 
 Both looks use the Breeze structure with the Pop!_OS palette:
   - Colour schemes Pop-Light and Pop-Dark (Breeze colour-scheme structure:
@@ -63,10 +63,10 @@ Both looks use the Breeze structure with the Pop!_OS palette:
     CSS (Sucuri, Yogurt and the Wolf-Fi tools), with real dark mode
     (gtk-application-prefer-dark-theme, color-scheme and XSETTINGS).
   - System76 wallpapers (Fractal Mountains by default) on Plasma and SDDM.
-The looks are Pop Light (default), Pop Dark, Breeze and Breeze Dark. Open
+The looks are Wolf-Fi Light (default), Wolf-Fi Dark, Breeze and Breeze Dark. Open
 Sucuri > Appearance and click a theme, or:
-  wolf-fi-look light     (Pop Light; pop and breath are aliases)
-  wolf-fi-look dark      (Pop Dark; pop-dark is an alias)
+  wolf-fi-look light     (Wolf-Fi Light; pop and breath are aliases)
+  wolf-fi-look dark      (Wolf-Fi Dark; pop-dark is an alias)
   wolf-fi-look breeze
   wolf-fi-look breeze-dark
 

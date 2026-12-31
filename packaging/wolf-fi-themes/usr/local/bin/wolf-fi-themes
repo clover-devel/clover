@@ -8,7 +8,7 @@ ideas of BigLinux Themes GUI (https://github.com/biglinux/biglinux-themes-gui,
 GPL-3.0), rewritten as a native GTK 3 + Wolf-Fi-UI application with no BigLinux
 components (no BigLinux theme helper commands, services or files).
 
-It works with Wolf-Fi Pop Dark, Breeze and Breeze Dark on:
+It works with Wolf-Fi Dark, Breeze and Breeze Dark on:
   - KDE Plasma 6 (colour scheme, Plasma style, icons, GTK 2/3/4, XSETTINGS)
   - Trinity Desktop (TDE colour scheme, icons, GTK apps, kicker/kdesktop)
   - OpenBox editions and GTK 3 tools such as Sucuri and Yogurt
@@ -49,7 +49,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 APP_NAME = "System's Appearence"
-APP_VERSION = "27.01.10~alfa"
+APP_VERSION = "27.01.11~alfa"
 
 
 def _load_ui():
@@ -73,9 +73,9 @@ except Exception:
     wolf_fi_ui = None
 
 THEME_FALLBACK = {
-    "light": {"key": "light", "name": "Wolf-Fi Pop Light", "desc": "Wolf-Fi Pop Light look (Breeze base, Pop!_OS palette, Pop-Extended-light icons)",
+    "light": {"key": "light", "name": "Wolf-Fi Light", "desc": "Wolf-Fi Light look (Breeze base, Pop!_OS palette, Pop-Extended-light icons)",
               "scheme": "Pop-Light", "gtk": "Pop-Light", "icons": "Pop-Extended-light", "plasma": "WolfFiPopLight"},
-    "dark": {"key": "dark", "name": "Wolf-Fi Pop Dark", "desc": "Wolf-Fi Pop Dark look (Breeze base, Pop!_OS palette, Pop-Extended-dark icons)",
+    "dark": {"key": "dark", "name": "Wolf-Fi Dark", "desc": "Wolf-Fi Dark look (Breeze base, Pop!_OS palette, Pop-Extended-dark icons)",
              "scheme": "Pop-Dark", "gtk": "Pop-Dark", "icons": "Pop-Extended-dark", "plasma": "WolfFiPopDark"},
     "breeze": {"key": "breeze", "name": "Breeze", "desc": "KDE Breeze light look (Pop-Extended Light icons)",
                "scheme": "Breeze", "gtk": "Breeze", "icons": "Pop-Extended-light", "plasma": "breeze"},
@@ -340,7 +340,7 @@ def build_plasma_layout_script(layout):
         })
     specs_js = json.dumps(specs, ensure_ascii=False)
     return (
-        "var _wolf-fiApplyLayout = function () {\n"
+        "var _wolfFiApplyLayout = function () {\n"
         "  var current = panels();\n"
         "  for (var i = 0; i < current.length; i++) {\n"
         "    try { current[i].remove(); } catch (e) {}\n"
@@ -391,7 +391,7 @@ def build_plasma_layout_script(layout):
         "    }\n"
         "  }\n"
         "};\n"
-        "_wolf-fiApplyLayout();\n"
+        "_wolfFiApplyLayout();\n"
     )
 
 WALLPAPER_LABELS = {
@@ -551,7 +551,10 @@ def run_cmd(cmd, timeout=20):
 
 
 def qdbus_bin():
-    return shutil.which("qdbus6") or shutil.which("qdbus") or ""
+    # Only Plasma 6's qdbus6 can talk to org.kde.plasmashell. The Qt5 qdbus
+    # binary lists the service but cannot invoke its methods, which produced
+    # "Could not talk to Plasma Shell". Fall back to nothing instead.
+    return shutil.which("qdbus6") or ""
 
 
 def plasma_available():
@@ -564,6 +567,30 @@ def plasma_running():
         return False
     rc, out, _ = run_cmd([q], timeout=3)
     return rc == 0 and "org.kde.plasmashell" in out
+
+
+def plasma_evaluate(script, timeout=20):
+    """Hardened call to PlasmaShell.evaluateScript.
+
+    Returns (ok, out, err). Never raises; callers treat ok=False as a soft
+    failure and keep going. Only qdbus6 can talk to Plasma 6. The script is
+    passed as a single argument so quoting stays safe (subprocess, no shell).
+    """
+    q = qdbus_bin()
+    if not q or not plasma_running():
+        return False, "", "Plasma Shell not running or qdbus6 not installed"
+    try:
+        rc, out, err = run_cmd(
+            [q, "org.kde.plasmashell", "/PlasmaShell",
+             "org.kde.PlasmaShell.evaluateScript", script],
+            timeout=timeout)
+    except Exception as exc:  # pragma: no cover - defensive
+        return False, "", str(exc)
+    if rc != 0:
+        return False, out, (err.strip() or "Could not talk to Plasma Shell")
+    if out.strip() and "error" in out.strip().lower():
+        return False, out, out.strip()
+    return True, out, ""
 
 
 def tde_present():
@@ -783,7 +810,6 @@ def apply_wallpaper(name, dry=False):
         print(f"OpenBox: feh --bg-fill {path}")
     messages = []
     if plasma_running() and not dry:
-        q = qdbus_bin()
         script = (
             "var image = " + json.dumps("file://" + path) + ";\n"
             "var ds = desktops();\n"
@@ -793,16 +819,15 @@ def apply_wallpaper(name, dry=False):
             "  ds[i].writeConfig('Image', image);\n"
             "}\n"
         )
-        rc, out, err = run_cmd([q, "org.kde.plasmashell", "/PlasmaShell",
-                                "org.kde.PlasmaShell.evaluateScript", script])
-        if rc != 0:
+        ok, out, err = plasma_evaluate(script)
+        if not ok:
             pp = shutil.which("plasma-apply-wallpaperimage")
             if pp:
                 rc2, _, err2 = run_cmd([pp, path])
                 if rc2 != 0:
-                    messages.append(f"Plasma wallpaper: {err2.strip() or 'failed'}")
+                    messages.append(f"Plasma wallpaper: {err2.strip() or err or 'failed'}")
             else:
-                messages.append("Plasma wallpaper could not be set (no Plasma shell or plasma-apply-wallpaperimage).")
+                messages.append("Plasma wallpaper could not be set (no Plasma shell or plasma-apply-wallpaperimage)." + (f" ({err})" if err else ""))
     # Do not call plasma-apply-wallpaperimage when Plasma is not running.
     # On TDE/Trinity that tool only fails with "not running" and hides the
     # TDE wallpaper update below.
@@ -850,12 +875,10 @@ def apply_panel(layout, dry=False):
         print(f"TDE: {tde_config_dir() / 'kickerrc'}: [General] PanelSize={layout['tde_size']} (+ dcop kicker Panel setPanelSize {layout['tde_size']})")
     messages = []
     if plasma_running() and not dry:
-        q = qdbus_bin()
         script = build_plasma_layout_script(layout)
-        rc, out, err = run_cmd([q, "org.kde.plasmashell", "/PlasmaShell",
-                                "org.kde.PlasmaShell.evaluateScript", script])
-        if rc != 0:
-            messages.append("Plasma panel layout: " + (err.strip() or "could not talk to Plasma Shell"))
+        ok, out, err = plasma_evaluate(script)
+        if not ok:
+            messages.append("Plasma panel layout: " + (err or "could not talk to Plasma Shell"))
         elif out.strip() and "error" in out.strip().lower():
             messages.append("Plasma panel layout: " + out.strip())
     if tde_present() or dry:

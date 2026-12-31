@@ -13,7 +13,7 @@ Applies one Wolf-Fi look to every Wolf-Fi ecosystem, without logout:
   - Login screens: TDM and LightDM greeter (apply-system, root only)
 
 Look modes (canonical): light, dark, breeze, breeze-dark.
-The two Wolf-Fi looks are Pop Light and Pop Dark. Both use the Breeze layout
+The two Wolf-Fi looks are Wolf-Fi Light and Wolf-Fi Dark. Both use the Breeze layout
 with the official Pop!_OS 22.04 palette (color-schemes/Pop-Light.colors and
 Pop-Dark.colors, Plasma styles WolfFiPopLight / WolfFiPopDark, Breeze window
 decoration) and the Pop-Extended icon family.
@@ -29,7 +29,7 @@ import shutil
 import sys
 from pathlib import Path
 
-VERSION = "27.01.10~alfa"
+VERSION = "27.01.11~alfa"
 
 # Colours shared by the shell integrations (Polybar, Rofi, Dunst, Conky).
 PALETTES = {
@@ -85,7 +85,7 @@ PALETTES = {
 
 THEMES = {
     "light": {
-        "key": "light", "name": "Wolf-Fi Pop Light", "desc": "Wolf-Fi Pop Light (Breeze base, Pop!_OS palette light look with Pop-Extended-light icons)",
+        "key": "light", "name": "Wolf-Fi Light", "desc": "Wolf-Fi Light (Breeze base, Pop!_OS palette light look with Pop-Extended-light icons)",
         "scheme": "Pop-Light", "plasma": "WolfFiPopLight",
         "icons": "Pop-Extended-light", "gtk": "Pop-Light", "gtk_dark": False,
         "color_scheme": "default",
@@ -93,7 +93,7 @@ THEMES = {
         "openbox": "Pop-Light", "rofi": "wolf-fi-light.rasi",
     },
     "dark": {
-        "key": "dark", "name": "Wolf-Fi Pop Dark", "desc": "Wolf-Fi Pop Dark (Breeze base, Pop!_OS palette dark look with Pop-Extended-dark icons)",
+        "key": "dark", "name": "Wolf-Fi Dark", "desc": "Wolf-Fi Dark (Breeze base, Pop!_OS palette dark look with Pop-Extended-dark icons)",
         "scheme": "Pop-Dark", "plasma": "WolfFiPopDark",
         "icons": "Pop-Extended-dark", "gtk": "Pop-Dark", "gtk_dark": True,
         "color_scheme": "prefer-dark",

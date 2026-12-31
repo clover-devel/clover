@@ -16,7 +16,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "27.01.10~alfa"
+VERSION = "27.01.11~alfa"
 
 
 def language_pt():

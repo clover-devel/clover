@@ -7,7 +7,7 @@
 #   config/layers/00-base-core             Devuan Excalibur + SysVinit + tools
 #   config/layers/10-kernel-standard       current kernel from backports
 #   config/layers/10-kernel-lts            LTS kernel only (Summit/Server)
-#   config/layers/20-de-plasma6            KDE Plasma 6 desktop (Wolf-Fi Pop Dark)
+#   config/layers/20-de-plasma6            KDE Plasma 6 desktop (Wolf-Fi Dark)
 #   config/layers/20-headless-server       Servermaster (headless)
 #   config/layers/25-netinstall            Netinstall live environment
 #

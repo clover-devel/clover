@@ -39,7 +39,7 @@ def t(en, pt):
     return pt if get_language() == "pt-BR" else en
 
 APP_NAME = "Serviceman"
-APP_VERSION = "27.01.10~alfa"
+APP_VERSION = "27.01.11~alfa"
 MAGIC = "/usr/local/bin/wolf-fi-magic-cmd"
 INIT_D = Path("/etc/init.d")
 

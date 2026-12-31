@@ -8,7 +8,7 @@
 #      no insecure repositories, Devuan Excalibur + backports pin 100,
 #      SysVinit init freedom, zero telemetry
 #   4. Wolf-Fi OS identity: os-release, GRUB/SDDM/Plymouth, logo,
-#      System76 wallpapers, Pop!_OS-inspired Wolf-Fi Pop Dark Plasma theme,
+#      System76 wallpapers, Pop!_OS-inspired Wolf-Fi Dark Plasma theme,
 #      KWin auto-tiling + Super/Meta shortcuts, Flatpak/Flathub, TLP
 #   5. Build contract: KDE Plasma 6 + Server editions only, layers, Makefile,
 #      workflows, CLI tools and action packs

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/wolf-fi-os-maintainers/wolf-fi/main/wolf-fi-logo-v3.png" alt="Wolf-Fi OS" width="120" height="120">
+<img src="https://raw.githubusercontent.com/wolf-fi-os-maintainers/wolf-fi/main/wolf-fi-v4-logo.png" alt="Wolf-Fi OS" width="120" height="120">
 
 # Wolf-Fi OS
 
@@ -43,7 +43,7 @@ A ideia não é reescrever o Linux nem inventar modas: é montar uma base **limp
 
 ### No repositório principal
 
-- **Sistema base (`wolf-fi-base-config`):** identidade, tema Breeze com as cores do Pop!_OS, ícones Breeze com a logo do Wolf-Fi (v3), splash, SDDM Breeze, wallpapers, `sysctl`, `zram` e scripts de sessão.
+- **Sistema base (`wolf-fi-base-config`):** identidade, tema Breeze com as cores do Pop!_OS, ícones Breeze com a logo do Wolf-Fi (v4), splash, SDDM Breeze, wallpapers, `sysctl`, `zram` e scripts de sessão.
 - **Ferramentas (`wolf-fi-magic`):** `central-wolf-fi`, `wolf-fi-doctor`, `wolf-fi-help`, `wolf-fi-migrate`, `wolf-fi-rescue`, `wolf-fi-install`, `wolf-fi-services`, `wolf-fi-update` e utilitários de desktop.
 - **Gerenciador de pacotes (`yogurt`):** CLI e GUI GTK 3 com busca no APT (literal), ícones reais dos apps, aba de atualizações, instalação de `.deb` local e backends opcionais Flatpak/Homebrew/AM.
 - **Metapacotes:** `wolf-fi-desktop`, `wolf-fi-devel`, `wolf-fi-design`, `wolf-fi-extras`, `wolf-fi-gaming` (`wolf-fi-gaming apply`: MangoHud, GameMode, grupos de entrada/vídeo, `vm.max_map_count`), `wolf-fi-multimedia`, `wolf-fi-rescue` e editores (`wolf-fi-vscode`, `wolf-fi-vscodium`).

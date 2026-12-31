@@ -6,7 +6,7 @@
 set -u
 
 APP_NAME="Wolf-Fi Gaming"
-APP_VERSION="27.01.10~alfa"
+APP_VERSION="27.01.11~alfa"
 QUIET=0
 DRY=0
 ACTION=""

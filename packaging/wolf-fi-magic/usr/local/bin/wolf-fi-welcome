@@ -38,7 +38,7 @@ except Exception:
 from wolf_fi_i18n import get_language, has_language_choice, set_language, tr
 
 APP_NAME = "Welcome"
-APP_VERSION = "27.01.10~alfa"
+APP_VERSION = "27.01.11~alfa"
 RELEASE = "27.01"
 
 CENTRAL = "/usr/local/bin/central-wolf-fi"
@@ -220,7 +220,7 @@ def base_actions():
         {
             "id": "wolf-fi-themes", "page": "setup", "icon": "preferences-desktop-theme",
             "title": "Wolf-Fi Themes",
-            "desc": "Wolf-Fi Pop Dark and Breeze looks, Pop-Extended icons, desktop layouts and wallpapers for Plasma and GTK.",
+            "desc": "Wolf-Fi Dark and Breeze looks, Pop-Extended icons, desktop layouts and wallpapers for Plasma and GTK.",
             "exec": [THEMES],
         },
         {

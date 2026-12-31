@@ -1,8 +1,8 @@
 {
     "KPlugin": {
         "Id": "WolfFiPopDark",
-        "Name": "Wolf-Fi Pop Dark",
-        "Description": "KDE Plasma theme with the Breeze structure and the Pop!_OS palette (Pop Dark)",
+        "Name": "Wolf-Fi Dark",
+        "Description": "KDE Plasma theme with the Breeze structure and the Pop!_OS palette (Wolf-Fi Dark)",
         "License": "LGPL-2.0-or-later",
         "Authors": [{"Name": "Wolf-Fi OS"}],
         "Category": ""

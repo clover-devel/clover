@@ -5,7 +5,7 @@
 O Wolf-Fi tem um repositório APT próprio, assinado, publicado no GitHub Pages:
 
 - **Endereço:** `https://wolf-fi-os-maintainers.github.io/wolf-fi/debian`
-- **Suíte:** `excalibur` (base Trixie). **Componentes:** `main` (Summit LTS **26.12.40**) e `alfa` (Desktop/Lite **27.01.10~alfa**). **Arquitetura:** `amd64`
+- **Suíte:** `excalibur` (base Trixie). **Componentes:** `main` (Summit LTS **26.12.40**) e `alfa` (Desktop/Lite **27.01.11~alfa**). **Arquitetura:** `amd64`
 - **Repositório principal:** `https://github.com/wolf-fi-os-maintainers/wolf-fi` (ISOs, releases, código e pacotes)
 - **Branch do APT:** `gh-pages`, publicada pelo workflow `.github/workflows/build-repo.yml`
 - **Página do repositório:** `https://wolf-fi-os-maintainers.github.io/wolf-fi/` (`index.html` curto + `apt.html`)
@@ -16,7 +16,7 @@ O Wolf-Fi tem um repositório APT próprio, assinado, publicado no GitHub Pages:
 ## Linhas LTS e alfa (separação)
 
 - **`main`** publica os pacotes da linha **LTS 26.12.40** a partir da branch `main`. É o que o Summit usa: `deb [...] .../debian excalibur main`.
-- **`alfa`** publica os pacotes da linha **Desktop/Lite 27.01.10~alfa** a partir da branch `alfa-27.01`. O Summit não tem `alfa` na fonte APT, então `apt upgrade` não recebe a alfa.
+- **`alfa`** publica os pacotes da linha **Desktop/Lite 27.01.11~alfa** a partir da branch `alfa-27.01`. O Summit não tem `alfa` na fonte APT, então `apt upgrade` não recebe a alfa.
 - No Desktop/Lite estável (26.12.40), `sudo wolf-fi-upgrade-27.01` ativa `alfa` na fonte (`excalibur main alfa`) e faz `dist-upgrade`; no Summit o script recusa e não altera a fonte.
 - O workflow `build-repo.yml` faz checkout de `main` (raiz) e de `alfa-27.01` (`alfa-tree`) e chama `build-repo.sh --extra-tree alfa-tree --extra-component alfa`.
 

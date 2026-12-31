@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "27.01.10~alfa"
+VERSION = "27.01.11~alfa"
 DEFAULT_DIR = "/var/lib/wolf-fi/presnapshots"
 DEFAULT_KEEP = 10
 

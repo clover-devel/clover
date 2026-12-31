@@ -2,11 +2,11 @@
 
 [Português](../versoes.md) | **English**
 
-Version scheme: `YY.MM.x` (year/month plus hotpatch, no codename). The 26.12 series is active and adaptable; Summit 26.12 is the LTS line supported until 27.06. Next regular series: 27.01 (`27.01.10~alfa` for Desktop/Lite on branch `alfa-27.01`). Next LTS: 27.06.0 (June 2027).
+Version scheme: `YY.MM.x` (year/month plus hotpatch, no codename). The 26.12 series is active and adaptable; Summit 26.12 is the LTS line supported until 27.06. Next regular series: 27.01 (`27.01.11~alfa` for Desktop/Lite on branch `alfa-27.01`). Next LTS: 27.06.0 (June 2027).
 
 | Version | Status | Summary |
 |---|---|---|
-| **27.01.10~alfa** | Current Desktop/Lite alpha | Tag `27.01.9-alfa`; `wolf-fi-upgrade-27.01` for Desktop/Lite; APT component `alfa`; Summit LTS stays on 26.12.40. **Wallpapers:** 16 wallpapers in the KDE selector and base package — 9 System76 (CC BY-SA 4.0) and 7 Unsplash/NASA public-domain photos (`Wolf-Fi-Unsplash-*`); KDE default is System76 Fractal Mountains |
+| **27.01.11~alfa** | Current Desktop/Lite alpha | Tag `27.01.9-alfa`; `wolf-fi-upgrade-27.01` for Desktop/Lite; APT component `alfa`; Summit LTS stays on 26.12.40. **Wallpapers:** 16 wallpapers in the KDE selector and base package — 9 System76 (CC BY-SA 4.0) and 7 Unsplash/NASA public-domain photos (`Wolf-Fi-Unsplash-*`); KDE default is System76 Fractal Mountains |
 | **26.12.40** | Summit LTS current | Wolf-Fi Fluent as default (Plasma, Kvantum, Aurorae, Fluent icons and GTK 3/4) with Coast of Emerald wallpaper and BigLinux-style layouts; Wolf-Fi Sound noise reduction with native DFN3/DPDFNet models (`wolf-fi-sound-models`); page-based Welcome wizard with reopen and "do not open again" autostart; Wolf-Fi Settings GTK 3 panel; Wolf-Fi zram manager; Sucuri Programs library of installed apps |
 | 26.12.32 | Previous | Sucuri without duplicates (single `store` action, unique i18n keys), `wolf-fi-doctor`/`wolf-fi-apparmor` fixes, `check-release.sh`, Coast of Emerald default, APT component separation `main`/`alfa`, wallpapers including Foxy, Wolf-Fi Themes layouts only change panel and never overwrite manual settings |
 | 26.12.31 | Previous | Wolf-Fi Themes panel opacity fix for Plasma 6.3.x, Calamares and Yogurt fixes |

@@ -4,7 +4,7 @@ Plymouth theme and init status feeder for Wolf-Fi OS.
 
 The theme follows the Pop!_OS `pop-basic` theme (the `two-step` Plymouth
 module: dark background, centered logo, progress bar and password dialog) with
-the Wolf-Fi logo (`header-image.png`, made from `wolf-fi-logo-v3.png`).
+the Wolf-Fi logo (`header-image.png`, made from `wolf-fi-v4-logo.png`).
 
 Features:
 

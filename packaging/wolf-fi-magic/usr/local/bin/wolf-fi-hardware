@@ -27,7 +27,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 APP_NAME = "Hardware manager"
-APP_VERSION = "27.01.10~alfa"
+APP_VERSION = "27.01.11~alfa"
 EDITION_FILE = Path("/etc/wolf-fi/edition")
 
 GPU_PKGS = {

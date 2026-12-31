@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Callable, Iterable, Optional
 
 APP_NAME = "Yogurt"
-APP_VERSION = "27.01.10~alfa"
+APP_VERSION = "27.01.11~alfa"
 SOURCES = ("apt", "flatpak", "brew", "am", "appimage")
 
 # ANSI colours: used only in a terminal (or WOLF_FI_COLOR=1). --no-color disables.

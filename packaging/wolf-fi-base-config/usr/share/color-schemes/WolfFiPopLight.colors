@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Wolf-Fi OS
 # SPDX-License-Identifier: CC-BY-SA-4.0
-# Wolf-Fi Wolf-Fi Pop Light - Breeze colour-scheme structure with the Pop!_OS palette.
-# Used as the KDE Plasma colour scheme for the Wolf-Fi Pop Light look
+# Wolf-Fi Wolf-Fi Light - Breeze colour-scheme structure with the Pop!_OS palette.
+# Used as the KDE Plasma colour scheme for the Wolf-Fi Light look
 # (base: KDE Breeze, LGPL-2.0-or-later; palette adapted from Pop!_OS).
 [ColorEffects:Disabled]
 Color=56,56,56
@@ -128,7 +128,7 @@ ForegroundPositive=31,138,76
 ForegroundVisited=47,128,237
 [General]
 ColorScheme=WolfFiPopLight
-Name=Wolf-Fi Pop Light
+Name=Wolf-Fi Light
 
 [KDE]
 contrast=4

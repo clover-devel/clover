@@ -1,7 +1,7 @@
 {
     "KPlugin": {
         "Id": "org.wolf-fi.pop-dark.desktop",
-        "Name": "Wolf-Fi Pop Dark",
+        "Name": "Wolf-Fi Dark",
         "Comment": "Dark Breeze-based Plasma 6 look with the Pop!_OS palette",
         "License": "CC-BY-SA-4.0"
     }

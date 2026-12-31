@@ -35,7 +35,7 @@ except Exception:
 from wolf_fi_i18n import get_language, tr
 
 APP_NAME = "Configmaster"
-APP_VERSION = "27.01.10~alfa"
+APP_VERSION = "27.01.11~alfa"
 MAGIC = "/usr/local/bin/wolf-fi-magic-cmd"
 WELCOME = "/usr/local/bin/wolf-fi-welcome"
 ZRAM = "/usr/local/bin/wolf-fi-zram"
@@ -58,8 +58,8 @@ UPDATE_AUTOSTART_SRC = Path("/etc/xdg/autostart/wolf-fi-update-check.desktop")
 UPDATE_OVERRIDE = CONFIG_DIR / "autostart" / "wolf-fi-update-check.desktop"
 
 THEMES_MAP = [
-    ("light", "Wolf-Fi Pop Light (Breeze base, Pop palette)", "Pop-Light"),
-    ("dark", "Wolf-Fi Pop Dark (Breeze base, Pop palette)", "Pop-Dark"),
+    ("light", "Wolf-Fi Light (Breeze base, Pop palette)", "Pop-Light"),
+    ("dark", "Wolf-Fi Dark (Breeze base, Pop palette)", "Pop-Dark"),
     ("breeze", "Breeze", "Breeze"),
     ("breeze-dark", "Breeze Dark", "BreezeDark"),
 ]
@@ -402,7 +402,7 @@ def collect_pages():
                          "icon": "preferences-desktop-theme", "user_cmd": f"wolf-fi-look {key}",
                          "button": tr("Apply"), "cmd": f"wolf-fi-look {key}", "user": True})
     rows.extend([
-        row_tool("themes", "Wolf-Fi Themes", "Wolf-Fi Pop Dark, Breeze, desktop layouts and wallpapers.",
+        row_tool("themes", "Wolf-Fi Themes", "Wolf-Fi Dark, Breeze, desktop layouts and wallpapers.",
                  "preferences-desktop-theme", THEMES, "Open Wolf-Fi Themes"),
         row_user_cmd("fonts", "Fonts", "Font families, sizes, hinting and antialiasing.",
                      "preferences-desktop-font", f"{SYSTEMSETTINGS} kcm_fonts"),

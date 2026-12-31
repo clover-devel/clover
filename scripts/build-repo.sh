@@ -249,13 +249,13 @@ cat > "$OUT_DIR/apt.html" <<EOF
 <h1>Repositório APT do Wolf-Fi (wolf-fi)</h1>
 <p><strong>Wolf-Fi</strong>: distribuição Linux para uso geral, leve e amigável, baseada no Devuan Excalibur (Debian 13 Trixie sem systemd, SysVinit, KDE Plasma 6), para qualquer país e idioma. Trabalha junto com o upstream: pacotes próprios + rebuilds de pacotes upstream com patches (<code>+wolf-fiN</code>).</p>
 <p><span class="badge">$([ "$SIGNED" -eq 1 ] && echo "Assinado (InRelease/Release.gpg)" || echo "NÃO assinado")</span> Suíte <code>$SUITE</code> &middot; Componentes <code>$COMP_LIST</code> &middot; Arquitetura <code>$ARCH</code> &middot; <code>Acquire-By-Hash: yes</code></p>
-<p>O componente <code>main</code> é a linha LTS <strong>26.12.40</strong> (Summit). O componente <code>alfa</code> é a linha Desktop/Lite <strong>27.01.10~alfa</strong>: use só <code>main</code> no Summit; no Desktop/Lite opte pela alfa com <code>wolf-fi-upgrade-27.01</code> (fonte <code>excalibur main alfa</code>).</p>
+<p>O componente <code>main</code> é a linha LTS <strong>26.12.40</strong> (Summit). O componente <code>alfa</code> é a linha Desktop/Lite <strong>27.01.11~alfa</strong>: use só <code>main</code> no Summit; no Desktop/Lite opte pela alfa com <code>wolf-fi-upgrade-27.01</code> (fonte <code>excalibur main alfa</code>).</p>
 <h2>Como usar</h2>
 <pre>sudo install -m 0644 wolf-fi-archive-keyring.gpg /usr/share/keyrings/
 echo "deb [signed-by=/usr/share/keyrings/wolf-fi-archive-keyring.gpg] $BASE_URL/debian $SUITE $COMP" \\
   | sudo tee /etc/apt/sources.list.d/wolf-fi.list
 sudo apt update</pre>
-<p>No <strong>Summit LTS</strong>, use só <code>main</code> (fica no 26.12.40). No <strong>Desktop/Lite</strong>, <code>sudo wolf-fi-upgrade-27.01</code> ativa <code>alfa</code> (<code>excalibur main alfa</code>) e atualiza para 27.01.10~alfa.</p>
+<p>No <strong>Summit LTS</strong>, use só <code>main</code> (fica no 26.12.40). No <strong>Desktop/Lite</strong>, <code>sudo wolf-fi-upgrade-27.01</code> ativa <code>alfa</code> (<code>excalibur main alfa</code>) e atualiza para 27.01.11~alfa.</p>
 <p>Ou instale <code>wolf-fi-archive-keyring</code>, <code>wolf-fi-repo</code> e <code>wolf-fi-apt-guard</code> (proteção contra systemd/snap e remoção da base; pin de origem 600).</p>
 <p><strong>Editores:</strong> o repositório do Wolf-Fi não hospeda os .deb do VS Code/VSCodium. Instale <code>wolf-fi-vscode</code> ou <code>wolf-fi-vscodium</code>: eles adicionam a chave e a fonte APT assinada, e o APT baixa <code>code</code>/<code>codium</code> direto do repositório oficial da Microsoft/VSCodium.</p>
 <h2>Metapacotes Wolf-Fi</h2>

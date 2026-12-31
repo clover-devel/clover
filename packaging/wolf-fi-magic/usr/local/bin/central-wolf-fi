@@ -86,7 +86,7 @@ except Exception:  # pragma: no cover - wolf-fi-core is optional at runtime
     wolf_fi_actions_schema = None
 
 APP_NAME = "Sucuri"
-APP_VERSION = "27.01.10~alfa"
+APP_VERSION = "27.01.11~alfa"
 MAGIC = "/usr/local/bin/wolf-fi-magic-cmd"
 DOCTOR = "/usr/local/bin/wolf-fi-doctor"
 SERVICES = "/usr/local/bin/wolf-fi-services"
@@ -197,7 +197,7 @@ CATEGORIES = [
     ("apps", "Programs", "Installed applications: search and launch anything on Wolf-Fi"),
     ("hardware", "Hardware", "Drivers, firmware, kernels, memory and devices"),
     ("software", "Software", "Office, games, development, design and codecs"),
-    ("appearance", "Appearance", "Wolf-Fi Pop Light / Pop Dark (Breeze base, Pop-Extended icons) and Breeze for Plasma and GTK 2/3/4 apps"),
+    ("appearance", "Appearance", "Wolf-Fi Light / Pop Dark (Breeze base, Pop-Extended icons) and Breeze for Plasma and GTK 2/3/4 apps"),
     ("everyone", "Wolf-Fi For Everyone", "Ready-made setups: student, office, musician, gamer and infrastructure"),
     ("system", "System", "Updates, boot, repair, cleanup and backups"),
     ("network", "Network", "Wi-Fi, Bluetooth, printers and Flatpak"),
@@ -594,22 +594,22 @@ ACTIONS = [
     # ------------------------------ Appearance ------------------------------
     {
         "id": "theme-light",
-        "title": "Wolf-Fi Pop Light (default)",
+        "title": "Wolf-Fi Light (default)",
         "desc": "Default Wolf-Fi look: Pop Light colour scheme (Breeze base, Pop!_OS palette), WolfFiPopLight Plasma style, Pop-Light Aurorae decoration, Pop-Light Kvantum widgets, Pop-Extended-light icons and Pop-Light GTK theme for all GTK 2/3/4 apps (Sucuri, Yogurt and all Wolf-Fi tools). Applies live to Plasma, GTK apps and XSETTINGS; Kvantum apps refresh when reopened.",
         "cat": "appearance",
         "icon": "preferences-desktop-color",
-        "badge": "Pop Light",
+        "badge": "Wolf-Fi Light",
         "pkgs": [],
         "cmd": "wolf-fi-look light",
         "user": True,
     },
     {
         "id": "theme-dark",
-        "title": "Wolf-Fi Pop Dark",
+        "title": "Wolf-Fi Dark",
         "desc": "Dark Wolf-Fi look: Pop Dark colour scheme (Breeze base, Pop!_OS palette), WolfFiPopDark Plasma style, Pop-Dark Aurorae decoration, Pop-Dark Kvantum widgets, Pop-Extended-dark icons and Pop-Dark GTK theme with real dark mode for GTK 3/4 apps (Sucuri, Yogurt and all Wolf-Fi tools). Applies live to Plasma, GTK apps and XSETTINGS.",
         "cat": "appearance",
         "icon": "preferences-desktop-color",
-        "badge": "Pop Dark",
+        "badge": "Wolf-Fi Dark",
         "pkgs": [],
         "cmd": "wolf-fi-look dark",
         "user": True,

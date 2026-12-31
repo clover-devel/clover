@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "27.01.10~alfa"
+VERSION = "27.01.11~alfa"
 PROFILES = {
     "firefox-esr": {
         "binary": "firefox-esr",

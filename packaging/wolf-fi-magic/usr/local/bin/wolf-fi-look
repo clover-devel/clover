@@ -118,21 +118,21 @@ GTK2RC="$TARGET_HOME/.config/gtk-2.0/gtkrc"
 
 if [ -z "$MODE" ] || [ "$MODE" = "help" ]; then
     if lang_is_pt; then
-        echo "wolf-fi-look - visual do Wolf-Fi OS (Wolf-Fi Pop Dark e Breeze), ao vivo"
+        echo "wolf-fi-look - visual do Wolf-Fi OS (Wolf-Fi Dark e Breeze), ao vivo"
         echo
         echo "Uso: wolf-fi-look <tema> [--dry-run] [--text]"
-        echo "  light | pop             Wolf-Fi Pop Light (padrao; Breeze base, icones Pop-Extended-light)"
-        echo "  dark | pop-dark         Wolf-Fi Pop Dark (Breeze base, icones Pop-Extended-dark)"
+        echo "  light | pop             Wolf-Fi Light (padrao; Breeze base, icones Pop-Extended-light)"
+        echo "  dark | pop-dark         Wolf-Fi Dark (Breeze base, icones Pop-Extended-dark)"
         echo "  breeze | breeze-dark    Breeze Light / Breeze Dark (icones Pop-Extended-light/dark)"
         echo "  session x11|wayland     Alterna a sessao do SDDM (X11 padrao; Wayland opcional)"
         echo "  adaptive|auto|battery   Visual por horario (claro de dia, escuro a noite) e economia extrema <20% de bateria"
         echo "  Aplica em Plasma 6, GTK 2/3/4 (Sucuri, Yogurt e ferramentas) e login (root)"
     else
-        echo "wolf-fi-look - Wolf-Fi OS look (Wolf-Fi Pop Dark and Breeze), live"
+        echo "wolf-fi-look - Wolf-Fi OS look (Wolf-Fi Dark and Breeze), live"
         echo
         echo "Usage: wolf-fi-look <theme> [--dry-run] [--text]"
-        echo "  light | pop             Wolf-Fi Pop Light (default; Breeze base, Pop-Extended-light icons)"
-        echo "  dark | pop-dark         Wolf-Fi Pop Dark (Breeze base, Pop-Extended-dark icons)"
+        echo "  light | pop             Wolf-Fi Light (default; Breeze base, Pop-Extended-light icons)"
+        echo "  dark | pop-dark         Wolf-Fi Dark (Breeze base, Pop-Extended-dark icons)"
         echo "  breeze | breeze-dark    Breeze Light / Breeze Dark (Pop-Extended-light/dark icons)"
         echo "  session x11|wayland     Switch the SDDM session (X11 default; Wayland optional)"
         echo "  adaptive|auto|battery   Time-of-day look (light by day, dark at night) and extreme battery saving <20%"
@@ -148,11 +148,11 @@ case "$MODE" in
     wolf-fi|pop|pop-dark|fluent|fluent-dark|breath|light|claro)
         SCHEME="Pop-Light"; ICONS="Pop-Extended-light"; PLASMA="WolfFiPopLight"
         DECO_LIB="org.kde.breeze"; DECO_THEME="Breeze"; DECO_LABEL="Breeze"; WIDGET_STYLE="Breeze"
-        GTK="Pop-Light"; DESC="Pop Light (Pop!_OS 22.04 palette)" ; THEME_KEY="light" ;;
+        GTK="Pop-Light"; DESC="Wolf-Fi Light (Pop!_OS 22.04 palette)" ; THEME_KEY="light" ;;
     breath-dark|dark|escuro|snow|snow-dark|pop-dark-dark|dark-pop)
         SCHEME="Pop-Dark"; ICONS="Pop-Extended-dark"; PLASMA="WolfFiPopDark"
         DECO_LIB="org.kde.breeze"; DECO_THEME="Breeze"; DECO_LABEL="Breeze"; WIDGET_STYLE="Breeze"
-        GTK="Pop-Dark"; DESC="Pop Dark (Pop!_OS 22.04 palette)" ; THEME_KEY="dark" ;;
+        GTK="Pop-Dark"; DESC="Wolf-Fi Dark (Pop!_OS 22.04 palette)" ; THEME_KEY="dark" ;;
     breeze)
         SCHEME="Breeze"; ICONS="Pop-Extended-light"; PLASMA="breeze"
         DECO_LIB="org.kde.breeze"; DECO_THEME="Breeze"; DECO_LABEL="Breeze"; WIDGET_STYLE="breeze"

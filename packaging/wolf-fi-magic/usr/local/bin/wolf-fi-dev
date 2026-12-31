@@ -43,7 +43,7 @@ except Exception:  # pragma: no cover - wolf_fi_i18n is shipped with this tool
         return "en"
 
 APP_NAME = "Wolf-Fi Dev"
-APP_VERSION = "27.01.10~alfa"
+APP_VERSION = "27.01.11~alfa"
 
 DOCKER_PKGS = [
     "docker.io", "docker-ce", "docker-ce-cli", "docker-cli",

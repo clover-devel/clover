@@ -520,8 +520,8 @@ ACTION_PT = {
     "multimedia": ("Multimídia (wolf-fi-multimedia)", "VLC, MPV, Audacity, FFmpeg, HandBrake, yt-dlp e plugins do GStreamer para tocar, editar, converter e baixar vídeo e áudio.", "Metapacote"),
     "vscode": ("VS Code (wolf-fi-vscode)", "Adiciona o repositório assinado da Microsoft (vscode.sources + chave microsoft.gpg) e instala o Visual Studio Code como pacote code. As atualizações vêm pelo APT; sem snap.", "Editor"),
     "vscodium": ("VSCodium (wolf-fi-vscodium)", "Adiciona o repositório assinado do VSCodium (vscodium.sources + chave vscodium.gpg) e instala o VSCodium como pacote codium: um VS Code livre, sem telemetria da Microsoft. Atualiza pelo APT.", "Editor"),
-    "theme-light": ("Wolf-Fi Pop Light (padrão)", "Visual padrão do Wolf-Fi: esquema Pop-Light (base Breeze, paleta Pop!_OS), estilo Plasma WolfFiPopLight, decoração Aurorae Pop-Light, Kvantum Pop-Light, ícones Pop-Extended-light e tema GTK Pop-Light em apps GTK 2/3/4 (Sucuri, Yogurt e ferramentas do Wolf-Fi). Aplica ao vivo no Plasma, apps GTK e XSETTINGS.", "Pop Light"),
-    "theme-dark": ("Wolf-Fi Pop Dark", "Visual escuro do Wolf-Fi: esquema Pop-Dark (base Breeze, paleta Pop!_OS), estilo Plasma WolfFiPopDark, decoração Aurorae Pop-Dark, Kvantum Pop-Dark, ícones Pop-Extended-dark e tema GTK Pop-Dark com modo escuro real em apps GTK 3/4 (Sucuri, Yogurt e ferramentas do Wolf-Fi). Aplica ao vivo no Plasma, apps GTK e XSETTINGS.", "Pop Dark"),
+    "theme-light": ("Wolf-Fi Light (padrão)", "Visual padrão do Wolf-Fi: esquema Pop-Light (base Breeze, paleta Pop!_OS), estilo Plasma WolfFiPopLight, decoração Aurorae Pop-Light, Kvantum Pop-Light, ícones Pop-Extended-light e tema GTK Pop-Light em apps GTK 2/3/4 (Sucuri, Yogurt e ferramentas do Wolf-Fi). Aplica ao vivo no Plasma, apps GTK e XSETTINGS.", "Pop Light"),
+    "theme-dark": ("Wolf-Fi Dark", "Visual escuro do Wolf-Fi: esquema Pop-Dark (base Breeze, paleta Pop!_OS), estilo Plasma WolfFiPopDark, decoração Aurorae Pop-Dark, Kvantum Pop-Dark, ícones Pop-Extended-dark e tema GTK Pop-Dark com modo escuro real em apps GTK 3/4 (Sucuri, Yogurt e ferramentas do Wolf-Fi). Aplica ao vivo no Plasma, apps GTK e XSETTINGS.", "Pop Dark"),
     "theme-breeze": ("Breeze (claro)", "Visual opcional Breeze: cores e estilo Plasma Breeze originais, ícones Pop-Extended-light, decoração Breeze e tema GTK Breeze para apps GTK 2/3/4, para Sucuri, Yogurt e todos os apps GTK seguirem o KDE Breeze.", "Claro"),
     "theme-breeze-dark": ("Breeze Dark", "Cores e estilo Plasma Breeze Dark originais, ícones Pop-Extended-dark, decoração Breeze e modo escuro nos apps GTK 2/3/4 (Sucuri, Yogurt e ferramentas do Wolf-Fi). Aplica ao vivo em todo o ecossistema Wolf-Fi.", "Escuro"),
     "everyone-student": ("Estudante (Wolf-Fi For Everyone)", "Instala o kit de estudos: LibreOffice, Zotero, Anki, fontes de tipografia, ferramentas de PDF/OCR, anotações e as ferramentas de desenvolvimento do Wolf-Fi para aulas de programação.", "Estudante"),
@@ -615,7 +615,7 @@ Onde clicar:
 Tudo pode ser repetido com segurança e a Central sempre mostra o comando
 exato antes de rodar. Você pode fechar qualquer janela e continuar.
 """),
-    "themes": ("Temas: Wolf-Fi Pop Light / Pop Dark (base Breeze, paleta Pop) e Pop-Extended", """Wolf-Fi Pop Light e Pop Dark são os visuais do Wolf-Fi
+    "themes": ("Temas: Wolf-Fi Light / Pop Dark (base Breeze, paleta Pop) e Pop-Extended", """Wolf-Fi Light e Pop Dark são os visuais do Wolf-Fi
 
 Os dois visuais usam a estrutura do Breeze com a paleta do Pop!_OS:
   - Esquemas de cor Pop-Light e Pop-Dark (estrutura do Breeze: botões, cabeçalho,
@@ -631,10 +631,10 @@ Os dois visuais usam a estrutura do Breeze com a paleta do Pop!_OS:
     (gtk-application-prefer-dark-theme, color-scheme e XSETTINGS).
   - Papéis de parede oficiais do System76 (Fractal Mountains por padrão) no
     Plasma, SDDM e na tela de login.
-As opções de visual são Pop Light (padrão), Pop Dark, Breeze e Breeze Dark.
+As opções de visual são Wolf-Fi Light (padrão), Wolf-Fi Dark, Breeze e Breeze Dark.
 Abra Sucuri > Aparência e clique num tema, ou rode:
-  wolf-fi-look light     (Pop Light; pop e breath são alias)
-  wolf-fi-look dark      (Pop Dark; pop-dark é alias)
+  wolf-fi-look light     (Wolf-Fi Light; pop e breath são alias)
+  wolf-fi-look dark      (Wolf-Fi Dark; pop-dark é alias)
   wolf-fi-look breeze
   wolf-fi-look breeze-dark
 
