@@ -4,7 +4,7 @@
 
 Wolf-Fi OS is a Linux distribution based on **Devuan Excalibur** (Debian 13 without systemd) with **SysVinit** (optional runit), KDE Plasma 6 on X11, Trinity Desktop, OpenBox and a Server edition. It keeps `apt`, the Devuan repositories and the Debian tools working as expected. Wolf-Fi adds a signed APT repository with its own packages, practical system tools and a small set of rebuilt upstream packages (`+wolf-fiN`).
 
-Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `main`). Desktop/Lite alfa: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, APT component `alfa`). Version scheme: `YY.MM.x`.
+Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `main`). Desktop/Lite alfa: **27.01.10~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, APT component `alfa`). Version scheme: `YY.MM.x`.
 
 ## Guides
 

@@ -38,7 +38,7 @@ except Exception:
 from wolf_fi_i18n import get_language, has_language_choice, set_language, tr
 
 APP_NAME = "Welcome"
-APP_VERSION = "27.01.9~alfa"
+APP_VERSION = "27.01.10~alfa"
 RELEASE = "27.01"
 
 CENTRAL = "/usr/local/bin/central-wolf-fi"

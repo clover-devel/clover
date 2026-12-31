@@ -44,7 +44,7 @@ installs Wolf-Fi, applies the Pop look and checks the result. To go back:
 - Site: https://wolf-fi-os-maintainers.github.io/site/
 - APT repository: https://wolf-fi-os-maintainers.github.io/wolf-fi/debian
 
-**Current version:** `26.12.40` (Summit LTS, `main` branch) · **Alpha:** `27.01.9~alfa` (`alfa-27.01` branch, tag `27.01.9-alfa`).
+**Current version:** `26.12.40` (Summit LTS, `main` branch) · **Alpha:** `27.01.10~alfa` (`alfa-27.01` branch, tag `27.01.9-alfa`).
 
 ## Team
 

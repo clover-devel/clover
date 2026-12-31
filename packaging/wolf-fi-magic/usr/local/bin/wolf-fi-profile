@@ -39,7 +39,7 @@ except Exception:  # pragma: no cover - wolf_fi_i18n is always shipped with this
     BOLD = CYAN = DIM = GREEN = RED = YELLOW = ""
 
 APP_NAME = "Wolf-Fi For Everyone"
-APP_VERSION = "27.01.9~alfa"
+APP_VERSION = "27.01.10~alfa"
 
 def t(en, pt):
     return pt if get_language() == "pt-BR" else en

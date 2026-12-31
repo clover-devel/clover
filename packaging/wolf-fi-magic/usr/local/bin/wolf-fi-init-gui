@@ -27,7 +27,7 @@ except Exception:
 from wolf_fi_i18n import get_language, tr
 
 APP_NAME = "Initmanager"
-APP_VERSION = "27.01.9~alfa"
+APP_VERSION = "27.01.10~alfa"
 INIT_CMD = "/usr/local/bin/wolf-fi-init"
 MAGIC = "/usr/local/bin/wolf-fi-magic-cmd"
 

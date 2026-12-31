@@ -31,7 +31,7 @@ import sys
 from pathlib import Path
 
 APP_NAME = "Wolf-Fi Server"
-APP_VERSION = "27.01.9~alfa"
+APP_VERSION = "27.01.10~alfa"
 EDITION_FILE = Path("/etc/wolf-fi/edition")
 SSH_DROPIN = Path("/etc/ssh/sshd_config.d/99-wolf-fi-server.conf")
 SYSCTL_DROPIN = Path("/etc/sysctl.d/99-wolf-fi-server-hardening.conf")

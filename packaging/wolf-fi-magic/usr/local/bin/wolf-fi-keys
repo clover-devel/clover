@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "27.01.9~alfa"
+VERSION = "27.01.10~alfa"
 
 SHORTCUTS = [
     {"keys": "Super+/", "action": "Wolf-Fi keyboard shortcuts", "command": "/usr/local/bin/wolf-fi-keys --popup"},

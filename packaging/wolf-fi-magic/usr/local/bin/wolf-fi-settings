@@ -35,7 +35,7 @@ except Exception:
 from wolf_fi_i18n import get_language, tr
 
 APP_NAME = "Configmaster"
-APP_VERSION = "27.01.9~alfa"
+APP_VERSION = "27.01.10~alfa"
 MAGIC = "/usr/local/bin/wolf-fi-magic-cmd"
 WELCOME = "/usr/local/bin/wolf-fi-welcome"
 ZRAM = "/usr/local/bin/wolf-fi-zram"

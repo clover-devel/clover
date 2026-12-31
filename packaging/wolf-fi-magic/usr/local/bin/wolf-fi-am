@@ -31,7 +31,7 @@ except Exception:
 from wolf_fi_i18n import BOLD, CYAN, DIM, GREEN, RED, YELLOW, paint, tr
 
 APP_NAME = "Wolf-Fi AM"
-APP_VERSION = "27.01.9~alfa"
+APP_VERSION = "27.01.10~alfa"
 AM = "/usr/local/bin/am"
 AM_CORE = "/opt/am/APP-MANAGER"
 AM_GUI = "/usr/local/bin/am-gui"

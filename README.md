@@ -44,7 +44,7 @@ Wolf-Fi, aplica o visual Pop e confere o resultado. Para voltar atrás:
 - Site: https://wolf-fi-os-maintainers.github.io/site/
 - Repositório APT: https://wolf-fi-os-maintainers.github.io/wolf-fi/debian
 
-**Versão atual:** `26.12.40` (Summit LTS, branch `main`) · **Alpha:** `27.01.9~alfa` (branch `alfa-27.01`, tag `27.01.9-alfa`).
+**Versão atual:** `26.12.40` (Summit LTS, branch `main`) · **Alpha:** `27.01.10~alfa` (branch `alfa-27.01`, tag `27.01.9-alfa`).
 
 ## Equipe
 

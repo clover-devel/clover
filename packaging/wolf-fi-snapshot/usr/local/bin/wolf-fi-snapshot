@@ -30,7 +30,7 @@ import tempfile
 from pathlib import Path
 
 APP_NAME = "Wolf-Fi Snapshot"
-APP_VERSION = "27.01.9~alfa"
+APP_VERSION = "27.01.10~alfa"
 DEFAULT_OUT_DIR = Path.home() / "Wolf-Fi-Snapshots"
 REQUIRED_TOOLS = (
     "rsync", "mksquashfs", "grub-mkrescue", "xorriso", "sha256sum",

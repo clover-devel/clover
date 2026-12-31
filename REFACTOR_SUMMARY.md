@@ -1,6 +1,6 @@
 # Resumo da refatoração em 6 fases — Wolf-Fi OS
 
-Data: dezembro de 2026 · Série 27.01 (`27.01.9~alfa`) · Branch `alfa-27.01`
+Data: dezembro de 2026 · Série 27.01 (`27.01.10~alfa`) · Branch `alfa-27.01`
 Init: SysVinit padrão, runit opcional, sem systemd em execução.
 Todas as ISOs são 100% offline (o netinstall existente não foi ampliado nem adicionado a novas edições).
 

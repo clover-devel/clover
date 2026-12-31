@@ -28,7 +28,7 @@ except Exception:
 from wolf_fi_i18n import tr, tr_help
 
 APP_NAME = "Helper"
-APP_VERSION = "27.01.9~alfa"
+APP_VERSION = "27.01.10~alfa"
 RELEASE = "27.01"
 
 TOPICS = [

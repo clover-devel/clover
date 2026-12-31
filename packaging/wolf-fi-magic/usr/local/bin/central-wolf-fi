@@ -86,7 +86,7 @@ except Exception:  # pragma: no cover - wolf-fi-core is optional at runtime
     wolf_fi_actions_schema = None
 
 APP_NAME = "Sucuri"
-APP_VERSION = "27.01.9~alfa"
+APP_VERSION = "27.01.10~alfa"
 MAGIC = "/usr/local/bin/wolf-fi-magic-cmd"
 DOCTOR = "/usr/local/bin/wolf-fi-doctor"
 SERVICES = "/usr/local/bin/wolf-fi-services"

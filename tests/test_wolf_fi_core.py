@@ -149,7 +149,7 @@ class CliTests(unittest.TestCase):
         proc = self.run_cli("version", "--json")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
-        self.assertEqual(data["version"], "27.01.9~alfa")
+        self.assertEqual(data["version"], "27.01.10~alfa")
         self.assertEqual(data["schema"], 1)
 
     def test_status_json_desktop(self):
@@ -604,7 +604,7 @@ class ReleasePhase6Tests(unittest.TestCase):
     def test_desktop_release_packages(self):
         for rel in ("desktop", "summit", "server"):
             control = (REPO_ROOT / f"packaging/wolf-fi-{rel}-release/DEBIAN/control").read_text(encoding="utf-8")
-            self.assertIn("Version: 27.01.9~alfa", control)
+            self.assertIn("Version: 27.01.10~alfa", control)
             self.assertIn("Provides: wolf-fi-release", control)
         for removed in ("wolf-fi-lite-release", "wolf-fi-summit-lite-release",
                         "wolf-fi-trinity-release", "wolf-fi-summit-trinity-release",
@@ -725,7 +725,7 @@ class BootThemeTests(unittest.TestCase):
     def test_plymouth_wiring(self):
         control = (self.PLY / "DEBIAN" / "control").read_text()
         self.assertIn("Package: wolf-fi-plymouth", control)
-        self.assertIn("Version: 27.01.9~alfa", control)
+        self.assertIn("Version: 27.01.10~alfa", control)
         self.assertIn("Depends: plymouth", control)
         chroot = (REPO_ROOT / "scripts" / "02-chroot-setup.sh").read_text()
         self.assertIn("wolf-fi-plymouth_*.deb", chroot)

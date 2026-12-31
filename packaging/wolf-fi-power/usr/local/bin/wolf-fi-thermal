@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 APP_NAME = "Wolf-Fi Thermal"
-APP_VERSION = "27.01.9~alfa"
+APP_VERSION = "27.01.10~alfa"
 CONF = Path("/etc/default/wolf-fi-thermal")
 STATE = Path("/var/lib/wolf-fi/thermal-mode")
 DEFAULTS = {

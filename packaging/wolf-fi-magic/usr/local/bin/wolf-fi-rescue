@@ -58,7 +58,7 @@ except Exception:  # pragma: no cover - wolf-fi-ui is a hard dependency
     wolf_fi_ui = None
 
 APP_NAME = "Firewatch"
-APP_VERSION = "27.01.9~alfa"
+APP_VERSION = "27.01.10~alfa"
 DOCTOR = "/usr/local/bin/wolf-fi-doctor"
 
 TOOLS = [
