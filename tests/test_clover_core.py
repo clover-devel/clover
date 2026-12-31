@@ -631,11 +631,17 @@ class ReleasePhase6Tests(unittest.TestCase):
         self.assertNotIn("grep -q '^build-lite:'", lint)
         self.assertIn("SOURCE_DATE_EPOCH", lint)
 
-    def test_only_active_release_packages_are_built_for_new_images(self):
+    def test_legacy_packages_remain_available_without_entering_official_images(self):
         script = (REPO_ROOT / "scripts/make-local-pkgs.sh").read_text(encoding="utf-8")
-        self.assertIn("clover-desktop-release|clover-summit-release", script)
-        self.assertIn("clover-*-release)", script)
-        self.assertIn("clover-xfce|clover-trinity|clover-openbox", script)
+        self.assertIn("Keep compatibility packages available in APT", script)
+        chroot_setup = (REPO_ROOT / "scripts/02-chroot-setup.sh").read_text(encoding="utf-8")
+        self.assertIn('REL_PKG="clover-${CLOVER_EDITION}-release"', chroot_setup)
+        self.assertIn('LOCAL_DEBS="$LOCAL_DEBS /tmp/${REL_PKG}_*.deb"', chroot_setup)
+        for package in ("clover-server-release", "clover-trinity-release",
+                        "clover-summit-trinity-release", "clover-openbox-release",
+                        "clover-summit-openbox-release", "clover-trinity", "clover-openbox"):
+            control = REPO_ROOT / f"packaging/{package}/DEBIAN/control"
+            self.assertTrue(control.is_file(), package)
         for edition_id in ("desktop", "summit"):
             control = (REPO_ROOT / f"packaging/clover-{edition_id}-release/DEBIAN/control")
             self.assertTrue(control.is_file(), edition_id)
