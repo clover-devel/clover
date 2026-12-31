@@ -1,0 +1,34 @@
+Clover OpenBox - themes and hotkeys summary
+==========================================
+
+OpenBox themes (window bars):
+  - CloverFluent (default, light)  - Clover green accent #35bfa4
+  - CloverFluentDark               - dark variant
+  - CloverBreath / CloverBreathDark
+  - Breeze / BreezeDark
+Switch with: obconf  (or right-click desktop -> Settings -> OpenBox settings)
+
+GTK themes (window contents): CloverFluent, CloverFluent-dark, CloverBreath, CloverBreathDark, Breeze, breeze-dark
+
+Wallpapers: right-click desktop -> Settings -> Clover wallpaper
+  or: clover-themes wallpaper set <name>
+
+Hotkeys:
+  Win+T          Terminal (lxterminal)
+  Win+Space      App launcher (rofi)
+  Win+Tab        App launcher (rofi)
+  Alt+Tab        Switch windows
+  Win+Enter      Terminal
+  Win+e          File manager
+  Win+d          Show desktop
+  Win+q / Alt+F4 Close window
+  Win+Left/Right Tile window
+  Win+Up         Maximize
+  Win+Down       Unmaximize
+  Print          Screenshot
+  Win+/          Clover keys popup
+  Win+Shift+r    Reconfigure OpenBox
+  Alt+F2         Run command (rofi)
+
+Launcher: rofi (Win+Space or Win+Tab). Window switcher: Alt+Tab.
+Click any window to focus it. Alt+drag moves, Alt+right-drag resizes.

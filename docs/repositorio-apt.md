@@ -34,7 +34,7 @@ O Clover tem um repositório APT próprio, assinado, publicado no GitHub Pages:
 ## Assinatura
 
 - Chave: **Clover Archive Signing Key** (`clover-archive@users.noreply.github.com`), RSA 4096, validade de 5 anos.
-- Fingerprint público: `3AA0EACA866D31DE4ED14FD6C786C78AF852238B`.
+- Fingerprint público: `B70F6C23451EB90AAB2E2D34A2ACCFBA44F7E907`.
 - Chave pública no git: `repo/clover-archive-keyring.gpg` (e no pacote `clover-archive-keyring`).
 - Chave privada: só no secret `CLOVER_GPG_PRIVATE_KEY` do GitHub Actions, nunca no git.
 - Arquivos gerados: `Release`, `InRelease` (clearsign) e `Release.gpg` (assinatura destacada), com SHA256.

@@ -45,6 +45,9 @@
       <item label="Appearance">
         <action name="Execute"><command>lxappearance</command></action>
       </item>
+      <item label="Themes and hotkeys summary">
+        <action name="Execute"><command>lxterminal -e less $HOME/.config/openbox/themes.txt</command></action>
+      </item>
       <item label="Conky widgets">
         <action name="Execute"><command>clover-conky</command></action>
       </item>

@@ -19,7 +19,7 @@
     <primaryMonitor>1</primaryMonitor>
   </placement>
   <theme>
-    <name>CloverBreath</name>
+    <name>CloverFluent</name>
     <titleLayout>NLIMC</titleLayout>
     <keepBorder>yes</keepBorder>
     <animateIconify>yes</animateIconify>
@@ -85,6 +85,9 @@
     <keybind key="W-Return">
       <action name="Execute"><command>lxterminal</command></action>
     </keybind>
+    <keybind key="W-t">
+      <action name="Execute"><command>lxterminal</command></action>
+    </keybind>
     <keybind key="A-F2">
       <action name="Execute"><command>rofi -show run</command></action>
     </keybind>
@@ -92,7 +95,7 @@
       <action name="Execute"><command>rofi -show drun</command></action>
     </keybind>
     <keybind key="W-Tab">
-      <action name="Execute"><command>rofi -show window</command></action>
+      <action name="Execute"><command>rofi -show drun</command></action>
     </keybind>
     <keybind key="W-e">
       <action name="Execute"><command>pcmanfm</command></action>
@@ -173,6 +176,10 @@
     <doubleClickTime>250</doubleClickTime>
     <screenEdgeWarpTime>400</screenEdgeWarpTime>
     <context name="Frame">
+      <mousebind button="Left" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+      </mousebind>
       <mousebind button="A-Left" action="Press">
         <action name="Focus"/>
         <action name="Raise"/>
@@ -185,6 +192,10 @@
       </mousebind>
     </context>
     <context name="Titlebar">
+      <mousebind button="Left" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+      </mousebind>
       <mousebind button="Left" action="Drag">
         <action name="Move"/>
       </mousebind>
