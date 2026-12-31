@@ -95,7 +95,7 @@ THEMES = {
         "icons": "CloverFluent", "gtk": "CloverFluent", "gtk_dark": False,
         "color_scheme": "default",
         "tde_scheme": "CloverBreath", "tde_icons": "crystalsvg",
-        "openbox": "CloverBreath", "rofi": "clover-light.rasi",
+        "openbox": "CloverFluent", "rofi": "clover-light.rasi",
     },
     "fluent-dark": {
         "key": "fluent-dark", "name": "Clover Fluent Dark", "desc": "Clover Fluent Dark (Fluent look with Clover Breath colours, dark)",
@@ -103,7 +103,7 @@ THEMES = {
         "icons": "CloverFluent-dark", "gtk": "CloverFluent-dark", "gtk_dark": True,
         "color_scheme": "prefer-dark",
         "tde_scheme": "CloverBreathDark", "tde_icons": "crystalsvg",
-        "openbox": "CloverBreathDark", "rofi": "clover-dark.rasi",
+        "openbox": "CloverFluentDark", "rofi": "clover-dark.rasi",
     },
     "breeze": {
         "key": "breeze", "name": "Breeze", "desc": "Breeze (Light)",

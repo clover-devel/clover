@@ -1652,7 +1652,7 @@ grep -q 'clover-dotfiles' scripts/02-chroot-setup.sh \
     && grep -q 'xsettingsd' packaging/clover-openbox/usr/local/bin/clover-openbox-session \
     && grep -q 'clover_theme.py sync-xsettings' packaging/clover-trinity/usr/local/bin/clover-trinity-session \
     && grep -q 'clover_theme.py sync-xsettings' packaging/clover-openbox/usr/local/bin/clover-openbox-session \
-    && grep -q 'name>CloverBreath<' packaging/clover-openbox/etc/skel/.config/openbox/rc.xml \
+    && grep -q 'name>CloverFluent<' packaging/clover-openbox/etc/skel/.config/openbox/rc.xml \
     && grep -q 'clover-polybar-start' packaging/clover-openbox/etc/skel/.config/openbox/autostart \
     && grep -q 'clover-picom-start' packaging/clover-openbox/etc/skel/.config/openbox/autostart \
     && grep -q 'clover-conky-start' packaging/clover-openbox/etc/skel/.config/openbox/autostart \
