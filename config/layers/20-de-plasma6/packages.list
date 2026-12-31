@@ -111,6 +111,7 @@ memtest86+
 timeshift
 util-linux
 plymouth
+plymouth-themes
 # Wolf-Fi OS: Flatpak/Flathub (base APT) + Discover backend + GPU/development out-of-the-box
 flatpak
 plasma-discover-backend-flatpak

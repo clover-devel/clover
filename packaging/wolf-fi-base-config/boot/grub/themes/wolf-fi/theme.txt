@@ -1,4 +1,4 @@
-# Wolf-Fi OS - GRUB2 theme (Pop!_OS / Pop OS grub-theme layout with the Wolf-Fi logo)
+# Wolf-Fi OS - GRUB2 theme (Pop!_OS grub-theme layout with the Wolf-Fi logo)
 # Base: https://github.com/pop-os/grub-theme (Linux Vimix layout, GPL-3.0, see LICENSE-pop)
 # Logo: official wolf-fi-linux-logo.png (root project), no AI-generated or SVG artwork.
 title-text: ""
@@ -12,18 +12,16 @@ terminal-width: "100%"
 terminal-height: "100%"
 terminal-border: "0"
 
-# Logo image (Wolf-Fi wolf head), small and centered above the menu.
+# Logo image (Wolf-Fi wolf head), 100x100, centered like pop-os/grub-theme.
 + image {
-    left = 50%-48
-    top = 10%
-    width = 96
-    height = 96
+    left = 50%-50
+    top = 50%-50
     file = "logo.png"
 }
 
 # Title under the logo
 + label {
-    top = 21%
+    top = 40%
     left = 30%
     width = 40%
     align = "center"
@@ -32,26 +30,25 @@ terminal-border: "0"
     color = "#f2f5f8"
 }
 
-# Boot menu, centered on the screen
+# Boot menu, pop-os style
 + boot_menu {
-    left = 50%-260
-    top = 32%
-    width = 520
-    height = 44%
+    left = 50%-240
+    top = 60%
+    width = 480
+    height = 30%
     item_font = "Unifont Regular 16"
     item_color = "#f2f5f8"
     selected_item_color = "#f2f5f8"
     item_height = 32
-    item_spacing = 16
-    item_padding = 16
+    item_spacing = 24
     selected_item_pixmap_style = "select_*.png"
 }
 
 # Countdown label, centered at the bottom
 + label {
-    top = 88%
-    left = 30%
-    width = 40%
+    top = 82%
+    left = 35%
+    width = 30%
     align = "center"
     id = "__timeout__"
     text = "Booting in %d seconds"

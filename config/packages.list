@@ -211,6 +211,7 @@ memtest86+
 timeshift
 util-linux
 plymouth
+plymouth-themes
 flatpak
 plasma-discover-backend-flatpak
 nvidia-detect
