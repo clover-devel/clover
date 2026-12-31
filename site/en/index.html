@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Wolf-Fi OS | Your computer, simple and free</title>
-  <meta name="description" content="Wolf-Fi OS is a light and free Linux distribution based on Devuan Excalibur without systemd, with KDE Plasma 6 on X11, SysVinit and the Wolf-Fi Pop look (Breeze base + Pop!_OS palette). No telemetry, no computer sales, built to revive old hardware.">
+  <meta name="description" content="Wolf-Fi OS is a light and free Linux distribution based on Devuan Excalibur without systemd, with KDE Plasma 6 on X11, SysVinit and the Wolf-Fi look (Breeze base + Pop!_OS palette). No telemetry, no computer sales, built to revive old hardware.">
   <meta name="theme-color" content="#191d26">
   <meta property="og:title" content="Wolf-Fi OS">
   <meta name="wolf-fi-version" content="27.01.11~alfa">
@@ -68,7 +68,7 @@
         </div>
       </div>
       <div class="container hero-shot">
-        <img src="../assets/screenshot-central.png" alt="Sucuri open on the Wolf-Fi desktop with the Wolf-Fi Pop Dark theme and the system overview" width="1280" height="720">
+        <img src="../assets/screenshot-central.png" alt="Sucuri open on the Wolf-Fi desktop with the Wolf-Fi Dark theme and the system overview" width="1280" height="720">
       </div>
     </section>
 
@@ -79,7 +79,7 @@
           <li><strong>{{REPO_PACKAGE_COUNT}}</strong><span>packages in our own signed APT repository</span></li>
           <li><strong>0</strong><span>tracking, mandatory accounts or systemd</span></li>
           <li><strong>1 base</strong><span>Devuan Excalibur + SysVinit, no surprises</span></li>
-          <li><strong>2 themes</strong><span>Wolf-Fi Pop Light and Pop Dark (Breeze base)</span></li>
+          <li><strong>2 themes</strong><span>Wolf-Fi Light and Wolf-Fi Dark (Breeze base)</span></li>
         </ul>
       </div>
     </section>
@@ -123,7 +123,7 @@
             <span class="diff-badge">★★★★★</span>
             <h3>Privacy without fine print</h3>
             <p>No telemetry, no "usage report" and no mandatory account. The firewall and AppArmor come installed, and the <strong>Wolf-Fi APT Guard</strong> stops an accidental install from bringing systemd or snapd back.</p>
-            <p class="diff-by">Pop Light and Pop Dark themes, applied live to Qt and GTK.</p>
+            <p class="diff-by">Wolf-Fi Light and Wolf-Fi Dark themes, applied live to Qt and GTK.</p>
           </article>
           <article class="diff-col">
             <span class="diff-badge">★★★★★</span>
@@ -162,7 +162,7 @@
             <p>KWin with auto-tiling, Super/Meta shortcuts to arrange windows (Super+←/→, Super+↑/↓), overview with Super and launcher with Super+Space.</p>
           </div></article>
           <article class="card"><div class="card-body">
-            <h3 class="card-title">Wolf-Fi Pop Light and Pop Dark</h3>
+            <h3 class="card-title">Wolf-Fi Light and Wolf-Fi Dark</h3>
             <p>Breeze is the base, with Pop!_OS colours: colour schemes, Plasma styles, Aurorae, Kvantum, Pop-Extended icons and real GTK 2/3/4 themes.</p>
           </div></article>
           <article class="card"><div class="card-body">
@@ -232,7 +232,7 @@
         <div class="section-head">
           <span class="badge badge-primary">Editions</span>
           <h2>One edition for every kind of machine</h2>
-          <p>All use the same Devuan Excalibur base with SysVinit, the same signed APT repository and the Wolf-Fi Pop look. Choose the edition for your use.</p>
+          <p>All use the same Devuan Excalibur base with SysVinit, the same signed APT repository and the Wolf-Fi look. Choose the edition for your use.</p>
         </div>
         <div class="grid-2">
           <article class="card">
@@ -306,12 +306,12 @@
         <div class="section-head">
           <span class="badge badge-primary">Screenshots</span>
           <h2>Wolf-Fi in use</h2>
-          <p>The Wolf-Fi Pop look, Sucuri with its panels, Wolf-Fi Sound with noise reduction, office, development and multimedia.</p>
+          <p>The Wolf-Fi look, Sucuri with its panels, Wolf-Fi Sound with noise reduction, office, development and multimedia.</p>
         </div>
         <div class="gallery">
           <figure class="wp-card">
-            <img src="../assets/screenshot-tela-inicial.png" alt="Wolf-Fi desktop with the Wolf-Fi Pop Dark theme" loading="lazy">
-            <figcaption><strong>Desktop</strong><span>Wolf-Fi Pop Dark</span></figcaption>
+            <img src="../assets/screenshot-tela-inicial.png" alt="Wolf-Fi desktop with the Wolf-Fi Dark theme" loading="lazy">
+            <figcaption><strong>Desktop</strong><span>Wolf-Fi Dark</span></figcaption>
           </figure>
           <figure class="wp-card">
             <img src="../assets/screenshot-central.png" alt="Sucuri with the overview and the Welcome, Wolf-Fi Settings and zram actions" loading="lazy">
@@ -395,11 +395,11 @@
         <div class="feature-row" id="install" style="margin-top: 56px;">
           <div class="feature-text">
             <h2>How to install</h2>
-            <p>Write the ISO to a USB drive (use <code>dd</code> or KDE's Image Writer) and boot from the computer firmware. The Calamares installer handles partitions and the user. On UEFI with Secure Boot, turn Secure Boot off first; on Desktop and Summit, GRUB, SDDM and Plasma already come with the Wolf-Fi Pop look.</p>
+            <p>Write the ISO to a USB drive (use <code>dd</code> or KDE's Image Writer) and boot from the computer firmware. The Calamares installer handles partitions and the user. On UEFI with Secure Boot, turn Secure Boot off first; on Desktop and Summit, GRUB, SDDM and Plasma already come with the Wolf-Fi look.</p>
             <ul class="ticks">
               <li>Check the <code>SHA256SUMS</code> before writing</li>
               <li>Back up your files before installing</li>
-              <li>The first boot opens with Wolf-Fi Pop Dark and KWin tiling</li>
+              <li>The first boot opens with Wolf-Fi Dark and KWin tiling</li>
             </ul>
           </div>
           <div class="code-panel">
@@ -491,7 +491,7 @@ sudo apt install wolf-fi-desktop</code></pre>
               <h3 class="card-title">What is in the repository</h3>
               <ul class="ticks">
                 <li>Metapackages: <code>wolf-fi-desktop</code>, <code>wolf-fi-devel</code>, <code>wolf-fi-design</code>, <code>wolf-fi-gaming</code>, <code>wolf-fi-multimedia</code>, <code>wolf-fi-extras</code></li>
-                <li>Own tools, Wolf-Fi Pop themes and System76 wallpapers</li>
+                <li>Own tools, Wolf-Fi themes and System76 wallpapers</li>
                 <li>Upstream rebuilds with the <code>+wolf-fiN</code> suffix</li>
               </ul>
               <div class="card-actions">
