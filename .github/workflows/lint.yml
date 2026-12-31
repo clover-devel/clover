@@ -181,3 +181,36 @@ jobs:
           sudo apt-get install -y --no-install-recommends shellcheck python3-yaml dpkg-dev
       - name: Verify repository
         run: bash scripts/verify-repo.sh --no-iso
+
+  apt-repository:
+    name: Build APT repository (unsigned CI)
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout alpha package tree
+        uses: actions/checkout@v4
+        with:
+          ref: alfa-27.01
+          path: alfa-tree
+      - name: Install repository tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            apt-utils dpkg-dev gzip bzip2 ca-certificates
+      - name: Build APT repository without publishing
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/clover-apt-repo"
+          bash scripts/build-repo.sh \
+            --out "$out" \
+            --extra-tree "$GITHUB_WORKSPACE/alfa-tree" \
+            --extra-component alfa
+          test -s "$out/debian/dists/excalibur/Release"
+          test -s "$out/debian/dists/excalibur/main/binary-amd64/Packages"
+          test -s "$out/debian/dists/excalibur/alfa/binary-amd64/Packages"
+          test -s "$out/packages.manifest"
+          test -s "$out/index.html"
+          test -s "$out/apt.html"
+          (cd "$out" && sha256sum -c SHA256SUMS)
