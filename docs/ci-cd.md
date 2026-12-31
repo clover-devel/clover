@@ -42,7 +42,7 @@ Jobs:
 1. **verify**: o mesmo lint, empacotamento e políticas (`verify-repo.sh --no-iso`).
 2. **upstream**: instala as ferramentas de compilação e recompila cada pacote de `upstream/rebuild.conf` com `scripts/rebuild-upstream.sh`; artefato `upstream-debs`.
 3. **publish**:
-   - importa a chave privada de `repo/clover-archive-keyring.private.asc` num chaveiro isolado em `$RUNNER_TEMP/clover-gnupg` (removido no fim do job) e pega o `KEYID`;
+   - importa a chave privada do secret `CLOVER_GPG_PRIVATE_KEY` num chaveiro isolado em `$RUNNER_TEMP/clover-gnupg` (removido no fim do job) e pega o `KEYID`;
    - roda `scripts/build-repo.sh --out public --pool-extra upstream-pool --gpg-key "$KEYID"` (gera `packages.manifest`, `backports.policy`, `99-clover-repo` e `SHA256SUMS`);
    - roda `scripts/verify-repo.sh --no-iso --repo public`;
    - o `build-repo.sh` recusa `.deb` de editor (`code`/`codium`) e arquivos acima de 90 MB antes de publicar;
@@ -52,13 +52,13 @@ Concorrência: grupo `clover-apt-repo`, sem cancelar builds em andamento.
 
 ## Chave de assinatura
 
-A chave privada ASCII-armored fica em `repo/clover-archive-keyring.private.asc` (no git). O `GITHUB_TOKEN` (com permissão `contents: write`) é usado para a branch `gh-pages` e para a Release.
+A chave privada ASCII-armored fica no secret `CLOVER_GPG_PRIVATE_KEY` do GitHub Actions, nunca no git. O `GITHUB_TOKEN` (com permissão `contents: write`) é usado para a branch `gh-pages` e para a Release.
 
 ### Trocar a chave
 
 1. Gere uma chave RSA 4096 nova (`Clover Archive Signing Key <clover-archive@users.noreply.github.com>`).
 2. Exporte a pública para `repo/clover-archive-keyring.gpg` e para `packaging/clover-archive-keyring/usr/share/keyrings/clover-archive-keyring.gpg` (com `Version` novo no control do pacote).
-3. Exporte a privada para `repo/clover-archive-keyring.private.asc`.
+3. Defina o secret `CLOVER_GPG_PRIVATE_KEY` com a chave privada (ASCII-armored).
 4. Faça push. O workflow recompila o repositório, assina com a chave nova e confere com a pública do git.
 
 ## GitHub Pages (APT e site em repositórios separados)

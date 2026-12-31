@@ -16,17 +16,17 @@ All workflows live in `.github/workflows/`. Each ISO workflow installs validatio
 - Jobs: `verify` (main branch), `upstream` (rebuilds packages from `upstream/rebuild.conf` with `+cloverN`) and `publish`.
 - `publish` checks out `main` at the root and `alfa-27.01` into `alfa-tree`, builds both components with:
   `bash scripts/build-repo.sh --out public --pool-extra upstream-pool --extra-tree alfa-tree --extra-component alfa --gpg-key "$KEYID"`
-- Signs the repository with the private key in `repo/clover-archive-keyring.private.asc`, verifies with `scripts/verify-repo.sh --no-iso --repo public`, and publishes to the `gh-pages` branch with `peaceiris/actions-gh-pages`.
+- Signs the repository with the private key from the `CLOVER_GPG_PRIVATE_KEY` secret, verifies with `scripts/verify-repo.sh --no-iso --repo public`, and publishes to the `gh-pages` branch with `peaceiris/actions-gh-pages`.
 
 ## Secrets
 
-- `repo/clover-archive-keyring.private.asc`: private signing key. It is imported into a temporary `GNUPGHOME` that is deleted at the end of the job.
+- `CLOVER_GPG_PRIVATE_KEY`: private signing key (ASCII-armored). It is imported into a temporary `GNUPGHOME` that is deleted at the end of the job.
 
 ### Rotating the key
 
 1. Generate a new RSA 4096 key with `clover-archive@users.noreply.github.com`.
 2. Export the public key to `repo/clover-archive-keyring.gpg` and `packaging/clover-archive-keyring/usr/share/keyrings/clover-archive-keyring.gpg` (with a new package `Version`).
-3. Replace `repo/clover-archive-keyring.private.asc` with the new private key.
+3. Set the `CLOVER_GPG_PRIVATE_KEY` secret with the new private key (ASCII-armored).
 4. Push. The workflow rebuilds, signs with the new key and checks against the public key in git.
 
 ## GitHub Pages (APT and site in separate repositories)

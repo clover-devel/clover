@@ -3,7 +3,7 @@ name: Build Clover APT Repository
 # Constrói e publica o repositório APT do Clover (mini-PPA) no GitHub Pages:
 #   1. verify   - lint, empacotamento e políticas (verify-repo.sh)
 #   2. upstream - recompila pacotes upstream com patches (+clover1)
-#   3. publish  - indexa tudo, assina com a chave de repo/clover-archive-keyring.private.asc
+#   3. publish  - indexa tudo, assina com a chave CLOVER_GPG_PRIVATE_KEY (secret)
 #                 e publica na branch gh-pages (https://clover-devel.github.io/clover/)
 #                 somente o repositorio APT + apt.html + index.html curto.
 #                 O site da distro vive no repositorio separado clover-devel/site
@@ -113,18 +113,20 @@ jobs:
           name: upstream-debs
           path: upstream-pool
 
-      - name: Importar chave de assinatura (repo/clover-archive-keyring.private.asc)
+      - name: Importar chave de assinatura (secret CLOVER_GPG_PRIVATE_KEY)
+        env:
+          CLOVER_GPG_PRIVATE_KEY: ${{ secrets.CLOVER_GPG_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           umask 077
-          test -s "$GITHUB_WORKSPACE/repo/clover-archive-keyring.private.asc" || { echo "::error::Chave privada ausente no repositório."; exit 1; }
+          test -n "${CLOVER_GPG_PRIVATE_KEY:-}" || { echo "::error::Secret CLOVER_GPG_PRIVATE_KEY ausente."; exit 1; }
           # Chaveiro isolado e temporario: nao reaproveita ~/.gnupg do runner
           # e e apagado no fim do job (sempre).
           GNUPGHOME="$RUNNER_TEMP/clover-gnupg"
           rm -rf "$GNUPGHOME"
           mkdir -p "$GNUPGHOME" && chmod 700 "$GNUPGHOME"
           export GNUPGHOME
-          gpg --batch --pinentry-mode loopback --import "$GITHUB_WORKSPACE/repo/clover-archive-keyring.private.asc"
+          printf '%s\n' "$CLOVER_GPG_PRIVATE_KEY" | gpg --batch --pinentry-mode loopback --import
           KEYID="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/{print $10; exit}')"
           [ -n "$KEYID" ] || { echo "::error::Falha ao importar a chave de assinatura."; exit 1; }
           {

@@ -15,3 +15,7 @@ dist/
 repo-out/
 public/
 upstream-pool/
+
+# Chaves privadas (nunca commitar)
+*.private.asc
+*.private.key
