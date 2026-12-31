@@ -45,7 +45,7 @@
 |---|---|---|
 | `apt update` fails with signature error | Old key or wrong `clover.list` | Run `sudo bash scripts/fix-old-repo-url.sh` or `sudo clover-migrate`, then `sudo apt update` |
 | `apt update` fails with "not valid yet" | Client clock a few minutes behind | Sync the clock (`date -s` or NTP) and retry; the repository backdates `Release` by 2 hours |
-| Packages not found after adding repository | Component or suite wrong | Use `excalibur main` for Summit LTS; Desktop/Lite alfa uses `excalibur main alfa` through `clover-upgrade-27.01` |
+| Packages not found after adding repository | Component or suite wrong | Use `excalibur main` for Summit LTS; Desktop alpha uses `excalibur main alfa` through `clover-upgrade-27.01` |
 | GitHub Actions publish fails | Missing `CLOVER_GPG_PRIVATE_KEY` secret | Configure the signing key secret; see [ci-cd.md](ci-cd.md) |
 | ISO workflow fails | Build dependency missing or mirror down | Check the failed step log; retry workflow |
 

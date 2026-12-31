@@ -1,0 +1,4 @@
+# OpenRC service manager with the supported SysVinit PID 1.
+sysvinit-core
+openrc
+live-config-sysvinit

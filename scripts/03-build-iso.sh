@@ -118,7 +118,7 @@ log "Manifest: $(wc -l < "$DIST_DIR/$MANIFEST_NAME") pacotes."
 log "Gerando backports.policy..."
 {
     echo "# Clover (clover) - Política de repositórios e backports ($CLOVER_EDITION_NAME)"
-    echo "# Base: Devuan Excalibur estável (Debian 13 Trixie), init=sysvinit, sem systemd"
+    echo "# Base: Devuan Excalibur (base Devuan baseada no Debian 13), sem systemd; PID 1 = SysVinit"
     echo "# Gerado em: $(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo
     echo "## Pinning (/etc/apt/preferences.d/99-backports) - prioridade 100 (opt-in)"
@@ -170,13 +170,11 @@ cp "$VMLINUZ" "$ISO_DIR/live/vmlinuz"
 cp "$INITRD"  "$ISO_DIR/live/initrd.img"
 if [ "$CLOVER_DESKTOP" = "1" ]; then
     case "${CLOVER_DESKTOP_ENV:-kde}" in
-        trinity) DE_LABEL="Trinity Desktop" ;;
         openbox) DE_LABEL="OpenBox + Polybar" ;;
+        xfce) DE_LABEL="XFCE + Picom" ;;
         *) DE_LABEL="KDE Plasma 6" ;;
     esac
-    printf '%s 26.12 - Devuan Excalibur (Debian 13) - SysVinit - %s\n' "$CLOVER_EDITION_NAME" "$DE_LABEL" > "$ISO_DIR/.disk/info"
-else
-    printf '%s 26.12 - Devuan Excalibur (Debian 13) - SysVinit - Calamares console/text\n' "$CLOVER_EDITION_NAME" > "$ISO_DIR/.disk/info"
+    printf '%s - Devuan Excalibur - %s - %s\n' "$CLOVER_EDITION_NAME" "$CLOVER_INIT_DEFAULT" "$DE_LABEL" > "$ISO_DIR/.disk/info"
 fi
 printf 'clover\n' > "$ISO_DIR/.disk/base_installable"
 
@@ -187,11 +185,15 @@ cp -a "$REPO_ROOT/packaging/clover-base-config/boot/grub/themes/clover" \
     "$ISO_DIR/boot/grub/themes/clover"
 
 # --- Configuração do GRUB (BIOS + UEFI) ---
-# Boot normal com SysVinit (PID 1 = /sbin/init). O Desktop usa splash; o
-# Server inicia em console de texto (sem ambiente gráfico).
+# Desktop uses SysVinit; Summit uses OpenRC as its service manager.
+# OpenRC does not replace the SysVinit executable.
+LIVE_INIT_ARG=""
+if [ "$CLOVER_INIT_DEFAULT" = runit ]; then
+    LIVE_INIT_ARG=" init=/sbin/runit-init"
+fi
 {
     cat <<'EOF'
-# Clover GNU/Linux - Live ISO boot menu (SysVinit)
+# Clover GNU/Linux - Live ISO boot menu
 # Base: Devuan Excalibur (Debian Trixie), sem systemd.
 set default=0
 set timeout=5
@@ -208,43 +210,23 @@ loadfont ($root)/boot/grub/themes/clover/zilla-bold-18.pf2
 loadfont ($root)/boot/grub/themes/clover/zilla-bold-24.pf2
 set theme=($root)/boot/grub/themes/clover/theme.txt
 EOF
-    if [ "$CLOVER_SERVER" = "1" ] || [ "$CLOVER_DESKTOP" = "0" ]; then
-        cat <<EOF
-
-menuentry "$CLOVER_EDITION_NAME Live - start (console)" --class clover --class linux {
-    linux /live/vmlinuz boot=live components username=clover quiet console=tty0 zswap.enabled=0 nowatchdog
-    initrd /live/initrd.img
-}
-
-menuentry "$CLOVER_EDITION_NAME Live - compatibility mode (nomodeset)" --class linux {
-    linux /live/vmlinuz boot=live components username=clover nomodeset console=tty0 zswap.enabled=0 nowatchdog
-    initrd /live/initrd.img
-}
-
-menuentry "$CLOVER_EDITION_NAME Live - serial console (ttyS0)" --class linux {
-    linux /live/vmlinuz boot=live components username=clover console=ttyS0,115200n8 nosplash zswap.enabled=0 nowatchdog
-    initrd /live/initrd.img
-}
-EOF
-    else
-        cat <<EOF
+    cat <<EOF
 
 menuentry "$CLOVER_EDITION_NAME Live - start" --class clover --class linux {
-    linux /live/vmlinuz boot=live components username=clover quiet splash zswap.enabled=0 nowatchdog
+    linux /live/vmlinuz boot=live components username=clover quiet splash zswap.enabled=0 nowatchdog$LIVE_INIT_ARG
     initrd /live/initrd.img
 }
 
 menuentry "Clover Live - compatibility mode (nomodeset, old GPUs)" --class linux {
-    linux /live/vmlinuz boot=live components username=clover nomodeset zswap.enabled=0 nowatchdog
+    linux /live/vmlinuz boot=live components username=clover nomodeset zswap.enabled=0 nowatchdog$LIVE_INIT_ARG
     initrd /live/initrd.img
 }
 
 menuentry "Clover Live - serial diagnosis (console=ttyS0)" --class linux {
-    linux /live/vmlinuz boot=live components username=clover console=ttyS0,115200n8 nosplash zswap.enabled=0 nowatchdog
+    linux /live/vmlinuz boot=live components username=clover console=ttyS0,115200n8 nosplash zswap.enabled=0 nowatchdog$LIVE_INIT_ARG
     initrd /live/initrd.img
 }
 EOF
-    fi
     cat <<'EOF'
 
 menuentry "Restart" {

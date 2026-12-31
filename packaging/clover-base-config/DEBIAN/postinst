@@ -3,6 +3,24 @@
 # Habilita os serviços SysVinit do Clover (update-rc.d) de forma idempotente.
 set -e
 
+INIT_PROFILE="$(sed -n 's/^INIT=//p' /etc/clover-init.conf 2>/dev/null | head -n 1)"
+
+enable_service() {
+    if [ "$INIT_PROFILE" = openrc ] && command -v rc-update >/dev/null 2>&1; then
+        rc-update add "$1" default >/dev/null 2>&1 || true
+    else
+        update-rc.d "$1" defaults >/dev/null 2>&1 || true
+    fi
+}
+
+disable_service() {
+    if [ "$INIT_PROFILE" = openrc ] && command -v rc-update >/dev/null 2>&1; then
+        rc-update del "$1" default >/dev/null 2>&1 || true
+    else
+        update-rc.d -f "$1" remove >/dev/null 2>&1 || true
+    fi
+}
+
 if [ "$1" = "configure" ]; then
     # Refresh the icon caches so the Clover start-here icons show at once.
     if command -v gtk-update-icon-cache >/dev/null 2>&1; then
@@ -31,20 +49,35 @@ if [ "$1" = "configure" ]; then
     fi
     [ -s /etc/machine-id ] && chmod 0444 /etc/machine-id 2>/dev/null || true
 
-    # Mantém a identidade da edição (Desktop, Summit ou Server) em
+    # Mantém a identidade da edição (Desktop, Summit ou Lite) em
     # os-release/lsb-release depois de cada atualização do pacote.
     if [ -x /usr/lib/clover/apply-edition ]; then
         /usr/lib/clover/apply-edition >/dev/null 2>&1 || true
     fi
 
-    # SysVinit: zram, elogind, dbus e marcador de boot (usado também no smoke test do CI).
-    update-rc.d zramswap defaults >/dev/null 2>&1 || true
-    update-rc.d elogind defaults >/dev/null 2>&1 || true
-    update-rc.d dbus defaults >/dev/null 2>&1 || true
-    [ -x /etc/init.d/polkitd ] && update-rc.d polkitd defaults >/dev/null 2>&1 || true
-    [ -x /etc/init.d/apparmor ] && update-rc.d apparmor defaults >/dev/null 2>&1 || true
-    update-rc.d clover-bootcheck defaults >/dev/null 2>&1 || true
-    update-rc.d clover-shutdown defaults >/dev/null 2>&1 || true
+    # Installed systems use disk-backed zswap; image builds switch this back
+    # to zram for the live session after the package installation completes.
+    SWAP_MODE="$(sed -n 's/^MODE=//p' /etc/default/clover-swap 2>/dev/null | head -n 1)"
+    case "$SWAP_MODE" in
+        zswap)
+            disable_service zramswap
+            enable_service clover-swapfile
+            ;;
+        zram)
+            disable_service clover-swapfile
+            enable_service zramswap
+            ;;
+        *)
+            echo "ERROR: invalid swap mode in /etc/default/clover-swap: $SWAP_MODE" >&2
+            exit 1
+            ;;
+    esac
+    enable_service elogind
+    enable_service dbus
+    [ -x /etc/init.d/polkitd ] && enable_service polkitd || true
+    [ -x /etc/init.d/apparmor ] && enable_service apparmor || true
+    enable_service clover-bootcheck
+    enable_service clover-shutdown
 
     # Regenera o grub.cfg para aplicar GRUB_DISTRIBUTOR="Clover" e incluir
     # todos os kernels instalados (backports atual + LTS da base) e o memtest86+.

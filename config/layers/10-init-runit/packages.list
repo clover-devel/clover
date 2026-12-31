@@ -1,0 +1,5 @@
+# Runit PID 1 and the Devuan live-config backend, used by Clover Lite.
+runit-init
+runit
+sysv-rc
+live-config-runit

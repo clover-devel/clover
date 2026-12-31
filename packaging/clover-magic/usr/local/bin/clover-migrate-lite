@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Clover GNU/Linux - clover-migrate-lite
 # ---------------------------------------------------------------------------
-# Migra uma instalacao existente das edicoes Lite (Clover Lite Trinity,
-# Clover Summit Lite Trinity, Clover Lite OpenBox e Clover Summit Lite
-# OpenBox) do SDDM para o gerenciador de login correto:
+# Migra uma instalacao existente das edicoes Clover Lite para o gerenciador
+# de login correto:
 #   - Trinity: desativa/desinstala o SDDM e instala/configura o TDM
 #     (tdm-trinity), com sessao clover-trinity e sem autologin live.
 #   - OpenBox: desativa/desinstala o SDDM e instala/configura o LightDM
 #     (lightdm + lightdm-gtk-greeter), com sessao clover-openbox e sem
 #     autologin live.
+#   - XFCE: configura o LightDM para a sessao clover-xfce.
 # O clover-migrate chama este script automaticamente nas edicoes Lite.
 #
 # Uso:
@@ -88,16 +88,20 @@ detect_lite() {
     fi
 
     case "$de" in
-        trinity|openbox) LITE_ENV="$de" ;;
+        trinity|openbox|xfce) LITE_ENV="$de" ;;
     esac
     if [ -z "$LITE_ENV" ]; then
         case "$ed" in
+            lite-xfce) LITE_ENV="xfce" ;;
+            lite-openbox) LITE_ENV="openbox" ;;
             trinity|summit-trinity) LITE_ENV="trinity" ;;
             openbox|summit-openbox) LITE_ENV="openbox" ;;
         esac
     fi
     if [ -z "$LITE_ENV" ]; then
         case "$profile" in
+            lite-xfce) LITE_ENV="xfce" ;;
+            lite-openbox) LITE_ENV="openbox" ;;
             lite-trinity|summit-lite-trinity) LITE_ENV="trinity" ;;
             lite-openbox|summit-lite-openbox) LITE_ENV="openbox" ;;
         esac
@@ -105,7 +109,9 @@ detect_lite() {
 
     # Fallback for older Lite installs without /etc/clover-release markers.
     if [ -z "$LITE_ENV" ]; then
-        if pkg_installed clover-summit-openbox-release || pkg_installed clover-openbox-release; then
+        if pkg_installed clover-lite-release; then
+            LITE_ENV="xfce"
+        elif pkg_installed clover-summit-openbox-release || pkg_installed clover-openbox-release; then
             LITE_ENV="openbox"
         elif pkg_installed clover-summit-trinity-release || pkg_installed clover-trinity-release; then
             LITE_ENV="trinity"
@@ -119,8 +125,9 @@ detect_lite() {
 
     if [ -z "$ed" ]; then
         case "$LITE_ENV" in
+            xfce) ed="lite-xfce" ;;
+            openbox) ed="lite-openbox" ;;
             trinity) ed="trinity" ;;
-            openbox) ed="openbox" ;;
         esac
     fi
     case "$ed" in
@@ -133,7 +140,7 @@ detect_lite() {
 if [ "$MODE" = "help" ]; then
     if lang_is_pt; then
         cat <<'EOF'
-clover-migrate-lite - migra o login das edicoes Clover Lite (Trinity/OpenBox)
+clover-migrate-lite - migra o login das edicoes Clover Lite
   clover-migrate-lite           desativa/desinstala o SDDM, instala o TDM ou o
                                 LightDM e aplica a configuracao da edicao
   clover-migrate-lite --check   mostra o estado atual, sem alterar nada
@@ -143,6 +150,7 @@ Session=clover-trinity em /etc/skel/.dmrc e nos usuarios existentes.
 OpenBox: instala lightdm + lightdm-gtk-greeter, configura
 /etc/lightdm/lightdm.conf.d/10-clover.conf sem autologin e
 user-session=clover-openbox, e Session=clover-openbox nos usuarios.
+XFCE: configura LightDM para clover-xfce sem autologin live.
 Faz backup de /etc em /var/backups/clover (ultimos 3 backups) antes de mudar.
 O clover-migrate chama este script automaticamente nas edicoes Lite.
 EOF
@@ -158,6 +166,7 @@ and Session=clover-trinity in /etc/skel/.dmrc and existing users.
 OpenBox: installs lightdm + lightdm-gtk-greeter, configures
 /etc/lightdm/lightdm.conf.d/10-clover.conf without autologin and
 user-session=clover-openbox, and Session=clover-openbox for existing users.
+XFCE: configures LightDM to use clover-xfce without live autologin.
 Backs up /etc to /var/backups/clover (last 3 backups) before changing files.
 clover-migrate runs this script automatically on Lite editions.
 EOF
@@ -166,7 +175,7 @@ EOF
 fi
 
 if ! detect_lite; then
-    t "ERROR: this is not a Clover Lite edition (Trinity/OpenBox). Nothing changed." "ERRO: este nao e um Clover Lite (Trinity/OpenBox). Nada foi alterado." >&2
+    t "ERROR: this is not a Clover Lite edition. Nothing changed." "ERRO: esta nao e uma edicao Clover Lite. Nada foi alterado." >&2
     exit 1
 fi
 
@@ -177,6 +186,13 @@ case "$LITE_ENV" in
         DM_PKG="tdm-trinity"
         SESSION_NAME="clover-trinity"
         LITE_PKGS=(tdm-trinity clover-trinity)
+        ;;
+    xfce)
+        DM_NAME="LightDM"
+        DM_SERVICE="lightdm"
+        DM_PKG="lightdm"
+        SESSION_NAME="clover-xfce"
+        LITE_PKGS=(lightdm lightdm-gtk-greeter clover-xfce)
         ;;
     openbox)
         DM_NAME="LightDM"
@@ -256,9 +272,9 @@ if [ "$DRY" -eq 1 ]; then
         echo "# write /etc/trinity/tdm/backgroundrc (Wallpaper=/usr/share/backgrounds/clover-breath/clover-wave.jpg)"
         echo "# write /etc/skel/.dmrc and ~/.dmrc (Session=clover-trinity)"
     else
-        echo "# write /etc/lightdm/lightdm.conf.d/10-clover.conf (greeter-session=lightdm-gtk-greeter, user-session=clover-openbox, no autologin)"
+        echo "# write /etc/lightdm/lightdm.conf.d/10-clover.conf (greeter-session=lightdm-gtk-greeter, user-session=$SESSION_NAME, no autologin)"
         echo "# write /etc/lightdm/lightdm-gtk-greeter.conf.d/10-clover.conf if missing"
-        echo "# write /etc/skel/.dmrc and ~/.dmrc (Session=clover-openbox)"
+        echo "# write /etc/skel/.dmrc and ~/.dmrc (Session=$SESSION_NAME)"
     fi
     echo "update-rc.d $DM_SERVICE defaults"
     echo "update-rc.d -f sddm remove"
@@ -427,18 +443,18 @@ EOF
     chmod 0644 /etc/skel/.dmrc
     apply_user_dmrc clover-trinity
 else
-    echo "==> $(t "Writing LightDM configuration and Clover OpenBox session" "Gravando a configuracao do LightDM e a sessao Clover OpenBox")"
+    echo "==> $(t "Writing LightDM configuration and Clover session" "Gravando a configuracao do LightDM e a sessao Clover")"
     mkdir -p /etc/lightdm/lightdm.conf.d
-    cat > /etc/lightdm/lightdm.conf.d/10-clover.conf <<'EOF'
-# Clover GNU/Linux - LightDM pre-configurado para o Clover Lite OpenBox.
+    cat > /etc/lightdm/lightdm.conf.d/10-clover.conf <<EOF
+# Clover GNU/Linux - LightDM for the selected Clover Lite session.
 # Configurado pelo clover-migrate-lite/clover-migrate: sem autologin live.
 [Seat:*]
 greeter-session=lightdm-gtk-greeter
-user-session=clover-openbox
+user-session=$SESSION_NAME
 EOF
     chmod 0644 /etc/lightdm/lightdm.conf.d/10-clover.conf
     mkdir -p /etc/skel
-    printf '[Desktop]\nSession=clover-openbox\n' > /etc/skel/.dmrc
+    printf '[Desktop]\nSession=%s\n' "$SESSION_NAME" > /etc/skel/.dmrc
     chmod 0644 /etc/skel/.dmrc
     # Remove qualquer autologin que tenha ficado no arquivo principal.
     if [ -f /etc/lightdm/lightdm.conf ]; then
@@ -469,7 +485,7 @@ indicators=~host;~spacer;~clock;~spacer;~session;~power
 EOF
         chmod 0644 "$GREETER_CONF"
     fi
-    apply_user_dmrc clover-openbox
+    apply_user_dmrc "$SESSION_NAME"
 fi
 
 # 4. Habilita o gerenciador correto no SysVinit e garante o SDDM desabilitado.

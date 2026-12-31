@@ -2,7 +2,7 @@
 Type=Application
 Name=Serviceman
 Name[pt_BR]=Serviceman
-Comment=Start, stop and enable services (works with SysVinit; runit optional).
+Comment=Start, stop and enable services with SysVinit, OpenRC or runit.
 Exec=/usr/local/bin/clover-services
 Icon=clover-services
 Terminal=false

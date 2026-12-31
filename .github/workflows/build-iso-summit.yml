@@ -38,7 +38,7 @@ jobs:
         run: bash scripts/verify-repo.sh --no-iso
 
   build-iso-summit:
-    name: Build Clover Summit ISO amd64 (Devuan estável, SysVinit, kernel LTS)
+    name: Build Clover Summit ISO amd64 (Devuan Excalibur, OpenRC, kernel LTS)
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 360
@@ -59,7 +59,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/clover-build-summit/cache
-          key: clover-summit-debootstrap-${{ hashFiles('config/editions/summit.env', 'config/sources.list', 'config/packages.list') }}
+          key: clover-summit-debootstrap-${{ hashFiles('config/editions/summit.env', 'config/sources.list', 'config/packages-summit.list') }}
           restore-keys: clover-summit-debootstrap-
 
       - name: Construir a ISO Clover Summit
@@ -121,13 +121,13 @@ jobs:
             echo "## Clover Summit ${CLOVER_VERSION}"
             echo ""
             echo "- Versão: ${CLOVER_VERSION}"
-            echo "- Edição: Clover Summit, kernel LTS, Devuan estável"
+            echo "- Edição: Clover Summit, kernel LTS, OpenRC, Devuan Excalibur"
             echo "- Data e hora do build (UTC): $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
             echo "- Commit: \`${GITHUB_SHA}\`"
             echo ""
             echo "### Arquivos"
             echo ""
-            echo "- \`clover-summit-amd64.iso\`: live e instalação, SysVinit, BIOS e UEFI"
+            echo "- \`clover-summit-amd64.iso\`: live e instalação, OpenRC (SysVinit PID 1), BIOS e UEFI"
           } > release-body-summit.md
 
       - name: Release (tags v*)

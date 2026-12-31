@@ -253,7 +253,9 @@ def zram_data():
         _zram_mod = clover_ui.load_script_module("clover_zram_settings", "clover-zram", here=__file__)
     if _zram_mod is not None:
         try:
-            return _zram_mod.status_data()
+            data = _zram_mod.status_data()
+            data.setdefault("swap_mode", "zram")
+            return data
         except Exception:
             pass
     cfg = {"ALGO": "lz4", "PERCENT": "75", "PRIORITY": "100"}
@@ -262,7 +264,15 @@ def zram_data():
             k, v = line.split("=", 1)
             if k.strip() in cfg:
                 cfg[k.strip()] = v.strip()
-    return {"config": cfg, "config_exists": Path("/etc/default/zramswap").exists(),
+    swap_mode = "zram"
+    for line in read_text("/etc/default/clover-swap").splitlines():
+        if line.strip().startswith("MODE="):
+            value = line.split("=", 1)[1].strip()
+            if value in ("zram", "zswap"):
+                swap_mode = value
+            break
+    return {"config": cfg, "swap_mode": swap_mode,
+            "config_exists": Path("/etc/default/zramswap").exists(),
             "zram": {"active": False, "algo": "", "orig": 0, "compr": 0, "mem_used": 0},
             "mem_total": 0, "mem_used": 0, "swap_total": 0, "swap_used": 0,
             "state": "inactive"}
@@ -358,34 +368,43 @@ def collect_pages():
     zd = zram_data()
     z = zd.get("zram", {})
     zcfg = zd.get("config", {})
-    if z.get("active"):
+    swap_mode = zd.get("swap_mode", "zram")
+    if swap_mode == "zswap":
+        enabled = read_text("/sys/module/zswap/parameters/enabled").strip()
+        zram_text = f"zswap {'active' if enabled in ('Y', '1') else 'not active'} · {human_bytes(zd.get('swap_total', 0))} swap"
+        rows = [
+            row_info("zswap-state", "zswap + swapfile", "Compressed swap cache backed by disk swap. Existing swap partitions are preserved; a managed swapfile is created only when needed.",
+                     "utilities-system-monitor", zram_text),
+        ]
+    elif z.get("active"):
         algo = z.get("algo") or zcfg.get("ALGO", "lz4")
         zram_text = f"{tr('Active')} · {algo} · {human_bytes(z.get('orig', 0))} -> {human_bytes(z.get('compr', 0))}"
     else:
         zram_text = f"{tr('Inactive')} · {zcfg.get('ALGO', 'lz4')} · {zcfg.get('PERCENT', '75')}% · {tr('Priority')} {zcfg.get('PRIORITY', '100')}"
-    rows = [
-        row_info("zram-state", "zram swap", f"Compressed swap in RAM. Config: /etc/default/zramswap ({zcfg.get('ALGO', 'lz4')}, {zcfg.get('PERCENT', '75')}% RAM, {tr('Priority')} {zcfg.get('PRIORITY', '100')}).",
-                 "utilities-system-monitor", zram_text),
-        row_tool("zram-manager", "zram manager", "Change algorithm (lz4/zstd), percent of RAM, priority, enable or disable the SysVinit service.",
-                 "drive-harddisk", ZRAM, "Open zram manager"),
-    ]
-    if z.get("active"):
-        rows.append(row_magic("zram-off", "Disable zram", "Stops /dev/zram0 and removes the boot links. Swap data returns to RAM.",
-                              "drive-harddisk", f"{ZRAM} disable", "Disable now"))
-    else:
-        rows.append(row_magic("zram-on", "Enable zram", "Enables the zramswap service at boot and starts it with the current /etc/default/zramswap.",
-                              "drive-harddisk", f"{ZRAM} enable", "Enable now"))
+    if swap_mode != "zswap":
+        rows = [
+            row_info("zram-state", "zram swap", f"Compressed swap in RAM. Config: /etc/default/zramswap ({zcfg.get('ALGO', 'lz4')}, {zcfg.get('PERCENT', '75')}% RAM, {tr('Priority')} {zcfg.get('PRIORITY', '100')}).",
+                     "utilities-system-monitor", zram_text),
+            row_tool("zram-manager", "zram manager", "Change algorithm (lz4/zstd), percent of RAM, priority, enable or disable the SysVinit service.",
+                     "drive-harddisk", ZRAM, "Open zram manager"),
+        ]
+        if z.get("active"):
+            rows.append(row_magic("zram-off", "Disable zram", "Stops /dev/zram0 and removes the boot links. Swap data returns to RAM.",
+                                  "drive-harddisk", f"{ZRAM} disable", "Disable now"))
+        else:
+            rows.append(row_magic("zram-on", "Enable zram", "Enables the zramswap service at boot and starts it with the current /etc/default/zramswap.",
+                                  "drive-harddisk", f"{ZRAM} enable", "Enable now"))
     rows.extend([
         row_info("swappiness", "Swappiness", "How eagerly the kernel moves memory to swap (/proc/sys/vm/swappiness). Lower values keep apps in RAM.",
                  "utilities-system-monitor", swappiness_value()),
-        row_magic("swappiness-low", "Keep apps in RAM (swappiness 10)", "Writes /etc/sysctl.d/99-clover-swappiness.conf and applies vm.swappiness=10 now. Good for desktops with zram.",
+        row_magic("swappiness-low", "Keep apps in RAM (swappiness 10)", "Writes /etc/sysctl.d/99-clover-swappiness.conf and applies vm.swappiness=10 now. This can reduce swap use.",
                   "utilities-system-monitor", "printf 'vm.swappiness=10\\n' > /etc/sysctl.d/99-clover-swappiness.conf && /sbin/sysctl -w vm.swappiness=10", "Set 10"),
         row_magic("swappiness-default", "Restore swappiness 60", "Writes vm.swappiness=60 and applies it now (kernel default).",
                   "utilities-system-monitor", "printf 'vm.swappiness=60\\n' > /etc/sysctl.d/99-clover-swappiness.conf && /sbin/sysctl -w vm.swappiness=60", "Set 60"),
         row_info("memory", "Memory in use", "RAM used / total right now.", "utilities-system-monitor", memory_status()),
     ])
     pages.append({"id": "performance", "title": "Performance and memory", "icon": "utilities-system-monitor",
-                  "desc": "zram swap, swappiness and memory usage, tuned for SysVinit and modest hardware.", "rows": rows})
+                  "desc": "Compressed swap, swappiness and memory usage, tuned for SysVinit and modest hardware.", "rows": rows})
 
     # ---------------- appearance ----------------
     tkey, scheme = current_theme()

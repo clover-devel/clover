@@ -2,7 +2,7 @@
 
 **Português** | [English](README.en.md)
 
-Clover é uma distribuição Linux feita para o uso diário: simples, leve e sem `systemd`. A base é o Devuan estável (Debian sem systemd), com KDE Plasma 6 no desktop e SysVinit em todas as edições.
+Clover é uma distribuição Linux para o uso diário, baseada no Devuan Excalibur e sem `systemd`. As duas edições oficiais usam KDE Plasma 6: Desktop com SysVinit e Summit com OpenRC para serviços (SysVinit continua como PID 1).
 
 A ideia é ter um sistema que funciona quando você precisa, sem surpresas. Sério no que importa, divertido no resto, e com o controle nas suas mãos.
 
@@ -12,15 +12,14 @@ A ideia é ter um sistema que funciona quando você precisa, sem surpresas. Sér
 |---|---|
 | **Desktop** · `clover-amd64.iso` | Dia a dia com KDE Plasma 6, tema Clover Fluent e papel de parede Coast of Emerald |
 | **Summit (LTS)** · `clover-summit-amd64.iso` | Trabalho e estudo: kernel LTS e atualizações tranquilas |
-| **Lite Trinity / Lite OpenBox** | Máquinas leves, com Trinity (TDM) ou OpenBox (LightDM) e o visual Clover |
-| **Server** · `clover-server-amd64.iso` | Servidores e homelab, sem interface gráfica |
+| **Infra** · ferramentas opcionais | Administra serviços, SSH, firewall e homelab; não é uma edição/ISO |
 
 Todas as ISOs são offline: instalam sem internet e sem `netinstall`.
 
 ## O que valorizamos
 
 - **Clareza:** cada ação mostra o comando antes de executar e deixa registro em `/var/log/clover/`.
-- **Controle:** SysVinit por padrão; `runit` é opcional e nunca obrigatório.
+- **Controle:** SysVinit no Desktop, OpenRC no Summit e `runit` opcional pelo Initmanager.
 - **Continuidade:** `apt` e os repositórios do Devuan funcionam como você já conhece.
 - **Segurança:** repositório APT assinado, diagnósticos com `clover-doctor` e ferramentas de recuperação.
 - **Bom humor:** um sistema pode ser confiável sem parecer uma prova de certificação.

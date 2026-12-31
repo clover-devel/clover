@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Clover GNU/Linux - Initmanager (GTK 3)
-Gerencia o sistema de init (SysVinit padrao, runit opcional) para o proximo boot.
+Gerencia SysVinit, OpenRC como gerenciador de servicos ou runit no proximo boot.
 
 Uso:
   clover-init-gui                 abre a janela GTK 3
@@ -10,8 +10,8 @@ Uso:
   clover-init-gui --version       mostra a versao
 """
 import os
+import re
 import shutil
-import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -20,16 +20,21 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 if os.path.isdir("/usr/lib/clover/ui") and "/usr/lib/clover/ui" not in sys.path:
     sys.path.insert(0, "/usr/lib/clover/ui")
-try:
-    import clover_ui
-except Exception:
-    clover_ui = None
-from clover_i18n import get_language, tr
+from clover_i18n import tr
 
 APP_NAME = "Initmanager"
 APP_VERSION = "27.01.9~alfa"
 INIT_CMD = "/usr/local/bin/clover-init"
 MAGIC = "/usr/local/bin/clover-magic-cmd"
+
+
+def parse_selected_init(output):
+    for line in output.splitlines():
+        match = re.search(r"(?:selected on boot|escolhido no boot):\s*(sysvinit|openrc|runit)\b",
+                          line, re.IGNORECASE)
+        if match:
+            return match.group(1).lower()
+    return "unknown"
 
 
 def run_init(*args):
@@ -48,20 +53,15 @@ def current_pid1():
 
 
 def selected_init():
-    try:
-        rc, out = run_init("status")
-    except Exception:
-        rc, out = 1, ""
-    for line in out.splitlines():
-        low = line.lower()
-        if "selected" in low or "selecion" in low:
-            return line.strip()
     conf = Path("/etc/clover-init.conf")
     if conf.is_file():
         for line in conf.read_text(encoding="utf-8", errors="replace").splitlines():
             if line.startswith("INIT="):
-                return line.split("=", 1)[1].strip()
-    return "sysvinit"
+                value = line.split("=", 1)[1].strip()
+                if value in ("sysvinit", "openrc", "runit"):
+                    return value
+    rc, out = run_init("status")
+    return parse_selected_init(out)
 
 
 def have_display():
@@ -85,12 +85,21 @@ def build_window():
     from gi.repository import GLib, Gtk
 
     status_label = None
+    info_label = None
     text_view = None
     buffer = None
+
+    def refresh_info(GLib):
+        if info_label is not None:
+            info_label.set_markup(
+                f"<b>{tr('Current PID 1:')}</b> {GLib.markup_escape_text(current_pid1())}\n"
+                f"<b>{tr('Selected for next boot:')}</b> {GLib.markup_escape_text(selected_init())}"
+            )
 
     def refresh():
         nonlocal status_label, text_view, buffer
         rc, out = run_init("status")
+        refresh_info(GLib)
         if status_label is not None:
             status_label.set_text(tr("Status refreshed.") if rc == 0 else tr("Could not read status."))
         if buffer is not None:
@@ -98,19 +107,34 @@ def build_window():
         return False
 
     def spawn_magic(title, cmd):
-        if not (os.path.isfile(MAGIC) and os.access(MAGIC, os.X_OK)):
-            try:
-                subprocess.Popen(["x-terminal-emulator", "-e", cmd])
-            except OSError:
-                pass
+        executable = MAGIC if os.path.isfile(MAGIC) and os.access(MAGIC, os.X_OK) else shutil.which("x-terminal-emulator")
+        if not executable:
+            if status_label is not None:
+                status_label.set_text(tr("Could not run clover-magic-cmd"))
             return
         try:
-            subprocess.Popen([MAGIC, title, cmd], stdin=subprocess.DEVNULL,
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                             start_new_session=True, close_fds=True)
+            if executable == MAGIC:
+                process = subprocess.Popen([MAGIC, title, cmd], stdin=subprocess.DEVNULL,
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                           start_new_session=True, close_fds=True)
+            else:
+                process = subprocess.Popen([executable, "-e", "bash", "-lc", cmd],
+                                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                           stderr=subprocess.DEVNULL, start_new_session=True,
+                                           close_fds=True)
             if status_label is not None:
-                status_label.set_text(tr("Command sent to the terminal. Refresh in a moment."))
-            GLib.timeout_add_seconds(3, lambda: (refresh(), False)[1])
+                status_label.set_text(tr("Command sent to the terminal."))
+
+            def wait_for_command():
+                return process.poll() is None
+
+            def refresh_when_finished():
+                if wait_for_command():
+                    return True
+                refresh()
+                return False
+
+            GLib.timeout_add(500, refresh_when_finished)
         except OSError as exc:
             if status_label is not None:
                 status_label.set_text(f"{tr('Could not run clover-magic-cmd')}: {exc}")
@@ -133,12 +157,11 @@ def build_window():
     box.set_border_width(12)
     win.add(box)
 
-    info = Gtk.Label()
-    info.set_xalign(0)
-    info.set_line_wrap(True)
-    info.set_markup(f"<b>{tr('Current PID 1:')}</b> {GLib.markup_escape_text(current_pid1())}\n"
-                    f"<b>{tr('Selected for next boot:')}</b> {GLib.markup_escape_text(selected_init())}")
-    box.pack_start(info, False, False, 0)
+    info_label = Gtk.Label()
+    info_label.set_xalign(0)
+    info_label.set_line_wrap(True)
+    refresh_info(GLib)
+    box.pack_start(info_label, False, False, 0)
 
     status_label = Gtk.Label()
     status_label.set_xalign(0)
@@ -156,12 +179,15 @@ def build_window():
 
     btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     btn_sysv = Gtk.Button(label=tr("Use SysVinit"))
+    btn_openrc = Gtk.Button(label=tr("Use OpenRC services"))
     btn_runit = Gtk.Button(label=tr("Use runit"))
     btn_refresh = Gtk.Button(label=tr("Refresh"))
     btn_sysv.connect("clicked", lambda _w: spawn_magic(tr("Init: SysVinit"), f"{INIT_CMD} set sysvinit"))
+    btn_openrc.connect("clicked", lambda _w: spawn_magic(tr("Init: OpenRC"), f"{INIT_CMD} set openrc"))
     btn_runit.connect("clicked", lambda _w: spawn_magic(tr("Init: runit"), f"{INIT_CMD} set runit"))
     btn_refresh.connect("clicked", lambda _w: refresh())
     btn_box.pack_start(btn_sysv, True, True, 0)
+    btn_box.pack_start(btn_openrc, True, True, 0)
     btn_box.pack_start(btn_runit, True, True, 0)
     btn_box.pack_start(btn_refresh, False, False, 0)
     box.pack_start(btn_box, False, False, 0)
@@ -169,7 +195,7 @@ def build_window():
     hint = Gtk.Label()
     hint.set_xalign(0)
     hint.set_line_wrap(True)
-    hint.set_markup(f"<small>{GLib.markup_escape_text(tr('SysVinit is the default. A bad choice never locks you out: remove the init= parameter in GRUB to boot SysVinit.'))}</small>")
+    hint.set_markup(f"<small>{GLib.markup_escape_text(tr('OpenRC manages services on SysVinit; runit uses runit-init. Without the runit init= parameter, GRUB boots SysVinit.'))}</small>")
     box.pack_start(hint, False, False, 0)
 
     win.show_all()
@@ -192,4 +218,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-PY

@@ -13,5 +13,4 @@
 /etc/calamares/modules/finished.conf
 /etc/calamares/modules/shellprocess@clover-preserve-postinstall.conf
 /etc/calamares/modules/shellprocess@clover-postinstall.conf
-/etc/calamares/modules/netinstall.conf
 /etc/calamares/branding/clover/branding.desc

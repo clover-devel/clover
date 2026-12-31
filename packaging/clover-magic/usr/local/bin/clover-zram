@@ -41,6 +41,7 @@ APP_VERSION = "27.01.9~alfa"
 MAGIC = "/usr/local/bin/clover-magic-cmd"
 DEFAULT_FILE = os.environ.get("CLOVER_ZRAM_FILE", "/etc/default/zramswap")
 INIT_SCRIPT = os.environ.get("CLOVER_ZRAM_INIT", "/etc/init.d/zramswap")
+SWAP_MODE_FILE = os.environ.get("CLOVER_SWAP_MODE_FILE", "/etc/default/clover-swap")
 SYSFS = Path(os.environ.get("CLOVER_ZRAM_SYSFS", "/sys/block/zram0"))
 DEFAULTS = {"ALGO": "lz4", "PERCENT": "75", "PRIORITY": "100"}
 ALGOS = ("lz4", "zstd")
@@ -78,6 +79,14 @@ def read_config():
     cfg["PERCENT"] = str(clamp_percent(cfg["PERCENT"]))
     cfg["PRIORITY"] = str(clamp_priority(cfg["PRIORITY"]))
     return cfg
+
+
+def read_swap_mode():
+    for line in read_text(SWAP_MODE_FILE).splitlines():
+        if line.strip().startswith("MODE="):
+            mode = line.split("=", 1)[1].strip().strip("\"'").lower()
+            return mode if mode in ("zram", "zswap") else "unknown"
+    return "zram"
 
 
 def normalize_algo(value):
@@ -199,6 +208,7 @@ def status_data():
     swap_used = max(0, swap_total - swap_free)
     data = {
         "config": cfg,
+        "swap_mode": read_swap_mode(),
         "config_exists": Path(DEFAULT_FILE).exists(),
         "init_exists": Path(INIT_SCRIPT).exists(),
         "mem_total": total,
@@ -217,6 +227,7 @@ def status_lines():
     cfg, z = data["config"], data["zram"]
     lines = [
         f"{APP_NAME} {APP_VERSION}",
+        f"{tr('Swap mode')}: {data['swap_mode']}",
         f"{tr('Config file')}: {DEFAULT_FILE} ({tr('present') if data['config_exists'] else tr('default values')})",
         f"{tr('State')}: {tr('active') if z['active'] else tr('inactive')}",
         f"{tr('Algorithm')}: {cfg['ALGO']}" + (f" ({tr('in use')}: {z['algo']})" if z.get("algo") else ""),
@@ -338,6 +349,10 @@ def run_cli(args):
     cmd = args[0] if args and not args[0].startswith("-") else "status"
     rest = args[1:] if args and not args[0].startswith("-") else args
 
+    if read_swap_mode() == "zswap" and cmd in ("apply", "enable", "disable", "restart", "reset"):
+        print(tr("This installed system uses zswap. The zram controls are reserved for the live session."),
+              file=sys.stderr)
+        return 2
     if cmd in ("status", "show"):
         print_status()
         return 0
@@ -659,7 +674,8 @@ def run_gui():
     status_label.get_style_context().add_class("dim-label")
     root.pack_end(status_label, False, False, 0)
 
-    HELP_TEXT = tr(
+    HELP_TEXT = tr("The installed system uses zswap with disk-backed swap. The zram controls below are reserved for the live session.") \
+        if read_swap_mode() == "zswap" else tr(
         "zram creates a compressed swap device inside RAM.\n\n"
         "ALGO: lz4 is fast and light on CPU; zstd compresses more on modern CPUs.\n"
         "PERCENT: part of RAM used as zram (75% is a safe default; 100% or more helps running heavy apps).\n"
@@ -679,14 +695,26 @@ def run_gui():
         data = status_data()
         cfg, z = data["config"], data["zram"]
         active = z["active"]
-        tile_values["state"].set_markup(
-            f"<b>{GLib.markup_escape_text(tr('Active') if active else tr('Inactive'))}</b>")
-        tile_values["algo"].set_markup(
-            f"<b>{GLib.markup_escape_text(z.get('algo') or cfg['ALGO'])}</b>")
+        zswap_mode = data["swap_mode"] == "zswap"
+        if zswap_mode:
+            zswap_enabled = read_text("/sys/module/zswap/parameters/enabled").strip()
+            zswap_algo = read_text("/sys/module/zswap/parameters/compressor").strip().strip("[]")
+            tile_values["state"].set_markup(
+                f"<b>{GLib.markup_escape_text(tr('zswap mode'))}</b>")
+            tile_values["algo"].set_markup(
+                f"<b>{GLib.markup_escape_text(zswap_algo or 'LZ4')}</b>")
+        else:
+            tile_values["state"].set_markup(
+                f"<b>{GLib.markup_escape_text(tr('Active') if active else tr('Inactive'))}</b>")
+            tile_values["algo"].set_markup(
+                f"<b>{GLib.markup_escape_text(z.get('algo') or cfg['ALGO'])}</b>")
         expected = int(data["mem_total"] * int(cfg["PERCENT"]) / 100) if data["mem_total"] else 0
-        shown_size = z["disksize"] if z["disksize"] else expected
+        shown_size = (data["swap_total"] if zswap_mode else
+                      z["disksize"] if z["disksize"] else expected)
         tile_values["size"].set_markup(f"<b>{GLib.markup_escape_text(human_bytes(shown_size))}</b>")
-        if active and z["compr"] > 0:
+        if zswap_mode:
+            ratio = tr("Disk-backed swap")
+        elif active and z["compr"] > 0:
             ratio = f"{z['orig'] / z['compr']:.2f}x"
         else:
             ratio = tr("inactive") if not active else "-"
@@ -720,10 +748,27 @@ def run_gui():
 
         settings_loaded["config"] = dict(cfg)
         cfg_frame.set_sensitive(True)
-        status_label.set_text(
-            tr("State") + ": " + (tr("active") if active else tr("inactive")) +
-            f" · {DEFAULT_FILE} · " + tr("Algorithm") + f": {cfg['ALGO']} · {cfg['PERCENT']}% · " +
-            tr("Priority") + f": {cfg['PRIORITY']}")
+        if zswap_mode:
+            cfg_frame.set_sensitive(False)
+            apply_btn.set_sensitive(False)
+            enable_btn.set_sensitive(False)
+            disable_btn.set_sensitive(False)
+            reset_btn.set_sensitive(False)
+            note.set_text(tr("Installed system uses zswap with disk-backed swap. zram controls are reserved for the live session."))
+            status_label.set_text(
+                f"zswap: {tr('active') if zswap_enabled in ('Y', '1') else tr('inactive')} · "
+                f"{tr('Swap')}: {human_bytes(data['swap_used'])} / {human_bytes(data['swap_total'])}")
+        else:
+            cfg_frame.set_sensitive(True)
+            apply_btn.set_sensitive(True)
+            enable_btn.set_sensitive(True)
+            disable_btn.set_sensitive(True)
+            reset_btn.set_sensitive(True)
+            note.set_text(tr("The zram disk is created on boot by /etc/init.d/zramswap. Apply writes the file, enables the service and restarts it. Existing swap data is moved back to RAM."))
+            status_label.set_text(
+                tr("State") + ": " + (tr("active") if active else tr("inactive")) +
+                f" · {DEFAULT_FILE} · " + tr("Algorithm") + f": {cfg['ALGO']} · {cfg['PERCENT']}% · " +
+                tr("Priority") + f": {cfg['PRIORITY']}")
 
     def on_key(_w, event):
         if event.keyval == Gdk.KEY_F5:

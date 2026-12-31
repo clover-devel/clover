@@ -1,10 +1,8 @@
-# Clover GNU/Linux - generated package list for edition: summit
+# Clover GNU/Linux - generated package list for edition: desktop
 # Source of truth: config/layers/* (composed by scripts/compose-edition.sh).
-# Re-generate with: scripts/compose-edition.sh --sync summit
-# Base: Devuan Excalibur with SysVinit; systemd is never included.
+# Re-generate with: scripts/compose-edition.sh --sync desktop
+# Base: Devuan Excalibur; init defaults are edition-specific.
 
-sysvinit-core
-sysv-rc
 initscripts
 sysvinit-utils
 eudev
@@ -65,7 +63,6 @@ intel-microcode
 amd64-microcode
 live-boot
 live-config
-live-config-sysvinit
 live-tools
 user-setup
 fonts-dejavu-core
@@ -100,6 +97,9 @@ linux-image-amd64
 linux-headers-amd64
 initramfs-tools
 zstd
+sysvinit-core
+sysv-rc
+live-config-sysvinit
 python3
 python3-gi
 gir1.2-gtk-3.0

@@ -2,9 +2,9 @@
 
 [Português](../README.md) | **English**
 
-Clover GNU/Linux is a Linux distribution based on **Devuan Excalibur** (Debian 13 without systemd) with **SysVinit** (optional runit), KDE Plasma 6 on X11, Trinity Desktop, OpenBox and a Server edition. It keeps `apt`, the Devuan repositories and the Debian tools working as expected. Clover adds a signed APT repository with its own packages, practical system tools and a small set of rebuilt upstream packages (`+cloverN`).
+Clover GNU/Linux is based on **Devuan Excalibur** (without systemd) and ships two KDE Plasma 6 editions: Desktop (SysVinit by default) and Summit (OpenRC service management with SysVinit as PID 1). Runit remains an optional migration target. Clover keeps `apt`, Devuan repositories and Debian tools working as expected, adding a signed APT repository, system tools and a small set of rebuilt upstream packages (`+cloverN`).
 
-Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `main`). Desktop/Lite alfa: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, APT component `alfa`). Version scheme: `YY.MM.x`.
+Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `main`). Desktop alfa: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, APT component `alfa`). Version scheme: `YY.MM.x`.
 
 ## Guides
 
@@ -12,7 +12,7 @@ Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `ma
 - [Features](features.md)
 - [Clover For Everyone (profiles and editions)](clover-for-everyone.md)
 - [Clover Summit LTS](lts.md)
-- [Clover Server](servidor.md)
+- [Server tools](servidor.md)
 - [Versions and release history](versoes.md)
 - [27.01 roadmap and 26.12 LTS plan](roadmap-27.01.md)
 - [Architecture and packages](arquitetura.md)
@@ -32,7 +32,7 @@ Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `ma
 ```bash
 central-clover                 # Sucuri (Python + GTK 3)
 clover-look light|dark|fluent|fluent-dark|breeze|breeze-dark
-clover-init status|list|set sysvinit|runit
+clover-init status|list|set sysvinit|openrc|runit
 clover-wallpaper-sync          # Plasma wallpaper to SDDM
 clover-migrate --check         # current version and repository state
 clover-doctor --text

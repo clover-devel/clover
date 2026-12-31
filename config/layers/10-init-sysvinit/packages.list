@@ -1,0 +1,4 @@
+# SysVinit PID 1 and SysV runlevels, used by Clover Desktop.
+sysvinit-core
+sysv-rc
+live-config-sysvinit

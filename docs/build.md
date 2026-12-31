@@ -23,32 +23,18 @@ A etapa 01 baixa e extrai o `debootstrap` do Devuan e o `devuan-keyring` em `/tm
 ```bash
 sudo make build              # verify + ISO Desktop (clover-amd64.iso) + check-size
 sudo make build-summit       # verify + ISO Clover Summit (clover-summit-amd64.iso)
-sudo make build-trinity        # verify + ISO Clover Lite Trinity (clover-lite-trinity-amd64.iso)
-sudo make build-summit-trinity # verify + ISO Clover Summit Lite Trinity (clover-summit-lite-trinity-amd64.iso)
-sudo make build-openbox        # verify + ISO Clover Lite OpenBox (clover-lite-openbox-amd64.iso)
-sudo make build-summit-openbox # verify + ISO Clover Summit Lite OpenBox (clover-summit-lite-openbox-amd64.iso)
-sudo make build-server       # verify + ISO Clover Server (clover-server-amd64.iso)
-sudo make build-all          # todas as ISOs em sequência
+sudo make build-all          # Desktop e Summit em sequência
 sudo bash scripts/build.sh   # equivalente a make build (edição desktop)
-sudo CLOVER_EDITION=server bash scripts/build.sh   # escolhe a edição direto
+sudo CLOVER_EDITION=summit bash scripts/build.sh   # escolhe a edição diretamente
 make verify              # verify-repo.sh (lint, .deb, políticas, dry-run, ISO se existir)
-make check-size ISO_NAME=clover-server-amd64.iso MAX_ISO_MB=1200
+make check-size ISO_NAME=clover-summit-amd64.iso MAX_ISO_MB=2050
 make smoke-iso ISO_NAME=clover-summit-amd64.iso
 make clean               # desmonta os chroots e apaga temporários e artefatos
 ```
 
-As edições ficam em `config/editions/{desktop,summit,server,trinity,summit-trinity,openbox,summit-openbox}.env` (`CLOVER_EDITION_NAME`, `CLOVER_ISO_NAME`, `CLOVER_PACKAGES_LIST`, `CLOVER_KERNEL=backports|lts`, `CLOVER_DESKTOP`, `CLOVER_SERVER`, `CLOVER_LTS`, `CLOVER_DESKTOP_ENV`, `CLOVER_MAX_ISO_MB`). O Desktop recebe o kernel atual do backports + LTS; Summit e Server ficam só no kernel LTS do Devuan estável. O Server não instala KDE, Central GTK nem Yogurt; recebe `clover-server-release`, `clover-server`, `clover-edition` e o Calamares com X11 mínimo (openbox). Desktop e Summit recebem `clover-desktop-release` ou `clover-summit-release`.
+As únicas edições de ISO mantidas são `desktop` e `summit`, definidas em `config/editions/desktop.env` e `config/editions/summit.env`. Ambas usam KDE Plasma e SDDM sobre Devuan Excalibur. Desktop usa o kernel atual dos backports mais o LTS e SysVinit por padrão; Summit usa apenas o kernel LTS e OpenRC com SysVinit como PID 1.
 
-O Clover GNU/Linux com KDE Plasma 6 e o Clover Summit são as edições **flagship**. As edições **Clover Lite** usam a mesma base SysVinit e o mesmo tema Clover Breath, com menos peso:
-
-| Edição | Nome | ISO | Desktop | Kernel |
-| --- | --- | --- | --- | --- |
-| `trinity` | Clover Lite Trinity | `clover-lite-trinity-amd64.iso` | Trinity Desktop (TDE R14.1.x) com tema Clover Breath, trinity-clover-logo, clover-wave, Picom e Conky | backports + LTS |
-| `summit-trinity` | Clover Summit Lite Trinity | `clover-summit-lite-trinity-amd64.iso` | Trinity, Picom e Conky, LibreOffice Fresh | LTS |
-| `openbox` | Clover Lite OpenBox | `clover-lite-openbox-amd64.iso` | OpenBox puro com tema Clover Breath, Polybar, Rofi, Dunst, Picom e Conky | backports + LTS |
-| `summit-openbox` | Clover Summit Lite OpenBox | `clover-summit-lite-openbox-amd64.iso` | OpenBox + Polybar, Picom e Conky, LibreOffice Fresh | LTS |
-
-Alvos do Makefile: `make build-trinity`, `make build-summit-trinity`, `make build-openbox` e `make build-summit-openbox` (ou `make build-all`).
+O runit permanece como opção de migração pelo `clover-init`; não há ISO ou alvo de build separado para ele.
 
 ### Variáveis
 
@@ -60,8 +46,8 @@ Alvos do Makefile: `make build-trinity`, `make build-summit-trinity`, `make buil
 | `CLOVER_SQUASH_COMP` | `zstd` | `zstd` ou `xz` (com BCJ x86) |
 | `CLOVER_ZSTD_LEVEL` | `19` | Nível de compressão do zstd |
 | `CLOVER_SQUASH_BLOCK` | `1M` | Bloco do SquashFS |
-| `CLOVER_ISO_NAME` | por edição | Nome da ISO (`clover-amd64.iso`, `clover-summit-amd64.iso`, `clover-lite-trinity-amd64.iso`, `clover-summit-lite-trinity-amd64.iso`, `clover-lite-openbox-amd64.iso`, `clover-summit-lite-openbox-amd64.iso`, `clover-server-amd64.iso`) |
-| `CLOVER_EDITION` | `desktop` | `desktop`, `summit` (LTS), `trinity`, `summit-trinity`, `openbox`, `summit-openbox`, `server` ou `netinstall` |
+| `CLOVER_ISO_NAME` | por edição | `clover-amd64.iso` ou `clover-summit-amd64.iso` |
+| `CLOVER_EDITION` | `desktop` | `desktop` ou `summit` |
 | `DEVUAN_MIRROR` | `http://deb.devuan.org/merged` | Espelho Devuan |
 | `DEVUAN_SUITE` | `excalibur` | Suíte Devuan |
 
@@ -79,9 +65,9 @@ Alvos do Makefile: `make build-trinity`, `make build-summit-trinity`, `make buil
 2. Instala os pacotes de `config/packages.list` com `--no-install-recommends` (Plasma 6, Calamares, recuperação, `fastfetch`, kernel LTS). LibreOffice Fresh, GIMP, Inkscape e as ferramentas de desenvolvimento não entram na ISO padrão: ficam no metapacote `clover-extras`.
 3. Sobe o **kernel atual** pelos backports (`-t excalibur-backports`) e mantém o **kernel LTS** da base (confere que há pelo menos 2 kernels em `/boot`).
 4. Constrói os `.deb` locais (`make-local-pkgs.sh`) e instala `clover-base-config`, `clover-magic` e `clover-calamares` com `dpkg -i`. Confere `dpkg --audit` e os pacotes `clover-*`.
-5. Confere o init: para se o `systemd` existir ou faltar `sysvinit-core` ou `live-config-sysvinit`.
+5. Confere o init escolhido pela edição: SysVinit no Desktop, OpenRC no Summit; para se `systemd` aparecer ou se o init esperado estiver incompleto.
 6. Locales só `pt_BR.UTF-8` e `en_US.UTF-8`; teclado `br`.
-7. Serviços: `update-rc.d` para `network-manager`, `sddm`, `zramswap`, `clover-bootcheck`, `live-config`, `cron`, `cups`, `elogind` e `dbus`; remove `networking`. Grava `/etc/clover-init.conf` (`INIT=sysvinit`); o `clover-init` permite escolher runit depois.
+7. Serviços: habilita os serviços do desktop e rede conforme SysVinit/OpenRC. Grava `/etc/clover-init.conf` com o perfil padrão da edição; o `clover-init` também oferece migração opcional para runit.
 8. Limpeza (APT, docs, man, locales extras, `machine-id`).
 
 ### `scripts/03-build-iso.sh`
@@ -124,7 +110,7 @@ bash scripts/smoke-iso.sh dist/clover-amd64.iso 300         # BIOS (kernel/initr
 bash scripts/smoke-iso.sh --uefi dist/clover-amd64.iso 300  # UEFI (OVMF, CD-ROM)
 ```
 
-O workflow `build-iso.yml` roda os dois modos em QEMU no CI; os workflows `build-iso-summit.yml`, `build-iso-trinity.yml`, `build-iso-summit-trinity.yml`, `build-iso-openbox.yml`, `build-iso-summit-openbox.yml` e `build-iso-server.yml` constroem e verificam as ISOs das outras edições; não é preciso buildar a ISO na sua máquina.
+Os workflows `build-iso.yml` e `build-iso-summit.yml` constroem e verificam as duas ISOs no CI; o workflow Desktop também roda os testes de boot em QEMU.
 
 ## Verificação manual
 

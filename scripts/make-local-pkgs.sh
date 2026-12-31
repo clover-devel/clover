@@ -34,6 +34,19 @@ built=0
 for pkgdir in "$REPO_ROOT"/packaging/*/; do
     [ -d "$pkgdir/DEBIAN" ] || continue
     pkg="$(basename "$pkgdir")"
+    # Keep legacy edition packages in-tree for upgrades, but only publish the
+    # release markers and desktop packages used by Desktop and Summit.
+    case "$pkg" in
+        clover-*-release)
+            case "$pkg" in
+                clover-desktop-release|clover-summit-release) ;;
+                *) continue ;;
+            esac
+            ;;
+        clover-xfce|clover-trinity|clover-openbox)
+            continue
+            ;;
+    esac
     control_src="$pkgdir/DEBIAN/control"
     [ -f "$control_src" ] || die "$pkg: DEBIAN/control ausente."
 

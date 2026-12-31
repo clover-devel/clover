@@ -1,0 +1,3 @@
+# Clover installed-system swap policy.
+# The live ISO overrides this to MODE=zram because it has no persistent swap.
+MODE=zswap

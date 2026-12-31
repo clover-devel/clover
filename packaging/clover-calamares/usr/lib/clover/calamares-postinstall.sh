@@ -1,14 +1,32 @@
 #!/bin/sh
 # Clover GNU/Linux - Calamares post-install
 # Runs inside the installed system's chroot (shellprocess, dontChroot: false).
-# Removes live leftovers, disables live autologin and enables services with
-# update-rc.d (SysVinit, without systemctl).
+# Removes live leftovers, disables live autologin and enables services for the
+# selected SysVinit, OpenRC or runit profile.
 set -e
 
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
 pkg_installed() {
     dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'
+}
+
+INIT_PROFILE="$(sed -n 's/^INIT=//p' /etc/clover-init.conf 2>/dev/null | head -n 1)"
+
+enable_service() {
+    if [ "$INIT_PROFILE" = openrc ] && command -v rc-update >/dev/null 2>&1; then
+        rc-update add "$1" default >/dev/null 2>&1 || true
+    else
+        update-rc.d "$1" defaults >/dev/null 2>&1 || true
+    fi
+}
+
+disable_service() {
+    if [ "$INIT_PROFILE" = openrc ] && command -v rc-update >/dev/null 2>&1; then
+        rc-update del "$1" default >/dev/null 2>&1 || true
+    else
+        update-rc.d -f "$1" remove >/dev/null 2>&1 || true
+    fi
 }
 
 # --- UEFI: coloca o sistema instalado na frente do pendrive/ISO no BootOrder ---
@@ -52,10 +70,10 @@ fix_uefi_boot_order() {
 # --- Edition ---
 # The release package is the tag that identifies the installed system.
 EDITION=""
-if pkg_installed clover-summit-openbox-release; then
-    EDITION=summit-openbox
-elif pkg_installed clover-openbox-release; then
-    EDITION=openbox
+if pkg_installed clover-openbox-release; then
+    EDITION=lite-openbox
+elif pkg_installed clover-lite-release; then
+    EDITION=lite-xfce
 elif pkg_installed clover-summit-trinity-release; then
     EDITION=summit-trinity
 elif pkg_installed clover-trinity-release; then
@@ -93,6 +111,8 @@ case "$EDITION" in
     summit) EDITION_NAME="Clover Summit"; EDITION_KIND="LTS" ;;
     summit-trinity) EDITION_NAME="Clover Summit Lite Trinity"; EDITION_KIND="LTS" ;;
     summit-openbox) EDITION_NAME="Clover Summit Lite OpenBox"; EDITION_KIND="LTS" ;;
+    lite-xfce) EDITION_NAME="Clover Lite XFCE"; EDITION_KIND="Lite" ;;
+    lite-openbox) EDITION_NAME="Clover Lite OpenBox"; EDITION_KIND="Lite" ;;
     trinity) EDITION_NAME="Clover Lite Trinity"; EDITION_KIND="Lite" ;;
     openbox) EDITION_NAME="Clover Lite OpenBox"; EDITION_KIND="Lite" ;;
     *) EDITION_NAME="Clover GNU/Linux"; EDITION_KIND="Desktop" ;;
@@ -177,7 +197,7 @@ if [ "$EDITION" = "server" ]; then
     rm -rf /etc/calamares /usr/share/calamares 2>/dev/null || true
 else
     case "$EDITION" in
-        trinity|summit-trinity|openbox|summit-openbox)
+        trinity|summit-trinity|openbox|summit-openbox|lite-xfce|lite-openbox)
             # Lite editions never keep SDDM: disable and remove it and its config.
             update-rc.d -f sddm remove >/dev/null 2>&1 || true
             SDDM_PURGE=""
@@ -223,19 +243,21 @@ else
             printf '[Desktop]\nSession=clover-trinity\n' > /etc/skel/.dmrc
             chmod 0644 /etc/skel/.dmrc
             ;;
-        openbox|summit-openbox)
+        openbox|summit-openbox|lite-xfce|lite-openbox)
             # --- LightDM: Clover session and installer autologin ---
             mkdir -p /etc/lightdm/lightdm.conf.d
+            LIGHTDM_SESSION=clover-openbox
+            [ "$EDITION" = lite-xfce ] && LIGHTDM_SESSION=clover-xfce
             cat > /etc/lightdm/lightdm.conf.d/10-clover.conf <<EOF
 [Seat:*]
 greeter-session=lightdm-gtk-greeter
-user-session=clover-openbox
+user-session=$LIGHTDM_SESSION
 EOF
             if [ -n "$AUTOLOGIN_USER" ]; then
                 cat >> /etc/lightdm/lightdm.conf.d/10-clover.conf <<EOF
 autologin-user=$AUTOLOGIN_USER
 autologin-user-timeout=0
-autologin-session=clover-openbox
+autologin-session=$LIGHTDM_SESSION
 EOF
             fi
             chmod 0644 /etc/lightdm/lightdm.conf.d/10-clover.conf
@@ -248,7 +270,9 @@ EOF
                     /etc/lightdm/lightdm.conf 2>/dev/null || true
             fi
             mkdir -p /etc/skel
-            printf '[Desktop]\nSession=clover-openbox\n' > /etc/skel/.dmrc
+            SESSION_NAME=clover-openbox
+            [ "$EDITION" = lite-xfce ] && SESSION_NAME=clover-xfce
+            printf '[Desktop]\nSession=%s\n' "$SESSION_NAME" > /etc/skel/.dmrc
             chmod 0644 /etc/skel/.dmrc
             ;;
         *)
@@ -318,37 +342,44 @@ if [ ! -s /var/lib/dbus/machine-id ] && [ -s /etc/machine-id ]; then
     cp /etc/machine-id /var/lib/dbus/machine-id 2>/dev/null || true
 fi
 
-# --- Services enabled at boot (SysVinit) ---
+# --- Services enabled with the selected init/service manager ---
+# The installed system has a disk swap backing for zswap. Live-only zram is
+# disabled here; systems that already have swap keep their existing fstab.
+printf 'MODE=zswap\n' > /etc/default/clover-swap
+disable_service zramswap
+enable_service clover-swapfile
 if [ "$EDITION" = "server" ]; then
-    SERVICES="network-manager ssh ufw fail2ban cron rsyslog zramswap clover-bootcheck clover-shutdown elogind dbus polkitd apparmor chrony"
+    SERVICES="network-manager ssh ufw fail2ban cron rsyslog clover-swapfile clover-bootcheck clover-shutdown elogind dbus polkitd apparmor chrony"
 else
     DM_SERVICE="sddm"
     case "$EDITION" in
         trinity|summit-trinity) DM_SERVICE="tdm" ;;
-        openbox|summit-openbox) DM_SERVICE="lightdm" ;;
+        openbox|summit-openbox|lite-xfce|lite-openbox) DM_SERVICE="lightdm" ;;
     esac
-    SERVICES="network-manager $DM_SERVICE zramswap clover-bootcheck clover-shutdown power-profiles-daemon clover-thermal cron cups elogind dbus polkitd apparmor chrony"
+    SERVICES="network-manager $DM_SERVICE clover-swapfile clover-bootcheck clover-shutdown power-profiles-daemon clover-thermal cron cups elogind dbus polkitd apparmor chrony"
 fi
 for s in $SERVICES; do
     if [ -x "/etc/init.d/$s" ]; then
-        update-rc.d "$s" defaults >/dev/null 2>&1 || true
+        enable_service "$s"
     fi
 done
 # Lite editions do not use SDDM; make sure it is not enabled by mistake.
 if [ "${DM_SERVICE:-sddm}" != "sddm" ]; then
-    update-rc.d -f sddm remove >/dev/null 2>&1 || true
+    disable_service sddm
 fi
 # Repair SysVinit boot links and init script permissions (Serviceman).
 if [ -x /usr/local/bin/clover-services ]; then
     /usr/local/bin/clover-services repair >/dev/null 2>&1 || true
 fi
 # live-config and live-boot do not exist on the installed system.
-update-rc.d -f live-config remove >/dev/null 2>&1 || true
-rm -f /etc/rc*.d/*live-config* /etc/rc*.d/*live-boot* 2>/dev/null || true
+disable_service live-config
+if [ "$INIT_PROFILE" != openrc ]; then
+    rm -f /etc/rc*.d/*live-config* /etc/rc*.d/*live-boot* 2>/dev/null || true
+fi
 rm -f /etc/init.d/live-config /etc/init.d/live-boot 2>/dev/null || true
 
 # ifupdown is not needed (NetworkManager manages the network).
-update-rc.d -f networking remove >/dev/null 2>&1 || true
+disable_service networking
 
 # --- Marker of installed system (hides installer on desktop/Sucuri) ---
 mkdir -p /etc/clover
@@ -383,7 +414,8 @@ fi
 USER_SESSION=""
 case "$EDITION" in
     trinity|summit-trinity) USER_SESSION="clover-trinity" ;;
-    openbox|summit-openbox) USER_SESSION="clover-openbox" ;;
+    openbox|summit-openbox|lite-openbox) USER_SESSION="clover-openbox" ;;
+    lite-xfce) USER_SESSION="clover-xfce" ;;
 esac
 set_dmrc_session() {
     file="$1" session="$2"

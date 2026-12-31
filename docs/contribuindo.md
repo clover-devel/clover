@@ -23,9 +23,9 @@ Obrigado por ajudar o Clover. Este guia mostra onde está cada coisa, como testa
 
 - **Comportamento ou texto das ferramentas:** `packaging/clover-magic/usr/local/bin/` (`central-clover` é a Sucuri; `clover_i18n.py` tem textos pt-BR; `clover_ui.py` é a UI compartilhada).
 - **Tema padrão, arquivos skel e wallpapers:** `packaging/clover-base-config/`.
-- **Lite Trinity:** `packaging/clover-trinity/`; **Lite OpenBox:** `packaging/clover-openbox/`.
+- As edições oficiais são Desktop e Summit, definidas em `config/editions/`; não crie camadas de imagem para versões descontinuadas.
 - **Instalador Calamares:** `packaging/clover-calamares/`.
-- **Listas de pacotes por edição:** `config/packages.list`, `config/packages-trinity.list`, `config/packages-openbox.list`, `config/packages-server.list` e `config/editions/*.env`.
+- **Listas de pacotes por edição:** `config/packages.list` (Desktop), `config/packages-summit.list` e `config/editions/{desktop,summit}.env`.
 - **Textos do site:** `site/index.html` e `site/en/index.html` (mantenha os dois idiomas iguais).
 - **Documentação:** arquivo em português em `docs/` e espelho em inglês em `docs/en/` (mantenha os dois iguais).
 
@@ -57,7 +57,7 @@ Para testar um binário sem instalar, rode com `PYTHONDONTWRITEBYTECODE=1`, `--d
 ## Regras das linhas do repositório
 
 - `main` é a linha **Summit LTS 26.12.40** e o componente APT `main`.
-- `alfa-27.01` é a linha **Desktop/Lite 27.01.9~alfa** e o componente APT `alfa`.
+- `alfa-27.01` é a linha **Desktop 27.01.9~alfa** e o componente APT `alfa`.
 - Mudanças da linha LTS vão para `main`; mudanças da linha alfa vão para `alfa-27.01` (e depois são integradas em `main` quando a 27.01 ficar estável).
 - Nunca coloque versão alfa em `main`. Rode `check-release.sh` e as verificações do APT antes de enviar.
 

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Clover GNU/Linux | Seu computador, simples e livre</title>
-  <meta name="description" content="Clover GNU/Linux é uma distribuição Linux leve e fácil de usar, baseada no Devuan Excalibur, com KDE Plasma 6 em X11, Trinity Desktop, OpenBox, SysVinit e ferramentas próprias para o dia a dia.">
+  <meta name="description" content="Clover GNU/Linux é uma distribuição Linux baseada no Devuan Excalibur, com as edições KDE Plasma 6 Desktop e Summit, SysVinit, OpenRC e ferramentas próprias.">
   <meta name="theme-color" content="#35bfa4">
   <meta property="og:title" content="Clover GNU/Linux">
-  <meta property="og:description" content="Distribuição leve e fácil de usar, com Devuan Excalibur, KDE Plasma 6, Trinity Desktop, OpenBox, SysVinit e ferramentas próprias.">
+  <meta property="og:description" content="Distribuição baseada no Devuan Excalibur, com as edições KDE Plasma 6 Desktop e Summit, SysVinit, OpenRC e ferramentas próprias.">
   <meta property="og:image" content="https://clover-devel.github.io/site/assets/screenshot-central.png">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" href="assets/clover-logo.png">
@@ -50,7 +50,7 @@
         <div class="hero-copy">
           <p class="hero-meta">Versão {{CLOVER_VERSION}} &middot; Devuan Excalibur &middot; SysVinit</p>
           <h1>Seu computador,<br>simples e livre.</h1>
-          <p class="hero-text">O Clover GNU/Linux é uma distribuição leve e fácil de usar, agora com o visual <strong>Clover Fluent</strong> como padrão. Vem com a base Devuan Excalibur sem systemd, SysVinit com runit opcional, KDE Plasma 6 em X11, Trinity Desktop e OpenBox, além de ferramentas próprias para pacotes, áudio com redução de ruído, diagnóstico, recuperação, snapshot do sistema, energia e trabalho offline. Cada ação mostra o comando antes de executar.</p>
+          <p class="hero-text">O Clover GNU/Linux é uma distribuição leve e fácil de usar, baseada no Devuan Excalibur sem systemd. As edições Desktop e Summit usam KDE Plasma 6 em X11; o Desktop usa SysVinit e kernel atual, enquanto o Summit usa OpenRC para serviços, SysVinit como PID 1 e kernel LTS. Cada ação mostra o comando antes de executar.</p>
           <div class="hero-actions">
             <a class="btn btn-lg" href="#baixar">
               <span>Baixar</span>
@@ -294,7 +294,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Uma edição para cada tipo de máquina</h2>
-          <p>Todas usam a mesma base Devuan Excalibur com SysVinit, o mesmo repositório APT assinado e a identidade visual Clover: Clover Fluent no Desktop e Clover Breath nas edições Lite. Escolha a edição conforme o seu uso.</p>
+          <p>As duas edições usam a mesma base Devuan Excalibur, o repositório APT assinado e o desktop KDE Plasma com Clover Fluent. Escolha entre o kernel atual do Desktop e o kernel LTS do Summit.</p>
         </div>
         <div class="grid-3">
           <article class="card">
@@ -316,10 +316,10 @@
             <div class="card-body">
               <span class="badge badge-accent">Summit</span>
               <h3 class="card-title">Clover Summit</h3>
-              <p>Para máquinas de trabalho, escolas e empresas, com kernel LTS e atualizações mais conservadoras.</p>
+              <p>Para máquinas de trabalho, escolas e empresas, com kernel LTS, OpenRC para serviços e atualizações mais conservadoras.</p>
               <ul class="ticks">
                 <li>ISO <code>clover-summit-amd64.iso</code></li>
-                <li>Kernel LTS e atualizações estáveis</li>
+                <li>OpenRC, kernel LTS e atualizações estáveis</li>
                 <li>LibreOffice Fresh pré-instalado</li>
               </ul>
               <div class="card-actions">
@@ -327,55 +327,7 @@
               </div>
             </div>
           </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge badge-primary">Lite</span>
-                            <h3 class="card-title">Clover Lite Trinity</h3>
-              <p>Leve para PCs antigos e atuais: Trinity Desktop com tema Clover Breath, logo trinity-clover-logo no menu Iniciar e no Sobre do Trinity, wallpaper clover-wave, Picom e Conky. O Summit Lite Trinity usa kernel LTS e LibreOffice Fresh.</p>
-              <ul class="ticks">
-                <li>ISO <code>clover-lite-trinity-amd64.iso</code></li>
-                <li>ISO <code>clover-summit-lite-trinity-amd64.iso</code></li>
-                <li>Trinity Desktop (TDE R14.1.x), Clover Breath, clover-wave e 47 wallpapers (incluindo Foxy)</li>
-              </ul>
-              <div class="card-actions">
-                <a class="btn btn-primary" href="https://github.com/clover-devel/clover/releases/latest/download/clover-lite-trinity-amd64.iso">Baixar ISO</a>
-                <a class="btn" href="https://github.com/clover-devel/clover/releases/latest/download/clover-summit-lite-trinity-amd64.iso">Summit Lite</a>
-              </div>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge badge-primary">Lite</span>
-                            <h3 class="card-title">Clover Lite OpenBox</h3>
-              <p>OpenBox puro e leve, com tema Clover Breath, Polybar configurada, Rofi, Dunst, Picom, Conky e atalhos de qualidade de vida. O Summit Lite OpenBox usa kernel LTS e LibreOffice Fresh.</p>
-              <ul class="ticks">
-                <li>ISO <code>clover-lite-openbox-amd64.iso</code></li>
-                <li>ISO <code>clover-summit-lite-openbox-amd64.iso</code></li>
-                <li>OpenBox puro, Polybar, Clover Breath e 47 wallpapers (incluindo Foxy)</li>
-              </ul>
-              <div class="card-actions">
-                <a class="btn btn-primary" href="https://github.com/clover-devel/clover/releases/latest/download/clover-lite-openbox-amd64.iso">Baixar ISO</a>
-                <a class="btn" href="https://github.com/clover-devel/clover/releases/latest/download/clover-summit-lite-openbox-amd64.iso">Summit Lite</a>
-              </div>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <span class="badge badge-dark">Server</span>
-              <h3 class="card-title">Clover Server</h3>
-              <p>Para homelabs e servidores em produção. Não tem ambiente gráfico e traz SSH, firewall e helpers de administração.</p>
-              <ul class="ticks">
-                <li>ISO <code>clover-server-amd64.iso</code></li>
-                <li>SSH, firewall e ferramentas de sysadmin</li>
-                <li><code>clover-server</code> com status, doctor e homelab</li>
-              </ul>
-              <div class="card-actions">
-                <a class="btn btn-primary" href="https://github.com/clover-devel/clover/releases/latest/download/clover-server-amd64.iso">Baixar ISO</a>
-              </div>
-            </div>
-          </article>
         </div>
-        <p class="note">Também há o <strong>Clover Netinstall</strong>, uma base mínima com seleção de drivers, edição e metapacotes no Calamares: <a href="https://github.com/clover-devel/clover/releases/latest/download/clover-netinstall-amd64.iso">clover-netinstall-amd64.iso</a>.</p>
       </div>
     </section>
 
@@ -383,7 +335,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Papéis de parede</h2>
-          <p>São 47 papéis de parede do Clover no pacote base, além dos papéis do Manjaro Breath. Com o tema <strong>Clover Fluent</strong>, o padrão no Plasma, no GRUB 2 e na tela de login do SDDM é o <strong>Coast of Emerald</strong>. Todos ficam no seletor comum do KDE, do Trinity e do OpenBox. No Trinity, o padrão é o <strong>clover-wave</strong>; também há Foxy, Emerald Coast, Bliss, Lake, Yosemite Valley (dia e noite), Noronha, Snowfall, Sugarloaf e o papel de parede do tema Clover Fluent.</p>
+          <p>São 47 papéis de parede do Clover no pacote base, além dos papéis do Manjaro Breath. Com o tema <strong>Clover Fluent</strong>, o padrão no Plasma, no GRUB 2 e na tela de login do SDDM é o <strong>Coast of Emerald</strong>. Todos ficam no seletor do KDE; também há Foxy, Emerald Coast, Bliss, Lake, Yosemite Valley (dia e noite), Noronha, Snowfall, Sugarloaf e o papel de parede do tema Clover Fluent.</p>
         </div>
         <div class="gallery">
           <figure class="wp-card">
@@ -440,12 +392,6 @@
               <ul class="link-list">
                 <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-desktop">SHA256SUMS-desktop</a></li>
                 <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-summit">SHA256SUMS-summit</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-trinity">SHA256SUMS-trinity</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-summit-trinity">SHA256SUMS-summit-trinity</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-openbox">SHA256SUMS-openbox</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-summit-openbox">SHA256SUMS-summit-openbox</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-server">SHA256SUMS-server</a></li>
-                <li><a href="https://github.com/clover-devel/clover/releases/latest/download/SHA256SUMS-netinstall">SHA256SUMS-netinstall</a></li>
               </ul>
               <div class="card-actions">
                 <a class="btn btn-primary" href="https://github.com/clover-devel/clover/releases/latest">Todas as releases</a>

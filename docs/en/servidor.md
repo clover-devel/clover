@@ -1,10 +1,8 @@
-# Clover Server
+# Server administration tools
 
 [Português](../servidor.md) | **English**
 
-**Clover Server** is the edition for servers, homelabs and corporate environments. The base is **stable Devuan Excalibur** (Debian 13 without `systemd`), with SysVinit, LTS kernel and **no graphical environment**.
-
-ISO: `clover-server-amd64.iso` (hybrid BIOS + UEFI, live and installer).
+There is no dedicated Clover Server edition or ISO. The optional `clover-server` package remains available for managing services, SSH, firewall, users and homelabs on Devuan/Clover installations.
 
 ## Included out of the box
 
@@ -14,15 +12,7 @@ ISO: `clover-server-amd64.iso` (hybrid BIOS + UEFI, live and installer).
 - Firmware and CPU microcode, LTS kernel, `zram` and `clover-bootcheck` (SysVinit).
 - Signed Clover APT repository with key and pin 600.
 
-## Installation
-
-On the live system, login is `clover` and password is `clover` (also shown in `/etc/issue` on the console). Run:
-
-```bash
-sudo clover-server-install     # opens Calamares in minimal X11 (openbox), no desktop
-```
-
-Calamares partitions the disk (BIOS/UEFI), installs the system, configures user, keyboard, network and GRUB. At the end, the installer and the minimal X11 used by it are removed from the installed system. The system boots to a text console with SSH enabled.
+Install `clover-server` from the Clover APT repository. Commands support `--dry-run` so you can inspect actions before applying them.
 
 ## Commands (`clover-server`)
 
@@ -42,7 +32,6 @@ clover-server user list|add NAME [--sudo]|del NAME|passwd NAME
 clover-server share list|add PATH NAME|remove NAME   (Samba)
 clover-server homelab list|install APP|remove APP
 clover-server enterprise check|harden
-clover-server install                       open the installer (live mode)
 ```
 
 ### Homelab
@@ -60,17 +49,4 @@ clover-server install                       open the installer (live mode)
 
 Test a new SSH login before closing the current session.
 
-## Why it is not just Debian Server
-
-- No `systemd`: SysVinit, `update-rc.d` and `/etc/init.d` everywhere.
-- Clover theme, GRUB, MOTD, repository and identity ready.
-- Sysadmin, homelab and enterprise helpers in one command, all with `--dry-run`.
-- LTS kernel and conservative updates (no backports by default).
-- `clover-doctor` and an installer with Clover branding.
-
-## Build
-
-```bash
-make build-server
-bash scripts/verify-repo.sh --iso dist/clover-server-amd64.iso
-```
+The `infra` profile in `clover-profile` also installs network tools; these helpers are not a separate edition or image.

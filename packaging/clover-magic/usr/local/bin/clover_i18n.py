@@ -165,7 +165,12 @@ UI_PT = {
     "No topic found": "Nenhum tópico encontrado",
     "Try another word.": "Tente outra palavra.",
     "Unknown topic": "Tópico desconhecido",
-    "Start, stop and enable services - works with SysVinit (runit optional)": "Iniciar, parar e habilitar serviços - funciona no SysVinit (runit opcional)",
+    "Start, stop and enable services - works with SysVinit (runit optional)": "Iniciar, parar e habilitar serviços - funciona com SysVinit, OpenRC ou runit",
+    "Start, stop and enable services - SysVinit, OpenRC or runit": "Iniciar, parar e habilitar serviços - SysVinit, OpenRC ou runit",
+    "Use OpenRC services": "Usar serviços OpenRC",
+    "Init: OpenRC": "Init: OpenRC",
+    "OpenRC manages services on SysVinit; runit uses runit-init. Without the runit init= parameter, GRUB boots SysVinit.": "OpenRC gerencia serviços com SysVinit; runit usa runit-init. Sem o parâmetro init= do runit, o GRUB inicia SysVinit.",
+    "OpenRC manages services; SysVinit remains PID 1": "OpenRC gerencia serviços; SysVinit continua como PID 1",
     "Status": "Status",
     "Start": "Iniciar",
     "Stop": "Parar",
@@ -488,7 +493,7 @@ ACTION_PT = {
     "doctor": ("Diagnóstico do sistema", "Verificação só de leitura: init, APT, backports, GPU, memória, serviços e firmware.", "Só leitura"),
     "office": ("LibreOffice Fresh", "Instala o LibreOffice Fresh dos backports: Writer, Calc, Impress, Draw, GTK3, com suporte a inglês e português.", "Escritório"),
     "kernel": ("Kernel atual (backports)", "Instala o kernel mais novo do excalibur-backports com headers. O kernel LTS continua no GRUB.", "Backports"),
-    "zram": ("zram (mais swap)", "Usa zram com lz4, 75% da RAM e prioridade 100 pelo serviço SysVinit do Clover. Rápido em CPUs antigas e notebooks com pouca RAM.", "Pouca RAM"),
+    "zram": ("swap comprimida (zswap)", "O sistema instalado usa zswap com swap em disco e cache LZ4 limitado. O zram fica como reserva para a sessão live.", "Pouca RAM"),
     "sandbox": ("Navegador isolado (Firejail)", "Mostra os perfis Firejail do Clover para Firefox ESR, Chromium e Thunderbird e prepara o uso isolado no X11. Opcional: instala o firejail quando selecionado.", "Sandbox"),
     "sandbox-status": ("Status do sandbox (Firejail + AppArmor)", "Verifica se o firejail, o AppArmor e os perfis de navegador do Clover estao prontos.", "Status"),
     "rescue": ("Ferramentas de recuperação", "Abre o clover-rescue: GParted, TestDisk, smartctl, ddrescue/fsarchiver, Timeshift e diagnóstico.", "Resgate"),
@@ -594,7 +599,7 @@ ACTION_PT = {
     "liquorix": ("Kernel Liquorix (baixa latência)", "Instala o kernel Liquorix de baixa latência no SysVinit ou mostra o estado do repositório.", "Kernel"),
     "clover-welcome": ("Boas-vindas do Clover (reabrir e escolher autostart)", "Abre a tela de boas-vindas em paginas: inicio, ajustes iniciais, rede e dispositivos, manutencao e resumo. Pode ser reaberta a qualquer momento ou escolha nao abrir mais no login.", "Boas-vindas"),
     "clover-settings": ("Configmaster (estilo big-settings)", "Central de ajustes do Clover em GTK 3: init, autostart das boas-vindas e das atualizacoes, dispositivos, zram e swappiness, temas Clover, navegador padrao, terminal, firewall, AppArmor, diagnostico e recuperacao. Usa SysVinit e clover-magic-cmd.", "Ajustes"),
-    "clover-zram": ("Rammy (swap comprimida na RAM)", "Abre o gerenciador de zram do Clover: estado da RAM e do zram, algoritmo (lz4 ou zstd), porcentagem da RAM (10-200%), prioridade de swap, ativar, desativar e reiniciar o servico SysVinit. Grava /etc/default/zramswap.", "zram"),
+    "clover-zram": ("Rammy (swap comprimida)", "Mostra o estado de swap. No sistema instalado usa zswap com swap em disco; os controles de zram ficam reservados para a sessão live.", "swap"),
 }
 
 # --- Ajuda (clover-help) em pt-BR: tid -> (titulo, texto) ---
@@ -708,28 +713,29 @@ Ações de hardware e rede:
   - Teste de webcam (Cheese)
   - Firewall simples (UFW)
 """),
-    "init": ("Init: SysVinit (runit opcional)", """O Clover usa SysVinit por padrão
+    "init": ("Init: SysVinit, OpenRC e runit", """O Clover oferece três perfis de inicialização:
 
-Padrão: SysVinit (PID 1 = /sbin/init). Você pode escolher o runit para o
-próximo boot, ou voltar ao SysVinit a qualquer momento:
+  SysVinit: PID 1 e serviços gerenciados por scripts SysV.
+  OpenRC: SysVinit continua como PID 1; OpenRC gerencia os serviços.
+  runit: runit-init assume PID 1 e supervisiona serviços.
 
   clover-init status
   clover-init list
-  clover-init set sysvinit
-  clover-init set runit
+  clover-init set sysvinit|openrc|runit
 
-O clover-init instala o pacote, grava /etc/clover-init.conf e adiciona o
-parâmetro de kernel init=/sbin/runit-init ao GRUB por meio de
-/etc/default/grub.d/99-clover-init.cfg.
+O clover-init instala os pacotes necessários e grava /etc/clover-init.conf.
+Para runit, também configura init=/sbin/runit-init no GRUB por meio de
+/etc/default/grub.d/99-clover-init.cfg. Sem esse parâmetro, o GRUB inicia
+SysVinit, inclusive como recuperação para uma seleção runit.
 
-Se o runit não iniciar, escolha a entrada do GRUB sem esse parâmetro: ela
-sempre inicia o SysVinit. O systemd nunca é instalado nem exigido.
+OpenRC usa /etc/runlevels para habilitar serviços; SysVinit e runit usam os
+links de inicialização compatíveis com Devuan. O systemd não é instalado.
 
 Serviços sem systemd:
   /etc/init.d/SERVICO status
   sudo /etc/init.d/SERVICO start|stop|restart
-  sudo update-rc.d SERVICO defaults     (habilitar no boot)
-  sudo update-rc.d SERVICO remove       (desabilitar no boot)
+  sudo update-rc.d SERVICO defaults     (SysVinit/runit)
+  sudo rc-update add SERVICO default    (OpenRC)
 Ou use Sucuri > Ferramentas > Serviços.
 """),
     "internet": ("Internet e Wi-Fi", """Internet e Wi-Fi
@@ -904,7 +910,7 @@ Se a tela de login ficar com outro fundo depois de trocar o papel de parede:
   - Impressoras, Bluetooth, scanner, webcam, bateria: Hardware/Rede.
   - Jogos: Sucuri > Software > Kit de jogos (clover-gaming) e
     Steam/Lutris (Flatpak). Use: gamemoderun %command% e MANGOHUD=1.
-  - Pouca RAM: o zram já vem pronto (75% da RAM, lz4 com fallback zstd).
+  - Pouca RAM: zswap com LZ4 e swap em disco no sistema instalado; zram na sessão live.
 
 No terminal:
   /etc/init.d/zramswap status
@@ -1108,11 +1114,15 @@ UI_PT.update({
     "clover-welcome was not found.": "clover-welcome nao encontrado.",
     # zram
     "zram manager": "Gerenciador de zram",
+    "zswap mode": "Modo zswap",
+    "zswap": "zswap",
+    "Disk-backed swap": "Swap em disco",
     "State": "Estado",
     "Algorithm": "Algoritmo",
     "Percent of RAM": "Porcentagem da RAM",
     "Swap priority": "Prioridade de swap",
     "Swap": "Swap",
+    "Swap mode": "Modo de swap",
     "Swap in use": "Swap em uso",
     "Memory (RAM)": "Memoria (RAM)",
     "Compression ratio": "Taxa de compressao",
@@ -1121,6 +1131,9 @@ UI_PT.update({
     "zram swap": "Swap zram",
     "zram is not active": "zram nao esta ativo",
     "Swap compressed in RAM using the Clover SysVinit service. No systemd needed.": "Swap comprimida na RAM usando o servico SysVinit do Clover. Sem systemd.",
+    "This installed system uses zswap. The zram controls are reserved for the live session.": "Este sistema instalado usa zswap. Os controles de zram ficam reservados para a sessao live.",
+    "Installed system uses zswap with disk-backed swap. zram controls are reserved for the live session.": "O sistema instalado usa zswap com swap em disco. Os controles de zram ficam reservados para a sessao live.",
+    "The installed system uses zswap with disk-backed swap. The zram controls below are reserved for the live session.": "O sistema instalado usa zswap com swap em disco. Os controles de zram abaixo ficam reservados para a sessao live.",
     "active": "ativo",
     "inactive": "parado",
     "in use": "em uso",

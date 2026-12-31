@@ -13,6 +13,7 @@
 
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 DEFAULT_FILE=/etc/default/zramswap
+SWAP_MODE_FILE=/etc/default/clover-swap
 ZRAM_DEV=/dev/zram0
 SYS_BLOCK=/sys/block/zram0
 
@@ -25,11 +26,20 @@ PRIORITY=100
 
 log() { echo "[zramswap] $*"; }
 
+swap_mode() {
+    sed -n 's/^[[:space:]]*MODE[[:space:]]*=[[:space:]]*//p' "$SWAP_MODE_FILE" 2>/dev/null \
+        | head -n 1 | tr -d "\"'" | tr -d '[:space:]'
+}
+
 corpo() {
     "zramswap_$1"
 }
 
 start() {
+    if [ "$(swap_mode)" = zswap ]; then
+        log "zram is reserved for the live session; installed systems use zswap."
+        return 0
+    fi
     if swapon --show=NAME --noheadings 2>/dev/null | grep -qx "$ZRAM_DEV"; then
         log "zram já está ativo."
         return 0

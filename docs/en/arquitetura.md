@@ -2,6 +2,8 @@
 
 [Português](../arquitetura.md) | **English**
 
+Desktop and Summit, both with KDE, are the only maintained images. Legacy packages and scripts described below remain only where needed for compatibility and migration of existing installations.
+
 ## Repository layout
 
 ```text
@@ -10,11 +12,9 @@
 ├── org-profile/              # clover-devel organization profile source
 ├── site/                     # official website source (published to clover-devel/site)
 ├── config/
-│   ├── editions/             # desktop, summit, server, trinity, summit-trinity, openbox, summit-openbox
-│   ├── packages.list         # lean Desktop/Summit package list (no systemd, snap or PIM)
-│   ├── packages-trinity.list # Lite Trinity / Summit Lite Trinity
-│   ├── packages-openbox.list # Lite OpenBox / Summit Lite OpenBox
-│   ├── packages-server.list  # Server (no desktop, SSH, firewall, Calamares)
+│   ├── editions/             # desktop and summit ISO definitions
+│   ├── packages.list         # Desktop package list
+│   ├── packages-summit.list  # Summit package list
 │   ├── sources.list          # Devuan Excalibur + updates + security + non-free-firmware
 │   ├── excalibur-backports.list
 │   ├── apt-preferences       # backports pin 100
@@ -30,8 +30,8 @@
 
 ## Local `.deb` packages
 
-- `clover-base-config`: Clover identity (`os-release`, `lsb-release`, issue, motd), sysctl tuning, SysVinit zram service, SDDM live autologin, skeleton files, wallpapers, icons, store catalog and sysctl/security defaults.
-- `clover-desktop-release`, `clover-summit-release`, `clover-server-release` (and Lite variants): edition identity packages; they conflict with each other and reapply identity on update.
+- `clover-base-config`: Clover identity (`os-release`, `lsb-release`, issue, motd), sysctl tuning, installed-system zswap/swapfile and live-only SysVinit zram, SDDM live autologin, skeleton files, wallpapers, icons, store catalog and security defaults.
+- `clover-desktop-release` and `clover-summit-release`: the two active ISO identity packages; legacy release packages remain available only for existing-install migration compatibility.
 - `clover-edition`: edition detection and helpers shared by editions.
 - `clover-server`: server helpers and `clover-server` CLI (services, SSH, firewall, users, Samba, homelab, enterprise).
 - `clover-magic`: Sucuri (`central-clover`), `clover-doctor`, `clover-services`, `clover-help`, `clover-welcome`, `clover-install`, `clover-update`, `clover-migrate`, `clover-look`, `clover-init`, `clover-rescue`, `clover-snapshot`, `clover-backup`, `clover-hardware`, `clover-power`, `clover-thermal`, `clover-liquorix`, `clover-conky`, `clover-themes` integration, `clover-wallpaper-sync`, `clover-typography-sync`, `clover-desktop-sync`, `clover-apparmor`, `clover-firewall`, `clover-profile`, `clover-dev`, `clover-enterprise`, `clover-upgrade-27.01` and helper wrappers.
@@ -41,8 +41,8 @@
 - `clover-sound`: PipeWire equalizer and audio session helpers without systemd units.
 - `clover-themes`: theme, panel layout and wallpaper center (layouts change only the panel; no automatic changes).
 - `clover-conky`, `clover-snapshot`, `clover-liquorix`, `clover-power`, `clover-thermal`, `clover-apt-guard`, `clover-repo`, `clover-archive-keyring`: supporting tools and packages.
-- Metapackages: `clover-desktop`, `clover-extras`, `clover-gaming`, `clover-devel`, `clover-design`, `clover-multimedia`, `clover-rescue`, `clover-vscode`, `clover-vscodium`, `clover-trinity`, `clover-openbox`.
-- Release packages: Desktop/Summit/Lite variants and `clover-dotfiles`, `clover-edition`, `clover-base-config`.
+- Metapackages: `clover-desktop`, `clover-extras`, `clover-gaming`, `clover-devel`, `clover-design`, `clover-multimedia`, `clover-rescue`, `clover-vscode`, `clover-vscodium`.
+- Release packages shipped for new images: Desktop and Summit, plus shared `clover-edition` and `clover-base-config`.
 
 ## Why there is no `overlay/` copied on top
 

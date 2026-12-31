@@ -2,9 +2,9 @@
 
 **Português** | [English](en/README.md)
 
-Versão atual: **26.12.40** (Summit LTS, branch `main`, componente APT `main`). Linha alfa Desktop/Lite: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, componente APT `alfa`). Esquema `AA.MM.x`.
+Versão atual: **26.12.40** (Summit LTS, branch `main`, componente APT `main`). Linha alfa Desktop: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, componente APT `alfa`). Esquema `AA.MM.x`.
 
-Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `main`). Desktop/Lite alpha: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, APT component `alfa`). Version scheme: `YY.MM.x`.
+Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `main`). Desktop alpha: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, APT component `alfa`). Version scheme: `YY.MM.x`.
 
 ## Guias / Guides
 
@@ -14,7 +14,7 @@ Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `ma
 | Recursos / Features | [features.md](features.md) | [en/features.md](en/features.md) |
 | Perfis e edições / Profiles and editions | [clover-for-everyone.md](clover-for-everyone.md) | [en/clover-for-everyone.md](en/clover-for-everyone.md) |
 | Summit LTS | [lts.md](lts.md) | [en/lts.md](en/lts.md) |
-| Clover Server | [servidor.md](servidor.md) | [en/servidor.md](en/servidor.md) |
+| Ferramentas de servidor | [servidor.md](servidor.md) | [en/servidor.md](en/servidor.md) |
 | Versões / Versions | [versoes.md](versoes.md) | [en/versoes.md](en/versoes.md) |
 | Plano 27.01 / 27.01 roadmap | [roadmap-27.01.md](roadmap-27.01.md) | [en/roadmap-27.01.md](en/roadmap-27.01.md) |
 | Arquitetura e pacotes / Architecture and packages | [arquitetura.md](arquitetura.md) | [en/arquitetura.md](en/arquitetura.md) |
@@ -39,7 +39,7 @@ Outros recursos / Other resources:
 ```bash
 central-clover                 # Sucuri (Python + GTK 3)
 clover-look light|dark|fluent|fluent-dark|breeze|breeze-dark
-clover-init status|list|set sysvinit|runit
+clover-init status|list|set sysvinit|openrc|runit
 clover-wallpaper-sync          # papel de parede do Plasma no SDDM
 clover-migrate --check         # versão atual e estado do repositório
 clover-doctor --text

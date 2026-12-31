@@ -1,9 +1,6 @@
-# Layer 00-base-core - Devuan Excalibur + SysVinit + Clover tools
-# Shared by every Clover edition (Desktop, Summit, Lite, Server, Netinstall).
-# systemd is never included; init freedom is sysvinit (default) + runit.
+# Layer 00-base-core - Devuan Excalibur + Clover tools
+# Init backend is selected explicitly by each edition layer.
 
-sysvinit-core
-sysv-rc
 initscripts
 sysvinit-utils
 eudev
@@ -64,7 +61,6 @@ intel-microcode
 amd64-microcode
 live-boot
 live-config
-live-config-sysvinit
 live-tools
 user-setup
 fonts-dejavu-core

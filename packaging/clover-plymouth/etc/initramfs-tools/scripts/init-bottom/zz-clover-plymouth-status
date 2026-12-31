@@ -24,12 +24,14 @@ if grep -q 'init=/sbin/runit-init' /proc/cmdline 2>/dev/null; then
 elif [ -r "${rootmnt:-}/etc/clover-init.conf" ]; then
     ini="$(sed -n 's/^INIT=//p' "${rootmnt:-}/etc/clover-init.conf" 2>/dev/null | head -n 1)"
     case "$ini" in
-        sysvinit|runit) INIT="$ini" ;;
+        sysvinit|openrc|runit) INIT="$ini" ;;
     esac
 fi
 
 if [ "$INIT" = "runit" ]; then
     /usr/bin/plymouth update --status="runit: sv supervise /etc/service" >/dev/null 2>&1 || true
+elif [ "$INIT" = "openrc" ]; then
+    /usr/bin/plymouth update --status="openrc: entering default runlevel" >/dev/null 2>&1 || true
 else
     /usr/bin/plymouth update --status="sysvinit: entering rcS" >/dev/null 2>&1 || true
 fi

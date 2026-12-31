@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # Clover GNU/Linux - edition.sh
 # ---------------------------------------------------------------------------
-# Loads config/editions/<edition>.env (desktop, summit, server) and exports
+# Loads config/editions/<edition>.env (desktop or summit) and exports
 # the edition variables used by the build scripts:
-#   CLOVER_EDITION        desktop | summit | server | netinstall | trinity | summit-trinity | openbox | summit-openbox | lite | summit-lite
-#   CLOVER_EDITION_NAME   display name (Clover GNU/Linux, Clover Summit, Clover Lite Trinity, Clover Lite OpenBox...)
-#   CLOVER_EDITION_KIND   Desktop | Lite | LTS | Server
-#   CLOVER_DESKTOP_ENV    kde | trinity | openbox | none
+#   CLOVER_EDITION        desktop | summit
+#   CLOVER_EDITION_NAME   display name (Clover GNU/Linux or Clover Summit)
+#   CLOVER_EDITION_KIND   Desktop | LTS
+#   CLOVER_DESKTOP_ENV    kde
 #   CLOVER_ISO_NAME       ISO file name
 #   CLOVER_PACKAGES_LIST  absolute path to the package list
 #   CLOVER_KERNEL         backports | lts
 #   CLOVER_DESKTOP        1 or 0
 #   CLOVER_SERVER         1 or 0
 #   CLOVER_LTS            1 or 0
+#   CLOVER_INIT_DEFAULT   sysvinit | openrc | runit
 #   CLOVER_MAX_ISO_MB     maximum ISO size
 # The environment already set by the caller wins over the defaults.
 # ---------------------------------------------------------------------------
@@ -22,8 +23,8 @@ clover_load_edition() {
     local ed="${CLOVER_EDITION:-desktop}"
     local env_file
     case "$ed" in
-        desktop|summit|server|netinstall|trinity|summit-trinity|openbox|summit-openbox|lite|summit-lite) ;;
-        *) echo "ERRO: edição desconhecida: $ed (use desktop, summit, server, netinstall, trinity, summit-trinity, openbox, summit-openbox, lite ou summit-lite)." >&2; return 1 ;;
+        desktop|summit) ;;
+        *) echo "ERRO: edição desconhecida: $ed (use desktop ou summit)." >&2; return 1 ;;
     esac
     env_file="$root/config/editions/$ed.env"
     if [ ! -f "$env_file" ]; then
@@ -63,15 +64,12 @@ clover_load_edition() {
     if [ -z "${CLOVER_DESKTOP_ENV:-}" ]; then
         case "$CLOVER_EDITION" in
             desktop|summit) CLOVER_DESKTOP_ENV="kde" ;;
-            trinity|summit-trinity) CLOVER_DESKTOP_ENV="trinity" ;;
-            openbox|summit-openbox) CLOVER_DESKTOP_ENV="openbox" ;;
-            lite|summit-lite) CLOVER_DESKTOP_ENV="trinity" ;;
-            *) CLOVER_DESKTOP_ENV="none" ;;
         esac
     fi
     export CLOVER_EDITION CLOVER_EDITION_NAME CLOVER_EDITION_KIND CLOVER_ISO_NAME
     export CLOVER_DESKTOP_ENV
     export CLOVER_KERNEL CLOVER_DESKTOP CLOVER_SERVER CLOVER_LTS CLOVER_MAX_ISO_MB
+    export CLOVER_INIT_DEFAULT
     case "$CLOVER_PACKAGES_LIST" in
         /*) ;;
         *) CLOVER_PACKAGES_LIST="$root/$CLOVER_PACKAGES_LIST" ;;

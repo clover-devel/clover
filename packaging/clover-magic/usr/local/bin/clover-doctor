@@ -5,7 +5,7 @@
 # Checks:
 #   - version
 #   - typography/hinting/DPI (system and active user), Konsole profile
-#   - init system: SysVinit (runit optional), no systemd
+#   - init profile: SysVinit, OpenRC services or runit, no systemd
 #   - free disk space
 #   - APT signatures and health (no trusted=yes, Clover repo key/list/pin)
 #   - zram / swap
@@ -230,6 +230,18 @@ fi
 
 # --- 0d. Graphical session and display manager for this edition ---
 case "$DESKTOP_ENV" in
+    xfce)
+        if [ -f /usr/share/xsessions/clover-xfce.desktop ]; then
+            ok "XFCE: session clover-xfce.desktop available."
+        else
+            warn "XFCE session file missing (/usr/share/xsessions/clover-xfce.desktop) (reinstall clover-xfce)."
+        fi
+        if [ -s /etc/lightdm/lightdm.conf.d/10-clover.conf ]; then
+            ok "LightDM: pre-configured for Clover Lite XFCE."
+        else
+            warn "LightDM configuration missing (/etc/lightdm/lightdm.conf.d/10-clover.conf) (reinstall clover-xfce)."
+        fi
+        ;;
     trinity)
         if [ -f /usr/share/xsessions/clover-trinity.desktop ]; then
             ok "Trinity: session clover-trinity.desktop available."
@@ -283,18 +295,18 @@ INIT_NAME="$(cat /proc/1/comm 2>/dev/null || echo unknown)"
 case "$INIT_NAME" in
     init|sysvinit)      ok "Init: SysVinit (PID 1 = $INIT_NAME)" ;;
     runit|runit-init)   ok "Init: runit (PID 1 = $INIT_NAME)" ;;
-    systemd)            fail "PID 1 is systemd! Clover uses SysVinit (runit optional) and never requires systemd (install sysvinit-core and remove systemd)." ;;
+    systemd)            fail "PID 1 is systemd! Clover supports SysVinit, OpenRC and runit, and never requires systemd (remove systemd)." ;;
     *)                  warn "Unexpected PID 1: $INIT_NAME (run: clover-init status)" ;;
 esac
 if command -v dpkg-query >/dev/null 2>&1; then
     FREE_INIT=0
-    for pkg in sysvinit-core runit-init; do
+    for pkg in sysvinit-core openrc runit-init; do
         if dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
             FREE_INIT=1
             ok "Free init package installed: $pkg"
         fi
     done
-    [ "$FREE_INIT" -eq 1 ] || fail "No free init package installed (install sysvinit-core or runit-init)."
+    [ "$FREE_INIT" -eq 1 ] || fail "No supported init package installed (install sysvinit-core, openrc or runit-init)."
     dpkg-query -W -f='${Status}' systemd 2>/dev/null | grep -q "install ok installed" \
         && fail "Package systemd installed (remove the systemd package: sudo apt purge systemd)." \
         || ok "Package systemd absent (correct)."
@@ -379,7 +391,17 @@ fi
 
 # --- 4. zram / swap ---
 SWAP_TOTAL="$(free -m 2>/dev/null | awk '/^Swap:/ {print $2}')"
-if swapon --show=NAME --noheadings 2>/dev/null | grep -q '/dev/zram'; then
+SWAP_MODE="$(sed -n 's/^MODE=//p' /etc/default/clover-swap 2>/dev/null | head -n 1)"
+if [ "$SWAP_MODE" = zswap ]; then
+    ZSWAP_ENABLED="$(cat /sys/module/zswap/parameters/enabled 2>/dev/null || true)"
+    if [ "${SWAP_TOTAL:-0}" -gt 0 ] && { [ "$ZSWAP_ENABLED" = Y ] || [ "$ZSWAP_ENABLED" = 1 ]; }; then
+        ok "zswap active with disk-backed swap ($(free -h 2>/dev/null | awk '/^Swap:/ {print $2}') total)."
+    elif [ "${SWAP_TOTAL:-0}" -gt 0 ]; then
+        warn "Disk-backed swap is active, but zswap is not enabled (check GRUB and reboot)."
+    else
+        warn "No disk-backed swap is active for zswap (check clover-swapfile and /etc/fstab)."
+    fi
+elif swapon --show=NAME --noheadings 2>/dev/null | grep -q '/dev/zram'; then
     ok "zram active as swap ($(free -h 2>/dev/null | awk '/^Swap:/ {print $2}') total)."
 elif [ -x /etc/init.d/zramswap ]; then
     if [ "${SWAP_TOTAL:-0}" -gt 0 ]; then
@@ -541,7 +563,9 @@ else
 fi
 
 # --- 7. Essential services ---
-for svc in network-manager "$DM_SERVICE" zramswap elogind; do
+SWAP_SERVICE=zramswap
+[ "$SWAP_MODE" = zswap ] && SWAP_SERVICE=clover-swapfile
+for svc in network-manager "$DM_SERVICE" "$SWAP_SERVICE" elogind; do
     if ls /etc/rc2.d/S*"$svc" >/dev/null 2>&1; then
         ok "Service $svc enabled at boot."
     elif [ -f "/etc/init.d/$svc" ]; then
@@ -775,6 +799,12 @@ rules = [
      r"SDDM: sessoes Wayland removidas; so o X11 (kwin-x11) aparece."),
     (r"^SDDM still lists (\d+) Wayland session\(s\) \(reinstall clover-base-config\)\.$",
      r"O SDDM ainda lista \1 sessao(oes) Wayland (reinstale o clover-base-config)."),
+    (r"^XFCE: session clover-xfce\.desktop available\.$", r"XFCE: sessao clover-xfce.desktop disponivel."),
+    (r"^XFCE session file missing \(/usr/share/xsessions/clover-xfce\.desktop\) \(reinstall clover-xfce\)\.$",
+     r"Arquivo da sessao XFCE ausente (/usr/share/xsessions/clover-xfce.desktop) (reinstale o clover-xfce)."),
+    (r"^LightDM: pre-configured for Clover Lite XFCE\.$", r"LightDM: pre-configurado para o Clover Lite XFCE."),
+    (r"^LightDM configuration missing \(/etc/lightdm/lightdm\.conf\.d/10-clover\.conf\) \(reinstall clover-xfce\)\.$",
+     r"Configuracao do LightDM ausente (/etc/lightdm/lightdm.conf.d/10-clover.conf) (reinstale o clover-xfce)."),
     (r"^Trinity: session clover-trinity\.desktop available\.$", r"Trinity: sessao clover-trinity.desktop disponivel."),
     (r"^Trinity session file missing \(/usr/share/xsessions/clover-trinity\.desktop\) \(reinstall clover-trinity\)\.$",
      r"Arquivo de sessao do Trinity ausente (/usr/share/xsessions/clover-trinity.desktop) (reinstale o clover-trinity)."),
@@ -831,6 +861,11 @@ rules = [
     (r"^Clover repository pin \(priority 600\) not found \(install clover-repo\)\.$",
      r"Pin do repositorio do Clover (prioridade 600) nao encontrado (instale o clover-repo)."),
     (r"^zram active as swap \((.+) total\)\.$", r"zram ativo como swap (total de \1)."),
+    (r"^zswap active with disk-backed swap \((.+) total\)\.$", r"zswap ativo com swap em disco (total de \1)."),
+    (r"^Disk-backed swap is active, but zswap is not enabled \(check GRUB and reboot\)\.$",
+     r"Swap em disco ativo, mas zswap nao esta habilitado (confira o GRUB e reinicie)."),
+    (r"^No disk-backed swap is active for zswap \(check clover-swapfile and /etc/fstab\)\.$",
+     r"Nenhum swap em disco ativo para o zswap (confira clover-swapfile e /etc/fstab)."),
     (r"^Swap active now; zram is stopped \(RAM may be enough\)\.$", r"Swap ativo agora; o zram esta parado (a RAM pode bastar)."),
     (r"^No swap active \(zram stopped\) \(run: sudo /etc/init\.d/zramswap start\)$",
      r"Nenhum swap ativo (zram parado) (rode: sudo /etc/init.d/zramswap start)"),
@@ -934,8 +969,8 @@ rules = [
      r"tdm nao encontrado (instale tdm-trinity para o login e bloqueio do Trinity)."),
     (r"^Init: SysVinit \(PID 1 = (.+)\)$", r"Init: SysVinit (PID 1 = \1)"),
     (r"^Init: runit \(PID 1 = (.+)\)$", r"Init: runit (PID 1 = \1)"),
-    (r"^PID 1 is systemd! Clover uses SysVinit \(runit optional\) and never requires systemd \(install sysvinit-core and remove systemd\)\.$",
-     r"O PID 1 e o systemd! O Clover usa SysVinit (runit opcional) e nunca exige systemd (instale sysvinit-core e remova o systemd)."),
+    (r"^PID 1 is systemd! Clover supports SysVinit, OpenRC and runit, and never requires systemd \(remove systemd\)\.$",
+     r"O PID 1 e o systemd! O Clover suporta SysVinit, OpenRC e runit, e nunca exige systemd (remova systemd)."),
     (r"^Unexpected PID 1: (.+) \(run: clover-init status\)$", r"PID 1 inesperado: \1 (rode: clover-init status)"),
     (r"^No free init package installed \(install sysvinit-core or runit-init\)\.$",
      r"Nenhum pacote de init livre instalado (instale sysvinit-core ou runit-init)."),
@@ -995,7 +1030,7 @@ FULL="$RESUMO
 ──────────────────────────────────────────────────────────────
 $OUT
 $TIP
-Init: clover-init status | list | set sysvinit|runit"
+Init: clover-init status | list | set sysvinit|openrc|runit"
 
 if [ -n "$BUNDLE" ]; then
     BUNDLE_DIR="$(mktemp -d /tmp/clover-doctor-bundle-XXXXXX 2>/dev/null || true)"

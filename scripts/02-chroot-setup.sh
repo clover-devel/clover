@@ -7,9 +7,9 @@
 #     (extras como LibreOffice Fresh, GIMP e toolchain ficam no metapacote
 #     clover-extras do repositório APT; o ISO padrão fica em ~1 GB)
 #   - constrói e instala via dpkg os pacotes locais clover-base-config e clover-magic
-#   - confirma que o init é o SysVinit (sysvinit-core) e que não há systemd
+#   - confirma o perfil de init selecionado pela edição e que não há systemd
 #   - configura locales (apenas pt_BR.UTF-8 e en_US.UTF-8)
-#   - habilita serviços com update-rc.d (SDDM no KDE, TDM no Trinity, LightDM no OpenBox, network-manager, zramswap, live-config)
+#     - habilita serviços no runlevel do init da edição (KDE/SDDM, swap live)
 #   - limpa caches, docs, man e locales extras para reduzir a ISO
 #   - desmonta tudo ao final (inclusive em caso de erro)
 # ---------------------------------------------------------------------------
@@ -69,6 +69,38 @@ export LC_ALL=C
 
 in_chroot() {
     chroot "$CHROOT_DIR" env DEBIAN_FRONTEND=noninteractive HOME=/root "$@"
+}
+
+# Record the edition's init before local package postinst scripts configure
+# services. OpenRC is the service manager; PID 1 remains SysVinit.
+mkdir -p "$CHROOT_DIR/etc/default/grub.d"
+printf '# Clover GNU/Linux - init selecionado nesta edição\nINIT=%s\n' "$CLOVER_INIT_DEFAULT" \
+    > "$CHROOT_DIR/etc/clover-init.conf"
+if [ "$CLOVER_INIT_DEFAULT" = runit ]; then
+    cat > "$CHROOT_DIR/etc/default/grub.d/99-clover-init.cfg" <<'EOF'
+# The live image follows the edition's default init profile.
+GRUB_CMDLINE_LINUX_DEFAULT="${GRUB_CMDLINE_LINUX_DEFAULT} init=/sbin/runit-init"
+EOF
+else
+    rm -f "$CHROOT_DIR/etc/default/grub.d/99-clover-init.cfg"
+fi
+
+enable_service() {
+    local service="$1"
+    if [ "$CLOVER_INIT_DEFAULT" = openrc ]; then
+        in_chroot rc-update add "$service" default >/dev/null 2>&1 || true
+    else
+        in_chroot update-rc.d "$service" defaults >/dev/null 2>&1 || true
+    fi
+}
+
+disable_service() {
+    local service="$1"
+    if [ "$CLOVER_INIT_DEFAULT" = openrc ]; then
+        in_chroot rc-update del "$service" default >/dev/null 2>&1 || true
+    else
+        in_chroot update-rc.d -f "$service" remove >/dev/null 2>&1 || true
+    fi
 }
 
 # --- Atualiza índices do APT ---
@@ -139,7 +171,7 @@ fi
 
 # --- Pacotes locais do Clover (.deb construídos a partir de packaging/) ---
 # Nenhuma customização é copiada "na mão" para dentro do chroot: branding,
-# sysctl, zram, skel, atalhos e as ferramentas da Sucuri pertencem a
+# sysctl, zswap/swap, skel, atalhos e as ferramentas da Sucuri pertencem a
 # pacotes registrados no dpkg (clover-base-config e clover-magic).
 log "Construindo os pacotes locais do Clover (.deb) para $CLOVER_EDITION..."
 CLOVER_EDITION="$CLOVER_EDITION" CLOVER_EDITION_NAME="$CLOVER_EDITION_NAME" \
@@ -148,16 +180,14 @@ CLOVER_EDITION="$CLOVER_EDITION" CLOVER_EDITION_NAME="$CLOVER_EDITION_NAME" \
 rm -f "$CHROOT_DIR"/tmp/clover-*.deb "$CHROOT_DIR"/tmp/yogurt_*.deb
 cp "$WORK_DIR"/pkgs/clover-*.deb "$CHROOT_DIR/tmp/"
 
-# Pacotes locais por edição: o Desktop/Summit leva o desktop inteiro (Central,
-# tema, Calamares, Yogurt); o Server leva base config, edição, Calamares e os
-# helpers do clover-server, sem KDE, sem Central GTK e sem Yogurt.
+# Pacotes locais compartilhados pelas duas edições mantidas.
 LOCAL_DEBS="/tmp/clover-archive-keyring_*.deb /tmp/clover-repo_*.deb /tmp/clover-base-config_*.deb /tmp/clover-edition_*.deb /tmp/clover-calamares_*.deb"
 LOCAL_PKGS="clover-archive-keyring clover-repo clover-base-config clover-edition clover-calamares"
 # clover-core: shared library (libclover.sh + clover_core) and the unified
-# 'clover' command. Installed on every edition (Desktop, Lite, Server, Netinstall).
+# 'clover' command. Installed on all supported editions.
 LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-core_*.deb"
 LOCAL_PKGS="$LOCAL_PKGS clover-core"
-if [ "$CLOVER_DESKTOP" = "1" ] && [ "$CLOVER_EDITION" != "netinstall" ]; then
+if [ "$CLOVER_DESKTOP" = "1" ]; then
     cp "$WORK_DIR"/pkgs/yogurt_*.deb "$CHROOT_DIR/tmp/"
     LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-magic_*.deb /tmp/yogurt_*.deb /tmp/clover-conky_*.deb /tmp/clover-snapshot_*.deb /tmp/clover-power_*.deb"
     LOCAL_PKGS="$LOCAL_PKGS clover-magic yogurt clover-conky clover-snapshot clover-power"
@@ -168,45 +198,11 @@ if [ "$CLOVER_DESKTOP" = "1" ] && [ "$CLOVER_EDITION" != "netinstall" ]; then
     # clover-plymouth: Clover logo + SysVinit/runit command log on boot splash.
     LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-plymouth_*.deb"
     LOCAL_PKGS="$LOCAL_PKGS clover-plymouth"
-    case "${CLOVER_DESKTOP_ENV:-kde}" in
-        trinity)
-            LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-dotfiles_*.deb /tmp/clover-trinity_*.deb"
-            LOCAL_PKGS="$LOCAL_PKGS clover-dotfiles clover-trinity"
-            if [ "$CLOVER_EDITION" = "lite" ] || [ "$CLOVER_EDITION" = "summit-lite" ]; then
-                LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-openbox_*.deb"
-                LOCAL_PKGS="$LOCAL_PKGS clover-openbox"
-            fi
-            ;;
-        openbox)
-            LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-dotfiles_*.deb /tmp/clover-openbox_*.deb"
-            LOCAL_PKGS="$LOCAL_PKGS clover-dotfiles clover-openbox"
-            if [ "$CLOVER_EDITION" = "lite" ] || [ "$CLOVER_EDITION" = "summit-lite" ]; then
-                LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-trinity_*.deb"
-                LOCAL_PKGS="$LOCAL_PKGS clover-trinity"
-            fi
-            ;;
-        *)
-            LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-desktop_*.deb"
-            LOCAL_PKGS="$LOCAL_PKGS clover-desktop"
-            ;;
-    esac
+    LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-desktop_*.deb"
+    LOCAL_PKGS="$LOCAL_PKGS clover-desktop"
 fi
-if [ "$CLOVER_SERVER" = "1" ]; then
-    LOCAL_DEBS="$LOCAL_DEBS /tmp/clover-server_*.deb"
-    LOCAL_PKGS="$LOCAL_PKGS clover-server"
-fi
-# Release package: the tag that identifies Desktop, Summit or Server.
-case "$CLOVER_EDITION" in
-    desktop|summit|server)
-        REL_PKG="clover-${CLOVER_EDITION}-release"
-        ;;
-    trinity) REL_PKG="clover-trinity-release" ;;
-    summit-trinity) REL_PKG="clover-summit-trinity-release" ;;
-    openbox) REL_PKG="clover-openbox-release" ;;
-    summit-openbox) REL_PKG="clover-summit-openbox-release" ;;
-    lite) REL_PKG="clover-lite-release" ;;
-    summit-lite) REL_PKG="clover-summit-lite-release" ;;
-esac
+# Release package: the marker that identifies one of the two supported ISOs.
+REL_PKG="clover-${CLOVER_EDITION}-release"
 if [ -n "${REL_PKG:-}" ]; then
     LOCAL_DEBS="$LOCAL_DEBS /tmp/${REL_PKG}_*.deb"
     LOCAL_PKGS="$LOCAL_PKGS $REL_PKG"
@@ -231,92 +227,22 @@ for p in $LOCAL_PKGS; do
     in_chroot dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" \
         || die "Pacote local $p não ficou instalado corretamente."
 done
-# --- Calamares: ajustes por edicao ---
-# O seletor de pacotes (netinstall) so existe na ISO Netinstall. Nas ISOs de
-# edicao o sistema ja vem completo; o grupo padrao "Clover Desktop" tentava
-# instalar outra release por cima e quebrava por conflito de pacotes.
+# --- Calamares: the installed image already contains its selected edition ---
 CAL_SET="$CHROOT_DIR/etc/calamares/settings.conf"
 CAL_PACKAGES="$CHROOT_DIR/etc/calamares/modules/packages.conf"
-if [ "$CLOVER_EDITION" != "netinstall" ]; then
-    if [ -f "$CAL_SET" ]; then
-        sed -i '/^  - netinstall$/d' "$CAL_SET"
-    fi
-    if [ -f "$CAL_PACKAGES" ]; then
-        sed -i 's/^update_db: true$/update_db: false/' "$CAL_PACKAGES"
-    fi
-    log "Calamares: selecao de pacotes do netinstall desativada nesta edicao."
+if [ -f "$CAL_PACKAGES" ]; then
+    sed -i 's/^update_db: true$/update_db: false/' "$CAL_PACKAGES"
 fi
-case "$CLOVER_EDITION" in
-    trinity|summit-trinity|openbox|summit-openbox|lite|summit-lite)
-        # TDM/LightDM sao configurados pelo pos-instalacao; o modulo
-        # displaymanager so conhece SDDM (KDE) e nao roda nas edicoes Lite.
-        if [ -f "$CAL_SET" ]; then
-            sed -i '/^  - displaymanager$/d' "$CAL_SET"
-        fi
-        ;;
-esac
-# Live Netinstall: no release package, keep the live Netinstall identity.
-if [ "$CLOVER_EDITION" = "netinstall" ]; then
-    mkdir -p "$CHROOT_DIR/etc/clover"
-    printf 'netinstall\n' > "$CHROOT_DIR/etc/clover/edition"
-    in_chroot /usr/lib/clover/apply-release >/dev/null 2>&1 || true
-fi
-# Desktop session for the display manager of each edition in the live ISO.
-# KDE uses SDDM (plasmax11), Trinity uses TDM (tdm-trinity) and OpenBox uses
-# the pre-configured LightDM; SDDM stays untouched on the KDE editions.
+# Both maintained editions use KDE Plasma and SDDM.
 if [ "$CLOVER_DESKTOP" = "1" ]; then
-    case "${CLOVER_DESKTOP_ENV:-kde}" in
-        trinity)
-            DESKTOP_SESSION="clover-trinity.desktop"
-            TDM_CONF="$CHROOT_DIR/etc/trinity/tdm/tdmrc"
-            [ -s "$TDM_CONF" ] || die "Configuracao do TDM ausente ($TDM_CONF) no ISO Trinity."
-            [ -s "$CHROOT_DIR/usr/share/xsessions/$DESKTOP_SESSION" ] \
-                || die "Sessao $DESKTOP_SESSION ausente no ISO Trinity."
-            grep -q '^Session=/etc/trinity/tdm/Xsession$' "$TDM_CONF" \
-                || die "TDM sem Session=/etc/trinity/tdm/Xsession no ISO Trinity."
-            [ -s "$CHROOT_DIR/etc/trinity/tdm/backgroundrc" ] \
-                || die "Background do TDM ausente no ISO Trinity."
-            # Autologin somente no live; o pacote clover-trinity fica sem autologin
-            # para nao sobrescrever o sistema instalado em atualizacoes.
-            sed -i \
-                -e 's/^AutoLoginEnable=.*/AutoLoginEnable=true/' \
-                -e 's/^AutoLoginAgain=.*/AutoLoginAgain=true/' \
-                -e 's/^AutoLoginUser=.*/AutoLoginUser=clover/' \
-                "$TDM_CONF"
-            log "Trinity: TDM configurado ($TDM_CONF), sessao $DESKTOP_SESSION, autologin live clover."
-            ;;
-        openbox)
-            DESKTOP_SESSION="clover-openbox.desktop"
-            LIGHTDM_CONF="$CHROOT_DIR/etc/lightdm/lightdm.conf.d/10-clover.conf"
-            [ -s "$LIGHTDM_CONF" ] || die "Configuracao do LightDM ausente ($LIGHTDM_CONF) no ISO OpenBox."
-            [ -s "$CHROOT_DIR/usr/share/xsessions/$DESKTOP_SESSION" ] \
-                || die "Sessao $DESKTOP_SESSION ausente no ISO OpenBox."
-            log "OpenBox: LightDM configurado ($LIGHTDM_CONF), sessao $DESKTOP_SESSION."
-            ;;
-        *)
-            DESKTOP_SESSION="plasmax11.desktop"
-            if [ -f "$CHROOT_DIR/etc/sddm.conf.d/10-clover.conf" ]; then
-                sed -i "s/^Session=.*/Session=$DESKTOP_SESSION/" "$CHROOT_DIR/etc/sddm.conf.d/10-clover.conf"
-            fi
-            ;;
-    esac
-fi
-# Unified Lite editions: Trinity and OpenBox are both available offline.
-# The login screen lists both sessions; CLOVER_DESKTOP_ENV selects the default.
-if [ "$CLOVER_EDITION" = "lite" ] || [ "$CLOVER_EDITION" = "summit-lite" ]; then
-    [ -s "$CHROOT_DIR/usr/share/xsessions/clover-trinity.desktop" ] \
-        || die "Sessao clover-trinity.desktop ausente na edicao Lite unificada."
-    [ -s "$CHROOT_DIR/usr/share/xsessions/clover-openbox.desktop" ] \
-        || die "Sessao clover-openbox.desktop ausente na edicao Lite unificada."
-    mkdir -p "$CHROOT_DIR/etc/clover"
-    printf 'trinity\nopenbox\n' > "$CHROOT_DIR/etc/clover/lite-environments"
-    printf '%s\n' "${CLOVER_DESKTOP_ENV:-trinity}" > "$CHROOT_DIR/etc/clover/desktop-env"
-    chmod 0644 "$CHROOT_DIR/etc/clover/lite-environments" "$CHROOT_DIR/etc/clover/desktop-env"
-    log "Lite unificada: Trinity e OpenBox disponiveis offline (ambiente padrao: ${CLOVER_DESKTOP_ENV:-trinity}; troque no login ou use CLOVER_DESKTOP_ENV=openbox)."
+    DESKTOP_SESSION="plasmax11.desktop"
+    if [ -f "$CHROOT_DIR/etc/sddm.conf.d/10-clover.conf" ]; then
+        sed -i "s/^Session=.*/Session=$DESKTOP_SESSION/" "$CHROOT_DIR/etc/sddm.conf.d/10-clover.conf"
+    fi
 fi
 
-# Catalogo AppStream da Loja (Discover): so no Desktop/Summit (nao no Netinstall enxuto).
-if [ "$CLOVER_DESKTOP" = "1" ] && [ "$CLOVER_EDITION" != "netinstall" ]; then
+# Catalog AppStream only for editions that include KDE Discover.
+if [ "$CLOVER_DESKTOP_ENV" = kde ]; then
     log "Baixando o catalogo AppStream da Loja (Discover)..."
     in_chroot /usr/local/bin/clover-store-catalog >/dev/null 2>&1 \
         || log "AVISO: catalogo da Loja nao baixado agora (o clover-store-catalog tenta de novo depois)."
@@ -337,16 +263,30 @@ grep -q 'clover-devel.github.io/clover/debian' "$CHROOT_DIR/etc/apt/sources.list
     || die "Pinning do repositorio do Clover ausente no ISO."
 log "Repositorio do Clover pre-instalado: /etc/apt/sources.list.d/clover.list + chave + pin 600."
 
-# --- Confirma a ausência de systemd e a presença do SysVinit ---
-log "Verificando init: SysVinit presente, systemd ausente..."
+# --- Confirma a ausência de systemd e o init selecionado pela edição ---
+log "Verificando init $CLOVER_INIT_DEFAULT e ausência de systemd..."
 if in_chroot dpkg-query -W -f='${Status}\n' systemd 2>/dev/null | grep -q "install ok installed"; then
     die "O pacote systemd foi instalado! Algo puxou systemd como dependência. Abortando."
 fi
-in_chroot dpkg-query -W -f='${Status}\n' sysvinit-core 2>/dev/null | grep -q "install ok installed" \
-    || die "sysvinit-core NÃO está instalado! O Clover precisa do SysVinit."
-in_chroot dpkg-query -W -f='${Status}\n' live-config-sysvinit 2>/dev/null | grep -q "install ok installed" \
-    || die "live-config-sysvinit NÃO está instalado!"
-log "Init confirmado: $(in_chroot dpkg-query -W -f='${Package} ${Version}' sysvinit-core)"
+case "$CLOVER_INIT_DEFAULT" in
+    sysvinit)
+        INIT_PACKAGES=(sysvinit-core sysv-rc live-config-sysvinit)
+        ;;
+    openrc)
+        INIT_PACKAGES=(sysvinit-core openrc live-config-sysvinit)
+        ;;
+    runit)
+        INIT_PACKAGES=(runit-init runit sysv-rc live-config-runit)
+        ;;
+    *) die "init padrão inválido na edição: $CLOVER_INIT_DEFAULT" ;;
+esac
+for package in "${INIT_PACKAGES[@]}"; do
+    in_chroot dpkg-query -W -f='${Status}\n' "$package" 2>/dev/null | grep -q "install ok installed" \
+        || die "Pacote obrigatório do init não está instalado: $package"
+done
+for osr in "$CHROOT_DIR/etc/os-release" "$CHROOT_DIR/usr/lib/os-release"; do
+    [ -f "$osr" ] && sed -i "s/^INIT=.*/INIT=$CLOVER_INIT_DEFAULT/" "$osr"
+done
 
 # --- Locales: en_US.UTF-8 default, pt_BR.UTF-8 available (universal) ---
 log "Configuring locales (en_US.UTF-8 default, pt_BR.UTF-8 available)..."
@@ -365,56 +305,30 @@ if [ -f "$CHROOT_DIR/etc/default/keyboard" ]; then
     sed -i 's/^XKBVARIANT=.*/XKBVARIANT=""/' "$CHROOT_DIR/etc/default/keyboard" || true
 fi
 
-# --- Serviços (SysVinit: update-rc.d, sem systemctl) ---
+# --- Serviços habilitados para o init da edição ---
+# The live ISO has no persistent swap backing, so it uses zram. Calamares
+# switches the installed system to zswap with clover-swapfile.
+printf 'MODE=zram\n' > "$CHROOT_DIR/etc/default/clover-swap"
+disable_service clover-swapfile
 if [ "$CLOVER_DESKTOP" = "1" ]; then
-    case "${CLOVER_DESKTOP_ENV:-kde}" in
-        trinity) DM_SERVICE="tdm" ;;
-        openbox) DM_SERVICE="lightdm" ;;
-        *) DM_SERVICE="sddm" ;;
-    esac
-    log "Habilitando serviços do desktop com update-rc.d ($DM_SERVICE, network-manager, zramswap, live-config)..."
-    in_chroot update-rc.d network-manager defaults || true
-    in_chroot update-rc.d "$DM_SERVICE" defaults || true
+    DM_SERVICE="sddm"
+    log "Habilitando serviços do desktop para $CLOVER_INIT_DEFAULT ($DM_SERVICE, network-manager, zram live)..."
+    enable_service network-manager
+    enable_service "$DM_SERVICE"
     if [ "$DM_SERVICE" != "sddm" ]; then
-        in_chroot update-rc.d -f sddm remove >/dev/null 2>&1 || true
+        disable_service sddm
     fi
-    in_chroot update-rc.d zramswap defaults || true
-    in_chroot update-rc.d clover-bootcheck defaults || true
-    in_chroot update-rc.d clover-shutdown defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/power-profiles-daemon" ] && in_chroot update-rc.d power-profiles-daemon defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/clover-thermal" ] && in_chroot update-rc.d clover-thermal defaults || true
-    in_chroot update-rc.d live-config defaults || true
-    in_chroot update-rc.d cron defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/cups" ] && in_chroot update-rc.d cups defaults || true
-    in_chroot update-rc.d elogind defaults || true
-    in_chroot update-rc.d dbus defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/polkitd" ] && in_chroot update-rc.d polkitd defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/apparmor" ] && in_chroot update-rc.d apparmor defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/chrony" ] && in_chroot update-rc.d chrony defaults || true
-else
-    log "Habilitando serviços do servidor com update-rc.d (ssh, ufw, fail2ban, cron, live-config)..."
-    in_chroot update-rc.d network-manager defaults || true
-    in_chroot update-rc.d clover-shutdown defaults || true
-    in_chroot update-rc.d ssh defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/ufw" ] && in_chroot update-rc.d ufw defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/fail2ban" ] && in_chroot update-rc.d fail2ban defaults || true
-    in_chroot update-rc.d cron defaults || true
-    in_chroot update-rc.d rsyslog defaults || true
-    in_chroot update-rc.d zramswap defaults || true
-    in_chroot update-rc.d clover-bootcheck defaults || true
-    in_chroot update-rc.d live-config defaults || true
-    in_chroot update-rc.d elogind defaults || true
-    in_chroot update-rc.d dbus defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/polkitd" ] && in_chroot update-rc.d polkitd defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/apparmor" ] && in_chroot update-rc.d apparmor defaults || true
-    [ -x "$CHROOT_DIR/etc/init.d/chrony" ] && in_chroot update-rc.d chrony defaults || true
 fi
+for service in zramswap clover-bootcheck clover-shutdown live-config cron elogind dbus; do
+    enable_service "$service"
+done
+for service in power-profiles-daemon clover-thermal cups polkitd apparmor chrony; do
+    [ -x "$CHROOT_DIR/etc/init.d/$service" ] && enable_service "$service"
+done
 # No sistema live, o network-manager cuida da rede; o ifupdown não é necessário.
-in_chroot update-rc.d -f networking remove 2>/dev/null || true
+disable_service networking
 
-# --- Init padrão: SysVinit (o clover-init permite escolher runit depois) ---
-printf '# Clover GNU/Linux - init selecionado nesta ISO/sistema\nINIT=sysvinit\n' \
-    > "$CHROOT_DIR/etc/clover-init.conf"
+in_chroot update-grub
 
 # --- Remover qualquer resquício de telemetria / pacotes proibidos ---
 log "Garantindo ausência de snap/flatpak pré-instalados..."

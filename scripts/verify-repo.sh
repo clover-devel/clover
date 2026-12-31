@@ -1472,58 +1472,44 @@ python3 packaging/clover-magic/usr/local/bin/clover-services --dry-run >"$TMP/sv
     && grep -q 'update-rc.d SERVICE defaults' "$TMP/svcdry" \
     && ok "clover-services --dry-run lists service commands" || fail "clover-services --dry-run failed"
 
-INIT_RUNIT="$(bash packaging/clover-magic/usr/local/bin/clover-init set runit --dry-run 2>/dev/null || true)"
-INIT_SYSV="$(bash packaging/clover-magic/usr/local/bin/clover-init set sysvinit --dry-run 2>/dev/null || true)"
-if bash packaging/clover-magic/usr/local/bin/clover-init status >"$TMP/initst" 2>&1 \
-    && grep -q 'Init freedom' "$TMP/initst" \
+INIT_RUNIT="$(CLOVER_LANG=en bash packaging/clover-magic/usr/local/bin/clover-init set runit --dry-run 2>/dev/null || true)"
+INIT_SYSV="$(CLOVER_LANG=en bash packaging/clover-magic/usr/local/bin/clover-init set sysvinit --dry-run 2>/dev/null || true)"
+if CLOVER_LANG=en bash packaging/clover-magic/usr/local/bin/clover-init status >"$TMP/initst" 2>&1 \
+    && grep -q 'Init profiles:' "$TMP/initst" \
     && printf '%s\n' "$INIT_RUNIT" | grep -q 'runit-init' \
-    && printf '%s\n' "$INIT_SYSV" | grep -q 'sysvinit-core'; then
+    && printf '%s\n' "$INIT_RUNIT" | grep -q 'mkdir -p /etc/service' \
+    && printf '%s\n' "$INIT_SYSV" | grep -q 'remove /etc/default/grub.d/99-clover-init.cfg' \
+    && grep -q 'restore_service_state "\$TARGET"' packaging/clover-magic/usr/local/bin/clover-init; then
     ok "clover-init: status and init choice (sysvinit default, runit optional) dry-run"
 else
     fail "clover-init missing or without init choice support"
 fi
 
-# --- Editions: Desktop, Summit (LTS) and Server, each with its own ISO ---
-if grep -q 'INIT=sysvinit' scripts/02-chroot-setup.sh \
-    && ! grep -rqi 'openrc' scripts/build.sh scripts/edition.sh scripts/02-chroot-setup.sh scripts/03-build-iso.sh scripts/smoke-iso.sh Makefile .github/workflows; then
-    ok "build: SysVinit only (no OpenRC), based on Devuan stable in every edition"
-else
-    fail "build scripts still mix OpenRC or miss INIT=sysvinit"
-fi
+# --- Supported ISO editions: Desktop and Summit ---
 EDITION_OK=1
-for ed in desktop summit server trinity summit-trinity openbox summit-openbox; do
-    f="config/editions/$ed.env"
-    [ -s "$f" ] || { EDITION_OK=0; fail "edition file missing: $f"; }
+[ "$(find config/editions -maxdepth 1 -type f -name '*.env' | wc -l)" -eq 2 ] || EDITION_OK=0
+for ed in desktop summit; do
+    [ -s "config/editions/$ed.env" ] || { EDITION_OK=0; fail "edition file missing: $ed"; }
 done
-grep -q '^CLOVER_EDITION_NAME=.*Clover Summit' config/editions/summit.env \
+grep -q 'clover-amd64.iso' config/editions/desktop.env \
+    && grep -q '^CLOVER_INIT_DEFAULT=.*sysvinit' config/editions/desktop.env \
+    && grep -q '^CLOVER_KERNEL=.*backports' config/editions/desktop.env \
     && grep -q 'clover-summit-amd64.iso' config/editions/summit.env \
+    && grep -q '^CLOVER_INIT_DEFAULT=.*openrc' config/editions/summit.env \
     && grep -q '^CLOVER_KERNEL=.*lts' config/editions/summit.env \
-    && grep -q '^CLOVER_EDITION_NAME=.*Servermaster' config/editions/server.env \
-    && grep -q 'clover-server-amd64.iso' config/editions/server.env \
-    && grep -q 'config/packages-server.list' config/editions/server.env \
-    && grep -q '^CLOVER_SERVER=.*1' config/editions/server.env \
-    && grep -q '^CLOVER_DESKTOP=.*0' config/editions/server.env \
-    && grep -q 'clover-amd64.iso' config/editions/desktop.env \
-    && grep -q '^CLOVER_EDITION_NAME=.*Clover Lite Trinity' config/editions/trinity.env \
-    && grep -q 'clover-lite-trinity-amd64.iso' config/editions/trinity.env \
-    && grep -q 'config/packages-trinity.list' config/editions/trinity.env \
-    && grep -q '^CLOVER_DESKTOP_ENV=.*trinity' config/editions/trinity.env \
-    && grep -q '^CLOVER_EDITION_NAME=.*Clover Summit Lite Trinity' config/editions/summit-trinity.env \
-    && grep -q 'clover-summit-lite-trinity-amd64.iso' config/editions/summit-trinity.env \
-    && grep -q 'config/packages-trinity.list' config/editions/summit-trinity.env \
-    && grep -q '^CLOVER_KERNEL=.*lts' config/editions/summit-trinity.env \
-    && grep -q '^CLOVER_DESKTOP_ENV=.*trinity' config/editions/summit-trinity.env \
-    && grep -q '^CLOVER_EDITION_NAME=.*Clover Lite OpenBox' config/editions/openbox.env \
-    && grep -q 'clover-lite-openbox-amd64.iso' config/editions/openbox.env \
-    && grep -q 'config/packages-openbox.list' config/editions/openbox.env \
-    && grep -q '^CLOVER_DESKTOP_ENV=.*openbox' config/editions/openbox.env \
-    && grep -q '^CLOVER_EDITION_NAME=.*Clover Summit Lite OpenBox' config/editions/summit-openbox.env \
-    && grep -q 'clover-summit-lite-openbox-amd64.iso' config/editions/summit-openbox.env \
-    && grep -q 'config/packages-openbox.list' config/editions/summit-openbox.env \
-    && grep -q '^CLOVER_KERNEL=.*lts' config/editions/summit-openbox.env \
-    && grep -q '^CLOVER_DESKTOP_ENV=.*openbox' config/editions/summit-openbox.env \
-    || { EDITION_OK=0; fail "edition names/ISOs/kernels wrong (Desktop, Summit, Server, Clover Lite Trinity/OpenBox)"; }
-[ "$EDITION_OK" -eq 1 ] && ok "editions: Clover GNU/Linux (Desktop), Clover Summit, Clover Server and Clover Lite Trinity/OpenBox (backports and Summit LTS) with separate ISO names"
+    && grep -q '10-init-openrc' config/editions/summit.env \
+    && grep -q '20-de-plasma6' config/editions/desktop.env \
+    && grep -q '20-de-plasma6' config/editions/summit.env \
+    || { EDITION_OK=0; fail "Desktop/Summit edition identity, kernel, init or KDE layers are incorrect"; }
+if CLOVER_EDITION=desktop bash -c '. scripts/edition.sh; clover_load_edition "$PWD"' >/dev/null 2>&1 \
+    && CLOVER_EDITION=summit bash -c '. scripts/edition.sh; clover_load_edition "$PWD"' >/dev/null 2>&1 \
+    && ! CLOVER_EDITION=server bash -c '. scripts/edition.sh; clover_load_edition "$PWD"' >/dev/null 2>&1; then
+    ok "edition loader accepts Desktop/Summit only"
+else
+    EDITION_OK=0
+    fail "edition loader accepts a retired edition or rejects a maintained one"
+fi
+[ "$EDITION_OK" -eq 1 ] && ok "ISO matrix contains only Desktop and Summit (Devuan Excalibur, KDE/SDDM)" || true
 if grep -q 'clover_load_edition' scripts/build.sh \
     && grep -q 'clover_load_edition' scripts/01-debootstrap.sh \
     && grep -q 'clover_load_edition' scripts/02-chroot-setup.sh \
@@ -1531,218 +1517,37 @@ if grep -q 'clover_load_edition' scripts/build.sh \
     && [ -x scripts/edition.sh ] \
     && grep -q 'MANIFEST_NAME="packages.manifest"' scripts/03-build-iso.sh \
     && grep -q 'POLICY_NAME="backports.policy"' scripts/03-build-iso.sh; then
-    ok "build scripts load the edition (separate packages, kernel policy, ISO name, manifest and backports.policy)"
+    ok "build scripts load edition settings and generate manifest/policy artifacts"
 else
-    fail "build scripts do not load the edition or miss names/artifacts"
+    fail "build scripts do not load edition settings or miss artifacts"
 fi
-if grep -q 'clover-amd64.iso' scripts/smoke-iso.sh && ! grep -qi 'openrc' scripts/smoke-iso.sh; then
-    ok "smoke-iso.sh: boots an ISO and expects PID1=init (SysVinit)"
+if grep -q '^build:' Makefile && grep -q '^build-summit:' Makefile \
+    && grep -q '^build-all: build-summit build$' Makefile \
+    && ! grep -qE '^build-(server|netinstall|trinity|summit-trinity|openbox|summit-openbox|lite)' Makefile; then
+    ok "Makefile exposes only Desktop, Summit and build-all ISO targets"
 else
-    fail "smoke-iso.sh not aligned with SysVinit"
-fi
-if grep -q '^build:' Makefile && grep -q '^build-summit:' Makefile && grep -q '^build-server:' Makefile \
-    && grep -q '^build-trinity:' Makefile && grep -q '^build-summit-trinity:' Makefile \
-    && grep -q '^build-openbox:' Makefile && grep -q '^build-summit-openbox:' Makefile \
-    && grep -q 'clover-summit-amd64.iso' Makefile && grep -q 'clover-server-amd64.iso' Makefile \
-    && grep -q 'clover-amd64.iso' Makefile && grep -q 'clover-lite-trinity-amd64.iso' Makefile \
-    && grep -q 'clover-summit-lite-trinity-amd64.iso' Makefile && grep -q 'clover-lite-openbox-amd64.iso' Makefile \
-    && grep -q 'clover-summit-lite-openbox-amd64.iso' Makefile; then
-    ok "Makefile: separate build targets for Desktop, Summit, Server, Clover Lite Trinity/OpenBox and Summit Lite Trinity/OpenBox"
-else
-    fail "Makefile misses separate edition build targets"
+    fail "Makefile exposes retired edition targets or misses a maintained target"
 fi
 if grep -q 'scripts/build.sh' .github/workflows/build-iso.yml \
     && grep -q 'clover-amd64.iso' .github/workflows/build-iso.yml \
     && grep -q 'CLOVER_EDITION: summit' .github/workflows/build-iso-summit.yml \
     && grep -q 'clover-summit-amd64.iso' .github/workflows/build-iso-summit.yml \
-    && grep -q 'CLOVER_EDITION: server' .github/workflows/build-iso-server.yml \
-    && grep -q 'clover-server-amd64.iso' .github/workflows/build-iso-server.yml \
-    && grep -q 'CLOVER_EDITION: trinity' .github/workflows/build-iso-trinity.yml \
-    && grep -q 'clover-lite-trinity-amd64.iso' .github/workflows/build-iso-trinity.yml \
-    && grep -q 'CLOVER_EDITION: summit-trinity' .github/workflows/build-iso-summit-trinity.yml \
-    && grep -q 'clover-summit-lite-trinity-amd64.iso' .github/workflows/build-iso-summit-trinity.yml \
-    && grep -q 'CLOVER_EDITION: openbox' .github/workflows/build-iso-openbox.yml \
-    && grep -q 'clover-lite-openbox-amd64.iso' .github/workflows/build-iso-openbox.yml \
-    && grep -q 'CLOVER_EDITION: summit-openbox' .github/workflows/build-iso-summit-openbox.yml \
-    && grep -q 'clover-summit-lite-openbox-amd64.iso' .github/workflows/build-iso-summit-openbox.yml \
-    && ! grep -qE 'openrc|for init in' .github/workflows/build-iso.yml; then
-    ok "CI: separate build-iso workflows for Desktop, Summit (LTS), Server, Clover Lite Trinity/OpenBox and Summit Lite Trinity/OpenBox"
+    && [ "$(find .github/workflows -maxdepth 1 -name 'build-iso*.yml' | wc -l)" -eq 2 ]; then
+    ok "CI builds exactly the Desktop and Summit ISO workflows"
 else
-    fail "CI workflows not aligned with the edition ISOs"
+    fail "CI workflows are not limited to Desktop and Summit"
 fi
-# --- Clover Lite: Trinity Desktop and OpenBox + Polybar editions ---
-LITE_OK=1
-[ -s config/packages-trinity.list ] || LITE_OK=0
-[ -s config/packages-openbox.list ] || LITE_OK=0
-for need in tdebase-trinity tdeutils-trinity tdegraphics-trinity tdemultimedia-trinity tdeartwork-trinity tde-i18n-ptbr-trinity tdm-trinity picom conky-all breeze-gtk-theme xsettingsd; do
-    grep -qx "$need" config/packages-trinity.list 2>/dev/null || LITE_OK=0
-done
-for need in openbox obconf polybar fonts-font-awesome rofi dunst picom conky-all pcmanfm lxterminal feh scrot lxappearance lxpolkit lightdm lightdm-gtk-greeter breeze-gtk-theme xsettingsd; do
-    grep -qx "$need" config/packages-openbox.list 2>/dev/null || LITE_OK=0
-done
-for bad in plasma-desktop kde-plasma-desktop plasma-workspace kwin-x11 dolphin kate sddm sddm-theme-breeze konsole kdialog; do
-    grep -qx "$bad" config/packages-trinity.list 2>/dev/null && LITE_OK=0
-    grep -qx "$bad" config/packages-openbox.list 2>/dev/null && LITE_OK=0
-done
-grep -qx 'sddm' config/packages.list 2>/dev/null || LITE_OK=0
-for p in clover-dotfiles clover-trinity clover-openbox; do
-    [ -s "packaging/$p/DEBIAN/control" ] || LITE_OK=0
-done
-for f in packaging/clover-trinity/usr/share/xsessions/clover-trinity.desktop \
-         packaging/clover-openbox/usr/share/xsessions/clover-openbox.desktop \
-         packaging/clover-trinity/usr/local/bin/clover-trinity-session \
-         packaging/clover-openbox/usr/local/bin/clover-openbox-session \
-         packaging/clover-openbox/usr/local/bin/clover-polybar-start \
-         packaging/clover-openbox/usr/local/bin/clover-polybar-net \
-         packaging/clover-openbox/usr/local/bin/clover-polybar-battery \
-         packaging/clover-openbox/usr/local/bin/clover-polybar-temp \
-         packaging/clover-openbox/usr/local/bin/clover-polybar-disk \
-         packaging/clover-openbox/usr/local/bin/clover-polybar-power \
-         packaging/clover-trinity/usr/share/pixmaps/trinity-clover-logo.png \
-         packaging/clover-trinity/usr/share/backgrounds/clover-breath/clover-wave.jpg \
-         packaging/clover-trinity/usr/share/keyrings/trinity-archive-keyring.gpg \
-         packaging/clover-trinity/opt/trinity/share/apps/tdedisplay/color-schemes/CloverBreath.kcsrc \
-         packaging/clover-trinity/opt/trinity/share/apps/tdedisplay/color-schemes/CloverBreathDark.kcsrc \
-         packaging/clover-trinity/opt/trinity/share/apps/tdedisplay/color-schemes/Breeze.kcsrc \
-         packaging/clover-trinity/opt/trinity/share/apps/tdedisplay/color-schemes/BreezeDark.kcsrc \
-         packaging/clover-trinity/opt/trinity/share/apps/tdeui/pics/abouttde.png \
-         packaging/clover-openbox/usr/share/themes/CloverBreath/openbox-3/themerc \
-         packaging/clover-openbox/usr/share/themes/CloverBreathDark/openbox-3/themerc \
-         packaging/clover-openbox/usr/share/themes/Breeze/openbox-3/themerc \
-         packaging/clover-openbox/usr/share/themes/BreezeDark/openbox-3/themerc \
-         packaging/clover-openbox/etc/skel/.config/openbox/rc.xml \
-         packaging/clover-openbox/etc/skel/.config/openbox/menu.xml \
-         packaging/clover-openbox/etc/skel/.config/openbox/autostart \
-         packaging/clover-openbox/etc/skel/.config/polybar/config.ini \
-         packaging/clover-openbox/etc/skel/.config/rofi/config.rasi \
-         packaging/clover-openbox/etc/skel/.config/rofi/clover-light.rasi \
-         packaging/clover-openbox/etc/skel/.config/rofi/clover-dark.rasi \
-         packaging/clover-openbox/etc/skel/.config/rofi/breeze.rasi \
-         packaging/clover-openbox/etc/skel/.config/rofi/breeze-dark.rasi \
-         packaging/clover-openbox/etc/skel/.config/dunst/dunstrc \
-         packaging/clover-trinity/etc/trinity/tdm/tdmrc \
-         packaging/clover-trinity/etc/trinity/tdm/backgroundrc \
-         packaging/clover-trinity/etc/skel/.dmrc \
-         packaging/clover-openbox/etc/lightdm/lightdm.conf.d/10-clover.conf \
-         packaging/clover-openbox/etc/lightdm/lightdm-gtk-greeter.conf.d/10-clover.conf; do
-    [ -s "$f" ] || LITE_OK=0
-done
-grep -q 'clover-dotfiles' scripts/02-chroot-setup.sh \
-    && grep -q 'clover-trinity' scripts/02-chroot-setup.sh \
-    && grep -q 'clover-openbox' scripts/02-chroot-setup.sh \
-    && grep -q 'trinity|summit-trinity' packaging/clover-edition/usr/lib/clover/apply-release \
-    && grep -q 'openbox|summit-openbox' packaging/clover-edition/usr/lib/clover/apply-release \
-    && grep -q 'clover-trinity.desktop' scripts/02-chroot-setup.sh \
-    && grep -q 'clover-openbox.desktop' scripts/02-chroot-setup.sh \
-    && grep -q 'trinity.list' scripts/01-debootstrap.sh \
-    && grep -q 'trinity-archive-keyring.gpg' scripts/01-debootstrap.sh \
-    && grep -q 'CustomKMenuIcon=/usr/share/pixmaps/trinity-clover-logo.png' packaging/clover-trinity/etc/skel/.trinity/share/config/kickerrc \
-    && grep -q 'Wallpaper=/usr/share/backgrounds/clover-breath/clover-wave.jpg' packaging/clover-trinity/etc/skel/.trinity/share/config/kdesktoprc \
-    && grep -q 'ColorScheme=CloverBreath' packaging/clover-trinity/etc/skel/.trinity/share/config/kdeglobals \
-    && grep -q '^selectBackground=53,191,164$' packaging/clover-trinity/opt/trinity/share/apps/tdedisplay/color-schemes/CloverBreath.kcsrc \
-    && grep -q '^selectBackground=0,110,98$' packaging/clover-trinity/opt/trinity/share/apps/tdedisplay/color-schemes/CloverBreathDark.kcsrc \
-    && grep -q '16x16/apps/kmenu.png' packaging/clover-trinity/DEBIAN/preinst \
-    && grep -q 'abouttde.png' packaging/clover-trinity/DEBIAN/preinst \
-    && grep -q 'CloverBreath' packaging/clover-trinity/etc/skel/.trinity/share/config/kdeglobals \
-    && grep -q '^forceFontDPI=96$' packaging/clover-trinity/etc/skel/.trinity/share/config/kdeglobals \
-    && grep -q '^PluginLib=twin3_plastik$' packaging/clover-trinity/etc/skel/.trinity/share/config/twinrc \
-    && [ "$(readlink packaging/clover-trinity/opt/trinity/share/icons/breeze 2>/dev/null)" = "/usr/share/icons/breeze" ] \
-    && [ "$(readlink packaging/clover-trinity/opt/trinity/share/icons/breeze-dark 2>/dev/null)" = "/usr/share/icons/breeze-dark" ] \
-    && grep -q 'xsettingsd' packaging/clover-trinity/usr/local/bin/clover-trinity-session \
-    && grep -q 'xsettingsd' packaging/clover-openbox/usr/local/bin/clover-openbox-session \
-    && grep -q 'clover_theme.py sync-xsettings' packaging/clover-trinity/usr/local/bin/clover-trinity-session \
-    && grep -q 'clover_theme.py sync-xsettings' packaging/clover-openbox/usr/local/bin/clover-openbox-session \
-    && grep -q 'name>CloverFluent<' packaging/clover-openbox/etc/skel/.config/openbox/rc.xml \
-    && grep -q 'clover-polybar-start' packaging/clover-openbox/etc/skel/.config/openbox/autostart \
-    && grep -q 'clover-picom-start' packaging/clover-openbox/etc/skel/.config/openbox/autostart \
-    && grep -q 'clover-conky-start' packaging/clover-openbox/etc/skel/.config/openbox/autostart \
-    && grep -q 'clover-coast-of-emerald.jpg' packaging/clover-openbox/etc/skel/.config/openbox/autostart \
-    && grep -q '35bfa4' packaging/clover-openbox/etc/skel/.config/polybar/config.ini \
-    && grep -q '^radius = 10$' packaging/clover-openbox/etc/skel/.config/polybar/config.ini \
-    && grep -q '^modules-left = launcher xworkspaces$' packaging/clover-openbox/etc/skel/.config/polybar/config.ini \
-    && grep -q '^modules-center = xwindow$' packaging/clover-openbox/etc/skel/.config/polybar/config.ini \
-    && grep -q '^modules-right = network cpu memory temperature disk pulseaudio battery date power$' packaging/clover-openbox/etc/skel/.config/polybar/config.ini \
-    && grep -q 'FontAwesome' packaging/clover-openbox/etc/skel/.config/polybar/config.ini \
-    && grep -q '\[module/temperature\]' packaging/clover-openbox/etc/skel/.config/polybar/config.ini \
-    && grep -q '\[module/power\]' packaging/clover-openbox/etc/skel/.config/polybar/config.ini \
-    && grep -q 'clover-polybar-power' packaging/clover-openbox/etc/skel/.config/polybar/config.ini \
-    && grep -q 'fonts-font-awesome' packaging/clover-openbox/DEBIAN/control \
-    && grep -q 'theme: "~/.config/rofi/clover-light.rasi"' packaging/clover-openbox/etc/skel/.config/rofi/config.rasi \
-    && grep -q 'modi: "drun,run,window"' packaging/clover-openbox/etc/skel/.config/rofi/config.rasi \
-    && grep -q 'frame_color = "#35bfa4"' packaging/clover-openbox/etc/skel/.config/dunst/dunstrc \
-    && grep -q 'W-space' packaging/clover-openbox/etc/skel/.config/openbox/rc.xml \
-    && grep -q 'rofi -show drun' packaging/clover-openbox/etc/skel/.config/openbox/menu.xml \
-    && grep -q 'dm-tool lock' packaging/clover-openbox/etc/skel/.config/openbox/menu.xml \
-    && grep -q 'clover-desktop-sync' packaging/clover-openbox/etc/skel/.config/openbox/autostart \
-    && grep -q 'clover-audio-session' packaging/clover-openbox/etc/skel/.config/openbox/autostart \
-    && grep -q '/clover/wallpaper' packaging/clover-openbox/etc/skel/.config/openbox/autostart \
-    && grep -q 'clover-themes wallpaper set clover-foxy' packaging/clover-openbox/etc/skel/.config/openbox/menu.xml \
-    && grep -q 'clover-themes' packaging/clover-openbox/etc/skel/.config/openbox/menu.xml \
-    && grep -q 'OnlyShowIn=Trinity;TDE;openbox;OPENBOX;' packaging/clover-dotfiles/etc/xdg/autostart/clover-picom.desktop \
-    && grep -q 'OnlyShowIn=Trinity;TDE;openbox;OPENBOX;' packaging/clover-dotfiles/etc/xdg/autostart/clover-conky.desktop \
-    && grep -q '^AutoLoginEnable=false$' packaging/clover-trinity/etc/trinity/tdm/tdmrc \
-    && grep -q '^Session=/etc/trinity/tdm/Xsession$' packaging/clover-trinity/etc/trinity/tdm/tdmrc \
-    && grep -q '^UserList=true$' packaging/clover-trinity/etc/trinity/tdm/tdmrc \
-    && grep -q '^UserCompletion=true$' packaging/clover-trinity/etc/trinity/tdm/tdmrc \
-    && grep -q '^UseBackground=true$' packaging/clover-trinity/etc/trinity/tdm/tdmrc \
-    && grep -q '^BackgroundCfg=/etc/trinity/tdm/backgroundrc$' packaging/clover-trinity/etc/trinity/tdm/tdmrc \
-    && grep -q '^Wallpaper=/usr/share/backgrounds/clover-breath/clover-wave.jpg$' packaging/clover-trinity/etc/trinity/tdm/backgroundrc \
-    && grep -q '^WallpaperMode=Scaled$' packaging/clover-trinity/etc/trinity/tdm/backgroundrc \
-    && grep -q '^/etc/trinity/tdm/backgroundrc$' packaging/clover-trinity/DEBIAN/conffiles \
-    && grep -q "AutoLoginUser=clover" scripts/02-chroot-setup.sh \
-    && grep -q "AutoLoginEnable=true" scripts/02-chroot-setup.sh \
-    && grep -q '^Session=clover-trinity$' packaging/clover-trinity/etc/skel/.dmrc \
-    && grep -q '^user-session=clover-openbox$' packaging/clover-openbox/etc/lightdm/lightdm.conf.d/10-clover.conf \
-    && grep -q '^autologin-session=clover-openbox$' packaging/clover-openbox/etc/lightdm/lightdm.conf.d/10-clover.conf \
-    && grep -q '^autologin-user=clover$' packaging/clover-openbox/etc/lightdm/lightdm.conf.d/10-clover.conf \
-    && grep -q '^background=/usr/share/backgrounds/clover/clover-coast-of-emerald.jpg$' packaging/clover-openbox/etc/lightdm/lightdm-gtk-greeter.conf.d/10-clover.conf \
-    && grep -q '/etc/trinity/tdm/tdmrc' packaging/clover-trinity/DEBIAN/preinst \
-    && grep -q '/etc/trinity/tdm/tdmrc' packaging/clover-trinity/DEBIAN/postrm \
-    && grep -q 'tdm-trinity' packaging/clover-trinity/DEBIAN/control \
-    && grep -q 'lightdm-gtk-greeter' packaging/clover-openbox/DEBIAN/control \
-    && grep -q 'tdm' scripts/02-chroot-setup.sh \
-    && grep -q 'lightdm' scripts/02-chroot-setup.sh \
-    && grep -q 'DM_SERVICE="tdm"' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
-    && grep -q 'DM_SERVICE="lightdm"' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
-    && grep -q 'AutoLoginEnable=false' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
-    && grep -q 'AutoLoginEnable=true' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
-    && grep -q 'AUTOLOGIN_USER' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
-    && grep -q 'autologin-user=$AUTOLOGIN_USER' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
-    && grep -q 'user-session=clover-openbox' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
-    && grep -q 'DESKTOP_ENV' packaging/clover-magic/usr/local/bin/clover-install \
-    && grep -q 'DM_SERVICE' packaging/clover-magic/usr/local/bin/clover-doctor \
-    || LITE_OK=0
-[ "$LITE_OK" -eq 1 ] && ok "Clover Lite: Trinity (TDM) and OpenBox (pre-configured LightDM) use their own display managers without Plasma/SDDM; package lists, sessions, login screens, release wiring, Clover Breath themes, trinity-clover-logo menus, clover-wave and Polybar/Rofi/Dunst configs" \
-    || fail "Clover Lite Trinity/OpenBox editions incomplete"
-OPENBOX_WM_OK=1
-for _t in CloverBreath CloverBreathDark Breeze BreezeDark; do
-    for _b in close max max_toggled iconify desk shade hide; do
-        [ -s "packaging/clover-openbox/usr/share/themes/$_t/openbox-3/$_b.xbm" ] || OPENBOX_WM_OK=0
-    done
-done
-if [ "$OPENBOX_WM_OK" -eq 1 ] \
-    && grep -q '^fading = false;$' packaging/clover-dotfiles/etc/skel/.config/picom/picom.conf \
-    && grep -q '^inactive-opacity = 1.0;$' packaging/clover-dotfiles/etc/skel/.config/picom/picom.conf \
-    && grep -q '^detect-rounded-corners = false;$' packaging/clover-dotfiles/etc/skel/.config/picom/picom.conf \
-    && cmp -s packaging/clover-dotfiles/etc/skel/.config/picom/picom.conf packaging/clover-dotfiles/usr/share/clover/dotfiles/picom.conf \
-    && grep -q 'SUPER+Q' packaging/clover-magic/usr/local/bin/clover-help \
-    && grep -q 'SUPER+Q' packaging/clover-magic/usr/local/bin/clover_i18n.py; then
-    ok "OpenBox: titlebar button bitmaps for all themes (close/max/iconify/desk/shade/hide), opaque Picom without fading/rounded corners, SUPER+Q close hint"
+if bash scripts/compose-edition.sh --check-all >/dev/null 2>&1; then
+    ok "generated package lists match Desktop and Summit layers"
 else
-    fail "OpenBox close buttons, Picom opacity or SUPER+Q hint missing"
+    fail "generated package lists do not match the maintained editions"
 fi
 
-# --- Clover Server (Server): no DE, SSH, admin helpers ---
-for bad in plasma-desktop sddm kde-plasma-desktop plasma-workspace; do
-    if grep -qx "$bad" config/packages-server.list; then fail "server package list contains desktop package: $bad"; fi
-done
-for need in openssh-server ufw fail2ban calamares calamares openssh-client; do
-    grep -qx "$need" config/packages-server.list || fail "server package list missing $need"
-done
+# --- Shared server administration helpers (not a separate ISO edition) ---
 grep -q '^Package: clover-server$' packaging/clover-server/DEBIAN/control && [ -x packaging/clover-server/usr/local/bin/clover-server ] \
     && [ -x packaging/clover-server/usr/local/bin/clover-server-install ] \
-    && ok "Clover Server package: CLI helpers and Calamares installer launcher" \
-    || fail "Clover Server package incomplete"
+    && ok "server administration helpers remain available as optional packages" \
+    || fail "server administration helper package incomplete"
 if python3 packaging/clover-server/usr/local/bin/clover-server --dry-run status >/dev/null 2>&1 \
     && python3 packaging/clover-server/usr/local/bin/clover-server --dry-run homelab list 2>/dev/null | grep -q '^  files' \
     && python3 packaging/clover-server/usr/local/bin/clover-server --dry-run ssh enable 2>/dev/null | grep -q 'update-rc.d ssh defaults' \
@@ -1751,7 +1556,7 @@ if python3 packaging/clover-server/usr/local/bin/clover-server --dry-run status 
     && python3 packaging/clover-server/usr/local/bin/clover-server --dry-run service list 2>/dev/null | head -1 | grep -q . \
     && ! grep -qE 'systemctl[[:space:]]+(enable|start|stop|restart|disable|status|mask)' packaging/clover-server/usr/local/bin/clover-server \
     && ! grep -qE 'snap (install|remove|refresh)' packaging/clover-server/usr/local/bin/clover-server; then
-    ok "clover-server: dry-run for status, homelab, ssh, firewall, enterprise harden and service (SysVinit only)"
+    ok "server helpers: dry-run for status, homelab, ssh, firewall, enterprise harden and service"
 else
     fail "clover-server dry-run checks failed"
 fi
@@ -1778,50 +1583,19 @@ else
     fail "Clover For Everyone profiles/actions/docs incomplete"
 fi
 REL_OK=1
-for ed in desktop summit server trinity summit-trinity openbox summit-openbox; do
+for ed in desktop summit; do
     rel="packaging/clover-${ed}-release"
     [ -s "$rel/DEBIAN/control" ] || REL_OK=0
     [ -s "$rel/usr/lib/clover/releases/$ed" ] || REL_OK=0
     grep -q "^Package: clover-${ed}-release$" "$rel/DEBIAN/control" 2>/dev/null || REL_OK=0
-    grep -q "^Version: 27.01.9~alfa$" "$rel/DEBIAN/control" 2>/dev/null || REL_OK=0
     [ -x "$rel/DEBIAN/postinst" ] || REL_OK=0
 done
-grep -q 'Conflicts:.*clover-trinity-release' packaging/clover-desktop-release/DEBIAN/control \
-    && grep -q 'Conflicts:.*clover-openbox-release' packaging/clover-desktop-release/DEBIAN/control \
-    && grep -q 'Conflicts:.*clover-summit-openbox-release' packaging/clover-summit-release/DEBIAN/control \
-    && grep -q 'Conflicts:.*clover-summit-trinity-release' packaging/clover-server-release/DEBIAN/control \
-    && grep -q 'Conflicts:.*clover-openbox-release' packaging/clover-trinity-release/DEBIAN/control \
-    && grep -q 'Conflicts:.*clover-trinity-release' packaging/clover-summit-trinity-release/DEBIAN/control \
-    && grep -q 'Conflicts:.*clover-summit-openbox-release' packaging/clover-openbox-release/DEBIAN/control \
-    && grep -q 'Conflicts:.*clover-summit-trinity-release' packaging/clover-summit-openbox-release/DEBIAN/control \
-    && grep -q 'Conflicts:.*clover-openbox-release' packaging/clover-summit-openbox-release/DEBIAN/control \
-    && grep -q 'Provides: clover-release' packaging/clover-trinity-release/DEBIAN/control \
-    && grep -q 'Provides: clover-release' packaging/clover-summit-trinity-release/DEBIAN/control \
-    && grep -q 'Provides: clover-release' packaging/clover-openbox-release/DEBIAN/control \
-    && grep -q 'Provides: clover-release' packaging/clover-summit-openbox-release/DEBIAN/control \
-    && grep -q 'clover-desktop' packaging/clover-desktop-release/DEBIAN/control \
-    && grep -q 'libreoffice-writer' packaging/clover-summit-release/DEBIAN/control \
-    && grep -q 'libreoffice-writer' packaging/clover-summit-trinity-release/DEBIAN/control \
-    && grep -q 'libreoffice-writer' packaging/clover-summit-openbox-release/DEBIAN/control \
-    && grep -q 'clover-trinity' packaging/clover-trinity-release/DEBIAN/control \
-    && grep -q 'clover-openbox' packaging/clover-openbox-release/DEBIAN/control \
-    && grep -q 'clover-server' packaging/clover-server-release/DEBIAN/control \
+grep -q 'REL_PKG="clover-\${CLOVER_EDITION}-release"' scripts/02-chroot-setup.sh \
     || REL_OK=0
-if [ -x packaging/clover-edition/usr/lib/clover/apply-release ] \
-    && grep -q 'apply-release' packaging/clover-edition/usr/lib/clover/apply-edition \
-    && grep -q 'apply-release' packaging/clover-edition/DEBIAN/postinst \
-    && grep -q 'clover-desktop-release' packaging/clover-calamares/etc/calamares/modules/netinstall.conf \
-    && grep -q 'clover-summit-release' packaging/clover-calamares/etc/calamares/modules/netinstall.conf \
-    && grep -q 'clover-server-release' packaging/clover-calamares/etc/calamares/modules/netinstall.conf \
-    && grep -q 'REL_PKG="clover-\${CLOVER_EDITION}-release"' scripts/02-chroot-setup.sh; then
-    REL_OK=$((REL_OK + 0))
-else
-    REL_OK=0
-fi
 if [ "$REL_OK" -eq 1 ]; then
-    ok "release packages: Desktop, Summit, Server, Clover Lite Trinity/OpenBox and Summit Lite Trinity/OpenBox conflict with each other, own their edition packages and identity"
+    ok "active release packages: Desktop and Summit identities are wired into the ISO build"
 else
-    fail "release packages incomplete (controls, conflicts, deps, apply-release or netinstall/ISO wiring)"
+    fail "Desktop/Summit release packages or ISO wiring are incomplete"
 fi
 UEFI_OK=1
 grep -q -- '--uefi' scripts/smoke-iso.sh || UEFI_OK=0
@@ -1853,11 +1627,12 @@ grep -q 'CLOVER_WORK: ${{ runner.temp }}/clover-build' .github/workflows/build-i
 grep -q 'actions/cache@v4' .github/workflows/build-iso.yml || CACHE_OK=0
 [ "$CACHE_OK" -eq 1 ] && ok "debootstrap cache: fresh Packages index, URL/version-checked .deb cache, atomic .part downloads, --cache-dir and matching CI cache path" \
     || fail "debootstrap cache unsafe or CI cache path mismatch"
-if grep -q 'update-rc.d' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
-    && ! grep -qE 'openrc|rc-update' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh; then
-    ok "calamares post-install: enables services with update-rc.d (SysVinit)"
+if grep -q 'INIT_PROFILE.*openrc' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
+    && grep -q 'rc-update add' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
+    && grep -q 'update-rc.d.*defaults' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh; then
+    ok "calamares post-install: enables services through OpenRC or SysVinit for the selected profile"
 else
-    fail "calamares post-install still follows OpenRC or misses update-rc.d"
+    fail "calamares post-install does not honor both selected service managers"
 fi
 if grep -q 'runit' packaging/clover-apt-guard/usr/lib/clover/apt-guard \
     && grep -q 'systemd' packaging/clover-apt-guard/usr/lib/clover/apt-guard \
@@ -2667,11 +2442,9 @@ if [ -x packaging/clover-edition/usr/lib/clover/apply-edition ] \
     && grep -q 'apply-release' packaging/clover-magic/usr/local/bin/clover-migrate \
     && grep -q 'clover-\${DESIRED}-release' packaging/clover-magic/usr/local/bin/clover-migrate \
     && grep -q 'clover-summit-release' packaging/clover-magic/usr/local/bin/clover-convert \
-    && grep -q 'clover-server-release' packaging/clover-magic/usr/local/bin/clover-convert \
-    && grep -qE '^CLOVER_EDITION_NAME=.*Clover Summit\}?"?$' config/editions/summit.env \
-    && grep -qE '^CLOVER_EDITION_NAME=.*Servermaster\}?"?$' config/editions/server.env \
-    && grep -qE '^CLOVER_EDITION_NAME=.*Clover Netinstall\}?"?$' config/editions/netinstall.env; then
-    ok "release identity: apply-release persists Clover Summit / Clover Server / Netinstall across updates and clover-convert switches release packages"
+    && grep -q 'clover-desktop-release' packaging/clover-magic/usr/local/bin/clover-convert \
+    && grep -qE '^CLOVER_EDITION_NAME=.*Clover Summit\}?"?$' config/editions/summit.env; then
+    ok "release identity: apply-release persists Desktop/Summit identity and clover-convert switches release packages"
 else
     fail "release identity helper or edition names missing"
 fi
@@ -2711,7 +2484,6 @@ else
 fi
 CAL_SET=packaging/clover-calamares/etc/calamares/settings.conf
 CAL_POST=packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh
-CAL_NI=packaging/clover-calamares/etc/calamares/modules/netinstall.conf
 if grep -q 'shellprocess@clover-preserve-postinstall' "$CAL_SET" \
     && grep -q 'shellprocess@clover-postinstall' "$CAL_SET" \
     && awk '/^  - packages$/{p=NR} /^  - shellprocess@clover-postinstall$/{s=NR} END{exit !(p && s && p < s)}' "$CAL_SET" \
@@ -2720,80 +2492,19 @@ if grep -q 'shellprocess@clover-preserve-postinstall' "$CAL_SET" \
     && grep -q 'Session=plasmax11.desktop' "$CAL_POST" \
     && grep -q 'wayland-sessions' "$CAL_POST" \
     && grep -q 'Clover Summit' "$CAL_POST" \
-    && grep -q 'Servermaster' "$CAL_POST" \
-    && grep -q 'plasma-desktop' "$CAL_NI" \
-    && grep -q 'sddm-theme-breeze' "$CAL_NI" \
-    && grep -q 'libreoffice-writer' "$CAL_NI" \
-    && grep -q 'Clover Netinstall' "$CAL_NI"; then
-    ok "Calamares: post-install preserved before packages, netinstall groups install KDE/SDDM/X11/Summit LibreOffice, X11 session and Wayland disabled"
+    && grep -q 'DM_SERVICE="sddm"' "$CAL_POST" \
+    && ! grep -q '^[[:space:]]*- netinstall$' "$CAL_SET"; then
+    ok "Calamares: no Netinstall selector; post-install configures SDDM/X11 and preserves Summit identity"
 else
-    fail "Calamares netinstall/ordering/desktop fix incomplete"
-fi
-LITE_CAL=1
-for grp in "Clover Lite Trinity" "Clover Summit Lite Trinity" "Clover Lite OpenBox" "Clover Summit Lite OpenBox"; do
-    grep -q "name: \"$grp\"" "$CAL_NI" || { LITE_CAL=0; fail "Calamares netinstall: missing group $grp"; }
-done
-for pkg in clover-trinity-release clover-summit-trinity-release clover-openbox-release clover-summit-openbox-release tdm-trinity lightdm lightdm-gtk-greeter clover-magic clover-power yogurt; do
-    grep -q -- "- $pkg$" "$CAL_NI" || { LITE_CAL=0; fail "Calamares netinstall: missing Lite package $pkg"; }
-done
-if python3 - "$CAL_NI" <<'PY'
-import sys
-lines = open(sys.argv[1], encoding='utf-8').read().splitlines()
-groups = {}
-current = None
-in_pkgs = False
-for line in lines:
-    s = line.strip()
-    if s.startswith('- name: "'):
-        current = s.split('"')[1]
-        in_pkgs = False
-    elif current and s == 'packages:':
-        in_pkgs = True
-        groups.setdefault(current, [])
-    elif current and in_pkgs and s.startswith('- '):
-        groups[current].append(s[2:].strip())
-required = ('Clover Lite Trinity', 'Clover Summit Lite Trinity', 'Clover Lite OpenBox', 'Clover Summit Lite OpenBox')
-forbidden = {'sddm', 'sddm-theme-breeze', 'kde-config-sddm', 'plasma-desktop', 'plasma-workspace', 'kwin-x11', 'konsole', 'kdialog', 'breeze-gtk-theme'}
-for name in required:
-    assert name in groups, name
-    pkgs = set(groups[name])
-    bad = sorted(pkgs & forbidden)
-    assert not bad, (name, bad)
-    for need in ('clover-magic', 'clover-ui', 'xserver-xorg', 'pipewire', 'firefox-esr'):
-        assert need in pkgs, (name, need)
-assert 'tdm-trinity' in groups['Clover Lite Trinity']
-assert 'tdm-trinity' in groups['Clover Summit Lite Trinity']
-for name in ('Clover Lite OpenBox', 'Clover Summit Lite OpenBox'):
-    assert 'lightdm' in groups[name] and 'lightdm-gtk-greeter' in groups[name], name
-for name in ('Clover Summit Lite Trinity', 'Clover Summit Lite OpenBox'):
-    assert 'libreoffice-writer' in groups[name], name
-PY
-then :; else LITE_CAL=0; fail "Calamares netinstall: Lite groups with wrong packages (TDM/LightDM, no Plasma/SDDM)"; fi
-grep -Fq "sed -i '/^  - netinstall$/d'" scripts/02-chroot-setup.sh || { LITE_CAL=0; fail "Calamares: netinstall page not disabled on edition ISOs"; }
-grep -Fq "sed -i '/^  - displaymanager$/d'" scripts/02-chroot-setup.sh || { LITE_CAL=0; fail "Calamares: displaymanager not disabled on Lite ISOs"; }
-grep -q 'update_db: false' scripts/02-chroot-setup.sh || { LITE_CAL=0; fail "Calamares: apt update_db not disabled on edition ISOs"; }
-grep -q 'CLOVER_EDITION" = "netinstall"' scripts/01-debootstrap.sh || { LITE_CAL=0; fail "Netinstall: missing signed Trinity repository for Lite groups"; }
-grep -q 'CLOVER_DESKTOP_ENV:-}" = "trinity" ] ||' scripts/01-debootstrap.sh || { LITE_CAL=0; fail "Trinity repository condition missing in debootstrap"; }
-grep -q 'SDDM_PURGE' "$CAL_POST" || { LITE_CAL=0; fail "Calamares post-install does not remove SDDM on Lite"; }
-grep -q 'Session=clover-openbox' "$CAL_POST" || { LITE_CAL=0; fail "Calamares post-install does not set the OpenBox session"; }
-grep -q 'trinity-archive-keyring.gpg' "$CAL_POST" || { LITE_CAL=0; fail "Calamares post-install does not clean the Trinity repo on non-Trinity editions"; }
-grep -q 'would force plasmax11' packaging/clover-calamares/etc/calamares/modules/displaymanager.conf || { LITE_CAL=0; fail "displaymanager.conf comment about Lite missing"; }
-if [ "$LITE_CAL" -eq 1 ]; then
-    ok "Calamares Lite: netinstall has Clover Lite/Summit Lite Trinity and OpenBox groups (TDM/LightDM, no Plasma/SDDM); netinstall page only on the Netinstall ISO; update_db off on edition ISOs; displaymanager only on KDE; post-install purges SDDM and sets the Lite session; Netinstall carries the signed Trinity repo"
-else
-    fail "Calamares Lite/netinstall fix incomplete"
+    fail "Calamares edition workflow incomplete"
 fi
 if [ -x packaging/clover-base-config/usr/lib/live/config/0035-clover-user ] \
     && grep -q 'clover' packaging/clover-base-config/usr/lib/live/config/0035-clover-user \
     && grep -q 'chpasswd' packaging/clover-base-config/usr/lib/live/config/0035-clover-user \
-    && [ -x packaging/clover-calamares/usr/local/bin/clover-netinstall ] \
-    && grep -q 'startx' packaging/clover-calamares/usr/local/bin/clover-netinstall \
-    && grep -qx 'xauth' config/packages-server.list \
-    && grep -qx 'dbus-x11' config/packages-server.list \
-    && grep -qx 'x11-xserver-utils' config/packages-server.list; then
-    ok "live login: clover/clover documented and Clover Netinstall launcher with minimal X11 present"
+    && ! grep -q 'clover-netinstall' "$CAL_SET"; then
+    ok "live login is configured; the standard installer has no Netinstall launcher"
 else
-    fail "live login hint or Clover Netinstall launcher missing"
+    fail "live login config is incomplete or Netinstall launcher remains wired"
 fi
 if [ -x packaging/clover-magic/usr/local/bin/clover-doctor-gui ] \
     && grep -q 'clover-doctor-gui' packaging/clover-magic/usr/local/bin/clover-doctor \
@@ -2984,8 +2695,9 @@ if grep -q 'def show_command' "$RESCUE_SCRIPT" \
     && grep -q 'This tool is not installed.' "$RESCUE_SCRIPT" \
     && ! grep -q 'Gtk.Label(label=cmd)' "$RESCUE_SCRIPT" \
     && python3 "$RESCUE_SCRIPT" --text 2>/dev/null | grep -q 'Recover lost partitions' \
-    && python3 "$RESCUE_SCRIPT" --dry-run 2>/dev/null | grep -q 'pkexec /usr/sbin/gparted'; then
-    ok "Firewatch: human descriptions, 'View command' audit button, readable missing-tool/error messages, raw commands hidden from the list"
+    && python3 "$RESCUE_SCRIPT" --dry-run 2>/dev/null | grep -q 'gparted   /usr/sbin/gparted' \
+    && ! grep -q 'pkexec' "$RESCUE_SCRIPT"; then
+    ok "Firewatch: human descriptions, direct graphical tool launch, readable missing-tool/error messages, raw commands hidden from the list"
 else
     fail "Firewatch still exposes raw commands or lacks readable descriptions"
 fi
@@ -3064,7 +2776,7 @@ done
 for f in clover-terminal clover-apparmor clover-firewall clover-enterprise-gui; do
     [ -x "packaging/clover-magic/usr/local/bin/$f" ] || FOUND_OK=0
 done
-for list in config/packages.list config/packages-trinity.list config/packages-openbox.list config/packages-server.list; do
+for list in config/packages.list config/packages-summit.list; do
     for pkg in apparmor apparmor-profiles apparmor-utils; do
         grep -qx "$pkg" "$list" 2>/dev/null || FOUND_OK=0
     done
@@ -3087,6 +2799,8 @@ grep -q 'KEY_F5' packaging/yogurt/usr/local/bin/yogurt-gui || FOUND_OK=0
 grep -q 'KEY_f' packaging/yogurt/usr/local/bin/yogurt-gui || FOUND_OK=0
 grep -q 'Runit services' packaging/clover-magic/usr/local/bin/clover-init || FOUND_OK=0
 grep -q '/etc/service' packaging/clover-magic/usr/local/bin/clover-init || FOUND_OK=0
+grep -q 'ln -s "/etc/sv/\$name" "\$runit_link"' packaging/clover-magic/usr/local/bin/clover-init || FOUND_OK=0
+grep -q 'rm -f "\$runit_link"' packaging/clover-magic/usr/local/bin/clover-init || FOUND_OK=0
 grep -q 'sv.*status' packaging/clover-magic/usr/local/bin/clover-services || FOUND_OK=0
 # CI runners have no desktop terminal; stub x-terminal-emulator so the check is portable.
 FND_BIN="$TMP/foundation-bin"
@@ -3112,7 +2826,7 @@ if env CLOVER_LANG=en CLOVER_TERMINAL= PATH="$FND_BIN:$PATH" XDG_CONFIG_HOME="$T
     && CLOVER_LANG=en bash packaging/clover-magic/usr/local/bin/clover-init set runit --dry-run >"$TMP/fnd_runit" 2>&1 \
     && grep -q 'mkdir -p /etc/service' "$TMP/fnd_runit" \
     && CLOVER_LANG=en bash packaging/clover-magic/usr/local/bin/clover-init set sysvinit --dry-run >"$TMP/fnd_sysv" 2>&1 \
-    && grep -q 'runit-init' "$TMP/fnd_sysv"; then
+    && grep -q 'remove /etc/default/grub.d/99-clover-init.cfg' "$TMP/fnd_sysv"; then
     :
 else
     FOUND_OK=0
@@ -3842,15 +3556,21 @@ fi
 if grep -q '^blurEnabled=true' packaging/clover-base-config/etc/skel/.config/kwinrc; then
     ok "KWin blur enabled"
 fi
-# --- Old PCs (10-15 years), modest laptops and MacBooks ---
+# --- Low-memory systems: installed zswap and live-session zram ---
 if grep -q '^ALGO=lz4$' packaging/clover-base-config/etc/default/zramswap \
     && grep -q '^PERCENT=75$' packaging/clover-base-config/etc/default/zramswap \
-    && grep -q '^vm.swappiness=180$' packaging/clover-base-config/etc/sysctl.d/99-clover.conf \
+    && grep -q '^MODE=zswap$' packaging/clover-base-config/etc/default/clover-swap \
+    && grep -q '^vm.swappiness=100$' packaging/clover-base-config/etc/sysctl.d/99-clover.conf \
     && grep -q '^vm.page-cluster=0$' packaging/clover-base-config/etc/sysctl.d/99-clover.conf \
-    && grep -q 'for a in "$ALGO" lz4 zstd' packaging/clover-base-config/etc/init.d/zramswap; then
-    ok "old PCs: zram lz4 at 75% of RAM, algorithm fallback and low-RAM sysctl tuning"
+    && grep -q 'zswap.enabled=1 zswap.compressor=lz4 zswap.zpool=zsmalloc zswap.max_pool_percent=20' packaging/clover-base-config/etc/default/grub.d/99-clover-branding.cfg \
+    && grep -q 'btrfs filesystem mkswapfile' packaging/clover-base-config/etc/init.d/clover-swapfile \
+    && grep -q 'fallocate -l' packaging/clover-base-config/etc/init.d/clover-swapfile \
+    && grep -q 'for a in "$ALGO" lz4 zstd' packaging/clover-base-config/etc/init.d/zramswap \
+    && grep -q "MODE=zram" scripts/02-chroot-setup.sh \
+    && grep -q "MODE=zswap" packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh; then
+    ok "low-memory systems: installed zswap (LZ4, bounded pool, managed swapfile) and live zram fallback"
 else
-    fail "old-PC tuning incomplete (zram lz4 75% or sysctl)"
+    fail "low-memory swap policy incomplete (zswap, swapfile, live zram or sysctl)"
 fi
 if [ -x packaging/clover-base-config/etc/initramfs-tools/hooks/clover-hardware ] \
     && grep -q 'applespi' packaging/clover-base-config/etc/initramfs-tools/hooks/clover-hardware \
@@ -3865,9 +3585,10 @@ else
     fail "MacBook support incomplete (initramfs hook, modprobe or initramfs rebuild)"
 fi
 if grep -qx 'chrony' config/packages.list \
-    && grep -q 'update-rc.d chrony defaults' scripts/02-chroot-setup.sh \
+    && grep -q 'for service in power-profiles-daemon clover-thermal cups polkitd apparmor chrony' scripts/02-chroot-setup.sh \
+    && grep -q 'enable_service "\$service"' scripts/02-chroot-setup.sh \
     && grep -q 'chrony' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh; then
-    ok "time sync: chrony in packages.list and enabled at boot (live and installed)"
+    ok "time sync: chrony in packages.list and enabled by the selected service manager (live and installed)"
 else
     fail "chrony not configured (packages.list / 02-chroot-setup.sh / calamares-postinstall.sh)"
 fi
@@ -3881,11 +3602,11 @@ if grep -q '^firmware-mediatek$' config/packages.list \
 else
     fail "hardware range packages missing in packages.list"
 fi
-if grep -q 'zswap.enabled=0 nowatchdog' packaging/clover-base-config/etc/default/grub.d/99-clover-branding.cfg \
+if grep -q 'zswap.enabled=1 zswap.compressor=lz4 zswap.zpool=zsmalloc zswap.max_pool_percent=20 nowatchdog' packaging/clover-base-config/etc/default/grub.d/99-clover-branding.cfg \
     && grep -q 'zswap.enabled=0 nowatchdog' scripts/03-build-iso.sh; then
-    ok "kernel parameters: zswap disabled (zram only) and watchdog off in installed system and live ISO"
+    ok "kernel parameters: optimized zswap on installed systems; zswap disabled on the zram-backed live ISO"
 else
-    fail "kernel parameter tuning missing (zswap.enabled=0 nowatchdog)"
+    fail "kernel swap parameters do not distinguish installed and live systems"
 fi
 # --- Distro website in its own repository (clover-devel/site) ---
 SITE_VER="$(sed -n 's/^CLOVER_VERSION="\(.*\)"$/\1/p' VERSION | head -n 1)"
@@ -3928,9 +3649,9 @@ for rel_page, lang in (('index.html', 'pt'), ('en/index.html', 'en')):
             continue
         target = (page.parent / ref).resolve()
         assert target.is_file(), f'broken local link in {rel_page}: {ref}'
-    for iso in ('clover-amd64.iso', 'clover-summit-amd64.iso', 'clover-server-amd64.iso', 'clover-netinstall-amd64.iso'):
+    for iso in ('clover-amd64.iso', 'clover-summit-amd64.iso'):
         assert f'releases/latest/download/{iso}' in html, (rel_page, iso)
-    for name in ('SHA256SUMS-desktop', 'SHA256SUMS-summit', 'SHA256SUMS-server', 'SHA256SUMS-netinstall'):
+    for name in ('SHA256SUMS-desktop', 'SHA256SUMS-summit'):
         assert f'releases/latest/download/{name}' in html, (rel_page, name)
     assert 'https://clover-devel.github.io/clover/debian' in html, rel_page
     assert 'https://clover-devel.github.io/site/assets/screenshot-central.png' in html, rel_page
@@ -4151,7 +3872,7 @@ if grep -q '^HandlePowerKey=poweroff$' packaging/clover-base-config/etc/elogind/
     && grep -q 'timeout 3 modprobe -r zram' packaging/clover-base-config/etc/init.d/zramswap \
     && grep -q '^stop()' packaging/clover-base-config/etc/init.d/clover-shutdown \
     && grep -q 'clover-audio-session' packaging/clover-base-config/etc/init.d/clover-shutdown \
-    && grep -q 'update-rc.d clover-shutdown defaults' packaging/clover-base-config/DEBIAN/postinst \
+    && grep -q 'enable_service clover-shutdown' packaging/clover-base-config/DEBIAN/postinst \
     && grep -q 'clover-shutdown' packaging/clover-base-config/DEBIAN/postrm \
     && grep -q 'clover-shutdown' scripts/02-chroot-setup.sh \
     && grep -q 'clover-shutdown' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
@@ -4167,19 +3888,22 @@ if grep -qx 'power-profiles-daemon' config/packages.list \
     && grep -q '^DAEMON=/usr/libexec/power-profiles-daemon$' packaging/clover-power/etc/init.d/power-profiles-daemon \
     && grep -q -- '--disable-logind' packaging/clover-power/etc/init.d/power-profiles-daemon \
     && grep -q 'TERM/5/KILL/5' packaging/clover-power/etc/init.d/power-profiles-daemon \
-    && grep -q 'update-rc.d power-profiles-daemon defaults' packaging/clover-power/DEBIAN/postinst \
-    && grep -q 'update-rc.d clover-thermal defaults' packaging/clover-power/DEBIAN/postinst \
+    && grep -q 'enable_service power-profiles-daemon' packaging/clover-power/DEBIAN/postinst \
+    && grep -q 'enable_service clover-thermal' packaging/clover-power/DEBIAN/postinst \
+    && grep -q 'rc-update add' packaging/clover-power/DEBIAN/postinst \
+    && grep -q 'update-rc.d "\$1" defaults' packaging/clover-power/DEBIAN/postinst \
     && grep -q 'clover-power' packaging/clover-desktop/DEBIAN/control \
     && grep -q 'clover-power_\*\.deb' scripts/02-chroot-setup.sh \
     && grep -q 'clover-power' scripts/build-repo.sh \
     && grep -q 'clover-power' packaging/clover-magic/usr/local/bin/clover-install \
     && grep -q 'clover-power' packaging/clover-magic/usr/local/bin/clover-migrate \
     && grep -q 'power-profiles-daemon' packaging/clover-magic/usr/local/bin/clover-migrate \
-    && grep -q 'update-rc.d power-profiles-daemon defaults' scripts/02-chroot-setup.sh \
+    && grep -q 'for service in power-profiles-daemon clover-thermal cups polkitd apparmor chrony' scripts/02-chroot-setup.sh \
+    && grep -q 'enable_service "\$service"' scripts/02-chroot-setup.sh \
     && grep -q 'power-profiles-daemon' packaging/clover-calamares/usr/lib/clover/calamares-postinstall.sh \
     && grep -q 'powerprofilesctl' packaging/clover-magic/usr/local/bin/central-clover \
     && ! grep -q '"tlp"' packaging/clover-magic/usr/local/bin/central-clover; then
-    ok "power profiles: power-profiles-daemon in ISO, SysVinit service with --disable-logind, clover-power command, Desktop dependency, battery action without conflicting TLP"
+    ok "power profiles: power-profiles-daemon in ISO, selected-manager service with --disable-logind, clover-power command, Desktop dependency, battery action without conflicting TLP"
 else
     PWR_OK=0; fail "power-profiles-daemon or clover-power integration incomplete"
 fi

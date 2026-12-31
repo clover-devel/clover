@@ -1,13 +1,9 @@
 # Clover (clover) - Makefile
 # Atalhos para validar, construir, testar, limpar e verificar as ISOs.
 #
-# Edições (build-iso separados, todos baseados no Devuan estável):
-#   make build         Clover GNU/Linux (Desktop)   -> clover-amd64.iso
-#   make build-summit  Clover Summit          -> clover-summit-amd64.iso
-#   make build-server  Clover Server       -> clover-server-amd64.iso
-#   make build-lite    Clover Lite unificada (Trinity + OpenBox offline) -> clover-lite-amd64.iso
-#   make build-summit-lite Clover Summit Lite (LTS, Trinity + OpenBox) -> clover-summit-lite-amd64.iso
-#   make build-all     constrói as ISOs principais em sequência (alvos Trinity/OpenBox antigos seguem como aliases)
+# Supported editions (all based on Devuan Excalibur):
+#   make build              Clover Desktop KDE
+#   make build-summit       Clover Summit KDE (LTS)
 
 SHELL       := /bin/bash
 WORK_DIR    ?= /tmp/clover-build
@@ -16,7 +12,7 @@ MAX_ISO_MB  ?= 2050
 ISO_NAME    ?= clover-amd64.iso
 ISO_FILE    := $(DIST_DIR)/$(ISO_NAME)
 
-.PHONY: all build build-summit build-server build-netinstall build-lite build-summit-lite build-trinity build-summit-trinity build-openbox build-summit-openbox build-all build-edition _build-edition \
+.PHONY: all build build-summit build-all build-edition _build-edition \
         clean check-size verify shellcheck smoke-iso repo upstream-rebuild help \
         layers-check lint debs actions-validate
 
@@ -24,7 +20,7 @@ ISO_FILE    := $(DIST_DIR)/$(ISO_NAME)
 # Corrections in 00-base-core or 10-kernel-* reach all ISOs automatically.
 LAYERS_DIR   := config/layers
 COMPOSE      := bash scripts/compose-edition.sh
-EDITIONS     := desktop summit server netinstall trinity summit-trinity openbox summit-openbox lite summit-lite
+EDITIONS     := desktop summit
 
 all: build
 
@@ -38,48 +34,8 @@ build-summit: verify
 	@$(MAKE) --no-print-directory _build-edition CLOVER_EDITION=summit \
 		ISO_NAME=clover-summit-amd64.iso MAX_ISO_MB=2050
 
-## build-server: valida o repositório, constrói a ISO Clover Server e confere o tamanho
-build-server: verify
-	@$(MAKE) --no-print-directory _build-edition CLOVER_EDITION=server \
-		ISO_NAME=clover-server-amd64.iso MAX_ISO_MB=1200
-
-## build-netinstall: valida o repositório, constrói a ISO Clover Netinstall e confere o tamanho
-build-netinstall: verify
-	@$(MAKE) --no-print-directory _build-edition CLOVER_EDITION=netinstall \
-		ISO_NAME=clover-netinstall-amd64.iso MAX_ISO_MB=1300
-
-## build-lite: valida o repositório, constrói a ISO Clover Lite (Trinity + OpenBox offline)
-build-lite: verify
-	@$(MAKE) --no-print-directory _build-edition CLOVER_EDITION=lite \
-		ISO_NAME=clover-lite-amd64.iso MAX_ISO_MB=2050 DESKTOP_ENV=$(if $(DESKTOP_ENV),$(DESKTOP_ENV),trinity)
-
-## build-summit-lite: valida o repositório, constrói a ISO Clover Summit Lite (LTS, Trinity + OpenBox offline)
-build-summit-lite: verify
-	@$(MAKE) --no-print-directory _build-edition CLOVER_EDITION=summit-lite \
-		ISO_NAME=clover-summit-lite-amd64.iso MAX_ISO_MB=2050 DESKTOP_ENV=$(if $(DESKTOP_ENV),$(DESKTOP_ENV),trinity)
-
-## build-trinity: alias legado de build-lite (ISO clover-lite-trinity-amd64.iso, sessão Trinity)
-build-trinity: verify
-	@$(MAKE) --no-print-directory _build-edition CLOVER_EDITION=lite \
-		ISO_NAME=clover-lite-trinity-amd64.iso MAX_ISO_MB=2050 DESKTOP_ENV=trinity
-
-## build-summit-trinity: alias legado de build-summit-lite (ISO clover-summit-lite-trinity-amd64.iso, sessão Trinity)
-build-summit-trinity: verify
-	@$(MAKE) --no-print-directory _build-edition CLOVER_EDITION=summit-lite \
-		ISO_NAME=clover-summit-lite-trinity-amd64.iso MAX_ISO_MB=2050 DESKTOP_ENV=trinity
-
-## build-openbox: alias legado de build-lite (ISO clover-lite-openbox-amd64.iso, sessão OpenBox)
-build-openbox: verify
-	@$(MAKE) --no-print-directory _build-edition CLOVER_EDITION=lite \
-		ISO_NAME=clover-lite-openbox-amd64.iso MAX_ISO_MB=2050 DESKTOP_ENV=openbox
-
-## build-summit-openbox: alias legado de build-summit-lite (ISO clover-summit-lite-openbox-amd64.iso, sessão OpenBox)
-build-summit-openbox: verify
-	@$(MAKE) --no-print-directory _build-edition CLOVER_EDITION=summit-lite \
-		ISO_NAME=clover-summit-lite-openbox-amd64.iso MAX_ISO_MB=2050 DESKTOP_ENV=openbox
-
-## build-all: constrói as ISOs Desktop, Summit, Summit Lite, Server, Netinstall e Lite unificada
-build-all: build-summit build-summit-lite build-server build-netinstall build-lite build
+## build-all: constrói as ISOs Desktop e Summit
+build-all: build-summit build
 	@echo "[clover] Todas as ISOs foram construídas em $(DIST_DIR)."
 
 ## build-edition: constrói qualquer edição a partir das camadas (ex.: make build-edition EDITION=summit)
@@ -165,14 +121,14 @@ upstream-rebuild:
 ## clean: desmonta o chroot e remove temporários, ISO e artefatos
 clean:
 	@if [ "$$(id -u)" -eq 0 ]; then \
-		for w in /tmp/clover-build /tmp/clover-build-summit /tmp/clover-build-server; do \
+		for w in /tmp/clover-build /tmp/clover-build-summit; do \
 			for d in $$w/chroot/dev/pts $$w/chroot/dev $$w/chroot/proc $$w/chroot/sys $$w/chroot/run; do \
 				mountpoint -q "$$d" && umount "$$d" || true; \
 			done; \
 			rm -rf $$w; \
 		done; \
 	else \
-		sudo bash -c 'for w in /tmp/clover-build /tmp/clover-build-summit /tmp/clover-build-server; do for d in $$w/chroot/dev/pts $$w/chroot/dev $$w/chroot/proc $$w/chroot/sys $$w/chroot/run; do mountpoint -q "$$d" && umount "$$d" || true; done; rm -rf $$w; done'; \
+		sudo bash -c 'for w in /tmp/clover-build /tmp/clover-build-summit; do for d in $$w/chroot/dev/pts $$w/chroot/dev $$w/chroot/proc $$w/chroot/sys $$w/chroot/run; do mountpoint -q "$$d" && umount "$$d" || true; done; rm -rf $$w; done'; \
 	fi
 	rm -rf $(DIST_DIR)/*.iso $(DIST_DIR)/SHA256SUMS $(DIST_DIR)/*.manifest $(DIST_DIR)/*.policy
 	rm -rf repo-out public upstream-pool

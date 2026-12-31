@@ -1,0 +1,119 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          clover-swapfile
+# Required-Start:    $local_fs
+# Required-Stop:
+# Default-Start:     2 3 4 5
+# Default-Stop:
+# Short-Description: Ensure disk-backed swap for Clover zswap
+### END INIT INFO
+
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MODE_FILE=/etc/default/clover-swap
+SWAP_FILE=/swapfile
+
+log() { echo "[clover-swapfile] $*"; }
+
+swap_mode() {
+    sed -n 's/^[[:space:]]*MODE[[:space:]]*=[[:space:]]*//p' "$MODE_FILE" 2>/dev/null \
+        | head -n 1 | tr -d "\"'" | tr -d '[:space:]'
+}
+
+fstab_has_swap() {
+    awk '$1 !~ /^#/ && $1 !~ /^\/dev\/zram/ && $3 == "swap" { found=1 } END { exit !found }' /etc/fstab
+}
+
+active_disk_swap() {
+    awk 'NR > 1 && $1 !~ /^\/dev\/zram/ { found=1 } END { exit !found }' /proc/swaps
+}
+
+is_live_system() {
+    grep -qw 'boot=live' /proc/cmdline 2>/dev/null || [ -d /run/live/medium ]
+}
+
+create_swapfile() {
+    mem_kib="$(awk '/^MemTotal:/ { print $2; exit }' /proc/meminfo)"
+    free_kib="$(df -Pk / | awk 'NR == 2 { print $4; exit }')"
+    case "$mem_kib:$free_kib" in
+        *[!0-9:]*|:*) log "ERROR: could not read memory or free disk space."; return 1 ;;
+    esac
+
+    size_mib=$((mem_kib / 1024))
+    [ "$size_mib" -lt 2048 ] && size_mib=2048
+    [ "$size_mib" -gt 4096 ] && size_mib=4096
+    free_mib=$((free_kib / 1024))
+    available_mib=$((free_mib - 512))
+    [ "$size_mib" -gt "$available_mib" ] && size_mib="$available_mib"
+    if [ "$size_mib" -lt 512 ]; then
+        log "ERROR: not enough free disk space to create a safe swapfile; leaving the filesystem unchanged."
+        return 1
+    fi
+
+    if [ -e "$SWAP_FILE" ] || [ -L "$SWAP_FILE" ]; then
+        log "ERROR: $SWAP_FILE already exists but is not configured in /etc/fstab; refusing to overwrite it."
+        return 1
+    fi
+
+    root_fs="$(findmnt -n -o FSTYPE / 2>/dev/null || true)"
+    if [ "$root_fs" = btrfs ]; then
+        if ! command -v btrfs >/dev/null 2>&1 || ! btrfs filesystem mkswapfile --size "${size_mib}M" "$SWAP_FILE"; then
+            rm -f "$SWAP_FILE"
+            log "ERROR: could not create a valid Btrfs swapfile; no fstab entry was added."
+            return 1
+        fi
+    else
+        if ! fallocate -l "${size_mib}M" "$SWAP_FILE"; then
+            rm -f "$SWAP_FILE"
+            if ! dd if=/dev/zero of="$SWAP_FILE" bs=1M count="$size_mib" conv=fsync status=none; then
+                rm -f "$SWAP_FILE"
+                log "ERROR: could not allocate $SWAP_FILE."
+                return 1
+            fi
+        fi
+        chmod 0600 "$SWAP_FILE"
+        if ! mkswap "$SWAP_FILE"; then
+            rm -f "$SWAP_FILE"
+            log "ERROR: mkswap failed; no fstab entry was added."
+            return 1
+        fi
+    fi
+
+    chmod 0600 "$SWAP_FILE"
+    printf '\n# Clover-managed swapfile for zswap\n%s none swap sw 0 0\n' "$SWAP_FILE" >> /etc/fstab
+    if ! swapon "$SWAP_FILE"; then
+        sed -i '\|^/swapfile[[:space:]]|d; /^# Clover-managed swapfile for zswap$/d' /etc/fstab
+        rm -f "$SWAP_FILE"
+        log "ERROR: swapon rejected the new swapfile; the fstab entry and file were removed."
+        return 1
+    fi
+    log "Created and activated ${size_mib} MiB swapfile for zswap."
+}
+
+start() {
+    [ "$(swap_mode)" = zswap ] || return 0
+    if is_live_system; then
+        log "Live session detected; leaving its zram swap unchanged."
+        return 0
+    fi
+    if fstab_has_swap || active_disk_swap; then
+        log "Existing disk-backed swap found; preserving the current configuration."
+        return 0
+    fi
+    create_swapfile
+}
+
+status() {
+    if awk 'NR > 1 && $1 == "/swapfile" { found=1 } END { exit !found }' /proc/swaps; then
+        log "Clover swapfile is active."
+        return 0
+    fi
+    log "Clover swapfile is not active."
+    return 3
+}
+
+case "${1:-}" in
+    start|restart|force-reload) start ;;
+    stop) exit 0 ;;
+    status) status ;;
+    *) echo "Usage: $0 {start|stop|restart|status}" >&2; exit 2 ;;
+esac

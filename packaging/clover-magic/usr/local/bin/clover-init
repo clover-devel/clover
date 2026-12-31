@@ -1,20 +1,14 @@
 #!/usr/bin/env bash
 # Clover GNU/Linux - clover-init
 # ---------------------------------------------------------------------------
-# Init choice: Clover uses SysVinit by default and lets you pick runit as an
-# alternative while keeping SysVinit available. This tool:
-#   - shows the current init (PID 1) and the selected boot init
-#   - lists the free inits (sysvinit, runit) and their package state
-#   - selects an init for the next boot through a GRUB kernel parameter
-#     (init=/sbin/runit-init). The default sysvinit needs no parameter, so a
-#     bad choice never locks you out: the GRUB menu always boots SysVinit if
-#     you remove the parameter.
+# Init profiles: SysVinit, OpenRC services on SysVinit, or runit as PID 1.
+# OpenRC replaces sysv-rc but does not replace the SysVinit executable.
 # systemd is never installed or required.
 #
 # Usage:
 #   clover-init status
 #   clover-init list
-#   clover-init set sysvinit|runit [--dry-run]
+#   clover-init set sysvinit|openrc|runit [--dry-run]
 #   clover-init --help
 # ---------------------------------------------------------------------------
 set -u
@@ -75,11 +69,126 @@ init_binary() {
     esac
 }
 
+init_description() {
+    case "$1" in
+        openrc) echo "OpenRC services on SysVinit PID 1" ;;
+        *) echo "$(init_binary "$1")" ;;
+    esac
+}
+
 init_package() {
     case "$1" in
         sysvinit) echo "sysvinit-core" ;;
+        openrc)   echo "openrc" ;;
         runit)    echo "runit-init" ;;
     esac
+}
+
+required_packages() {
+    case "$1" in
+        sysvinit) printf '%s\n' sysvinit-core sysv-rc live-config-sysvinit ;;
+        openrc) printf '%s\n' sysvinit-core openrc live-config-sysvinit ;;
+        runit) printf '%s\n' runit-init runit sysv-rc live-config-runit ;;
+    esac
+}
+
+service_is_enabled() {
+    local profile="$1" name="$2" link
+    if [ "$profile" = openrc ]; then
+        [ -L "/etc/runlevels/default/$name" ] || [ -e "/etc/runlevels/default/$name" ]
+        return
+    fi
+    if [ "$profile" = runit ] && {
+        [ -L "/etc/service/$name" ] || [ -e "/etc/service/$name" ];
+    }; then
+        return 0
+    fi
+    for link in /etc/rc2.d/S??"$name" /etc/rc3.d/S??"$name" \
+                /etc/rc4.d/S??"$name" /etc/rc5.d/S??"$name"; do
+        [ -e "$link" ] && return 0
+    done
+    return 1
+}
+
+collect_enabled_services() {
+    local profile="$1" script name
+    ENABLED_SERVICES=()
+    for script in /etc/init.d/*; do
+        [ -f "$script" ] || continue
+        name="${script##*/}"
+        if service_is_enabled "$profile" "$name"; then
+            ENABLED_SERVICES+=("$name")
+        fi
+    done
+}
+
+restore_service_state() {
+    local profile="$1" script name enabled service runit_link
+    for script in /etc/init.d/*; do
+        [ -f "$script" ] || continue
+        name="${script##*/}"
+        runit_link="/etc/service/$name"
+        enabled=0
+        for service in "${ENABLED_SERVICES[@]}"; do
+            [ "$service" = "$name" ] && enabled=1 && break
+        done
+        if [ "$profile" = runit ]; then
+            if [ "$enabled" -eq 1 ] && [ -x "/etc/sv/$name/run" ] \
+                && [ ! -e "$runit_link" ] && [ ! -L "$runit_link" ]; then
+                ln -s "/etc/sv/$name" "$runit_link" || {
+                    echo "$(t "ERROR: could not enable the runit service $name." "ERRO: nao foi possivel habilitar o servico runit $name.")" >&2
+                    return 1
+                }
+            elif { [ "$enabled" -eq 0 ] || [ ! -x "/etc/sv/$name/run" ]; } \
+                && [ -L "$runit_link" ] \
+                && [ "$(readlink "$runit_link" 2>/dev/null || true)" = "/etc/sv/$name" ]; then
+                rm -f "$runit_link" || {
+                    echo "$(t "ERROR: could not disable the runit service $name." "ERRO: nao foi possivel desabilitar o servico runit $name.")" >&2
+                    return 1
+                }
+            fi
+        elif [ "$profile" = openrc ]; then
+            if [ "$enabled" -eq 1 ]; then
+                rc-update add "$name" default >/dev/null || {
+                    echo "$(t "ERROR: could not preserve the enabled state of $name." "ERRO: nao foi possivel preservar o estado habilitado de $name.")" >&2
+                    return 1
+                }
+            else
+                rc-update del "$name" default >/dev/null 2>&1 || true
+            fi
+        elif [ "$enabled" -eq 1 ]; then
+            update-rc.d "$name" defaults >/dev/null || {
+                echo "$(t "ERROR: could not preserve the enabled state of $name." "ERRO: nao foi possivel preservar o estado habilitado de $name.")" >&2
+                return 1
+            }
+        else
+            update-rc.d -f "$name" remove >/dev/null 2>&1 || true
+        fi
+        if [ "$profile" != runit ] && [ -L "$runit_link" ] \
+            && [ "$(readlink "$runit_link" 2>/dev/null || true)" = "/etc/sv/$name" ]; then
+            rm -f "$runit_link" || {
+                echo "$(t "ERROR: could not remove the runit service link for $name." "ERRO: nao foi possivel remover o link runit de $name.")" >&2
+                return 1
+            }
+        fi
+    done
+}
+
+check_apt_removals() {
+    local target="$1" plan="$2" package unexpected=""
+    while IFS= read -r package; do
+        [ -n "$package" ] || continue
+        case "$target:$package" in
+            openrc:sysv-rc|openrc:runit-init|openrc:live-config-runit|\
+            sysvinit:openrc|sysvinit:runit-init|sysvinit:live-config-runit|\
+            runit:sysvinit-core|runit:openrc|runit:live-config-sysvinit) ;;
+            *) unexpected="${unexpected}${unexpected:+ }$package" ;;
+        esac
+    done < <(printf '%s\n' "$plan" | awk '$1 == "Remv" {print $2}')
+    if [ -n "$unexpected" ]; then
+        echo "$(t 'ERROR: switching init would remove other packages; package changes were cancelled:' 'ERRO: a troca de init removeria outros pacotes; a alteracao dos pacotes foi cancelada:') $unexpected" >&2
+        return 1
+    fi
 }
 
 show_status() {
@@ -87,18 +196,22 @@ show_status() {
     _pid1="$(current_pid1)"
     echo "$(t 'initmaster status' 'Estado do init do Clover')"
     echo "  $(t 'PID 1 now:        ' 'PID 1 agora:      ')$_pid1"
-    echo "  $(t 'Selected on boot: ' 'Escolhido no boot: ')$_sel ($(init_binary "$_sel"))"
+    echo "  $(t 'Selected on boot: ' 'Escolhido no boot: ')$_sel ($(init_description "$_sel"))"
     if [ "$_sel" = sysvinit ] && [ "$_pid1" != "init" ] && [ "$_pid1" != "sysvinit" ] && [ "$_pid1" != "runit-init" ]; then
         echo "  $(t 'Note:              current PID 1 is not SysVinit; reboot to apply the selected init.' 'Nota:             o PID 1 atual nao e o SysVinit; reinicie para aplicar o init escolhido.')"
     elif [ "$_sel" = runit ] && [ "$_pid1" != "runit-init" ] && [ "$_pid1" != "runit" ]; then
         echo "  $(t 'Note:              runit is selected; reboot to boot with runit.' 'Nota:             runit esta escolhido; reinicie para iniciar com runit.')"
+    elif [ "$_sel" = openrc ] && [ "$(pkg_state openrc)" != "installed" ]; then
+        echo "  $(t 'Note:              OpenRC is selected but not installed.' 'Nota:             OpenRC esta selecionado, mas nao esta instalado.')"
+    elif [ "$_sel" = openrc ] && [ "$_pid1" != "init" ] && [ "$_pid1" != "sysvinit" ]; then
+    echo "  $(t 'Note:              OpenRC uses SysVinit as PID 1; reboot to apply the selected profile.' 'Nota:             OpenRC usa SysVinit como PID 1; reinicie para aplicar o perfil selecionado.')"
     fi
     if [ -x "$(init_binary "$_sel")" ]; then
         echo "  $(t 'Init binary:       present' 'Binario do init:   presente')"
     else
         echo "  $(t 'Init binary:       missing (run: clover-init set sysvinit)' 'Binario do init:   ausente (rode: clover-init set sysvinit)')"
     fi
-    echo "  $(t 'Init freedom:     sysvinit, runit (systemd is not installed)' 'Liberdade de init: sysvinit, runit (o systemd nao esta instalado)')"
+    echo "  $(t 'Init profiles:    sysvinit, openrc services, runit (systemd is not installed)' 'Perfis de init:   sysvinit, servicos OpenRC, runit (systemd nao esta instalado)')"
     if [ -d /etc/service ]; then
         _runit_count="$(find /etc/service -mindepth 1 -maxdepth 1 2>/dev/null | wc -l | tr -d ' ')"
         echo "  $(t 'Runit services:    /etc/service (' "$_runit_count" ' entries, managed with sv)' 'Servicos runit:    /etc/service (' "$_runit_count" ' entradas, gerenciadas com sv)')"
@@ -112,7 +225,7 @@ show_status() {
 
 show_list() {
     echo "$(t 'Available inits in Clover GNU/Linux:' 'Inits disponiveis no Clover GNU/Linux:')"
-    for i in sysvinit runit; do
+    for i in sysvinit openrc runit; do
         state="$(pkg_state "$(init_package "$i")")"
         if lang_is_pt; then
             [ "$state" = "installed" ] && state="instalado" || state="nao instalado"
@@ -134,7 +247,7 @@ TARGET=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --dry-run) DRY=1; shift ;;
-        sysvinit|runit) TARGET="$1"; shift ;;
+        sysvinit|openrc|runit) TARGET="$1"; shift ;;
         *) echo "$(t "ERROR: unknown option: $1" "ERRO: opcao desconhecida: $1")" >&2; exit 2 ;;
     esac
 done
@@ -143,24 +256,31 @@ case "$CMD" in
     status) show_status ;;
     list)   show_list ;;
     set)
-        [ -n "$TARGET" ] || { echo "$(t 'ERROR: use: clover-init set sysvinit|runit' 'ERRO: use: clover-init set sysvinit|runit')" >&2; exit 2; }
+        [ -n "$TARGET" ] || { echo "$(t 'ERROR: use: clover-init set sysvinit|openrc|runit' 'ERRO: use: clover-init set sysvinit|openrc|runit')" >&2; exit 2; }
         BIN="$(init_binary "$TARGET")"
         PKG="$(init_package "$TARGET")"
         if [ "$DRY" -eq 1 ]; then
-            echo "apt-get update && apt-get install -y $PKG"
+            printf 'apt-get update && apt-get -s install --no-install-recommends'
+            printf ' %s' "$(required_packages "$TARGET" | tr '\n' ' ')"
+            printf '\napt-get install -y --no-install-recommends'
+            printf ' %s' "$(required_packages "$TARGET" | tr '\n' ' ')"
+            printf '\n'
             if [ "$TARGET" = "runit" ]; then
+                echo "# runit-init replaces sysvinit-core; GRUB selects init=/sbin/runit-init"
+                echo "# preserve SysV service enablement links for switching back"
+                echo "# register enabled services only when /etc/sv/<service>/run exists"
                 echo "mkdir -p /etc/service"
-                echo "[ -x /etc/sv/clover-plymouth-status/run ] && ln -sfn /etc/sv/clover-plymouth-status /etc/service/clover-plymouth-status  # Clover Plymouth status" 
-                echo "# runit-init conflicts with sysvinit-core; clover-init set sysvinit restores SysVinit"
+                echo "[ ! -e /etc/service/clover-plymouth-status ] && [ -x /etc/sv/clover-plymouth-status/run ] && ln -s /etc/sv/clover-plymouth-status /etc/service/clover-plymouth-status"
                 echo "# runit supervision: sv status /etc/service/* (create links in /etc/service from /etc/sv or /etc/init.d)"
-            else
-                echo "$(t 'apt-get purge -y runit-init  # if installed (restores /sbin/init as SysVinit)' 'apt-get purge -y runit-init  # se instalado (restaura /sbin/init como SysVinit)')"
+            fi
+            if [ "$(selected_init)" != "$TARGET" ]; then
+                echo "# migrate enabled services between the current profile and $TARGET"
             fi
             echo "write $CONF: INIT=$TARGET"
-            if [ "$TARGET" = "sysvinit" ]; then
-                echo "$(t "write $GRUB_CFG: no init= parameter (SysVinit is the default)" "gravar $GRUB_CFG: sem parametro init= (o SysVinit e o padrao)")"
+            if [ "$TARGET" = "runit" ]; then
+                echo "write $GRUB_CFG: init=/sbin/runit-init"
             else
-                echo "$(t "write $GRUB_CFG: GRUB_CMDLINE_LINUX_DEFAULT=\"\$GRUB_CMDLINE_LINUX_DEFAULT init=$BIN\"" "gravar $GRUB_CFG: GRUB_CMDLINE_LINUX_DEFAULT=\"\$GRUB_CMDLINE_LINUX_DEFAULT init=$BIN\"")"
+                echo "remove $GRUB_CFG: SysVinit PID 1"
             fi
             echo "test -x $BIN"
             echo "update-initramfs -u"
@@ -178,41 +298,95 @@ case "$CMD" in
             exit 1
         fi
         export DEBIAN_FRONTEND=noninteractive
-        if [ -x /usr/local/bin/clover-presnapshot ]; then
-            /usr/local/bin/clover-presnapshot create --reason "clover-init-$TARGET" --quiet >/dev/null 2>&1 || true
+        CURRENT_PROFILE="$(selected_init)"
+        collect_enabled_services "$CURRENT_PROFILE"
+        PACKAGES=()
+        NEED_APT=0
+        while IFS= read -r package; do
+            PACKAGES+=("$package")
+            if [ "$(pkg_state "$package")" != "installed" ]; then
+                NEED_APT=1
+            fi
+        done < <(required_packages "$TARGET")
+        if [ "$TARGET" = "runit" ] && [ "$(pkg_state sysvinit-core)" = "installed" ]; then
+            NEED_APT=1
+        elif [ "$TARGET" = "sysvinit" ] && { [ "$(pkg_state runit-init)" = "installed" ] || [ "$(pkg_state openrc)" = "installed" ]; }; then
+            NEED_APT=1
+        elif [ "$TARGET" = "openrc" ] && { [ "$(pkg_state runit-init)" = "installed" ] || [ "$(pkg_state sysv-rc)" = "installed" ]; }; then
+            NEED_APT=1
         fi
-        if [ "$(pkg_state "$PKG")" != "installed" ]; then
-            echo "==> $(t "Installing $PKG (init: $TARGET)" "Instalando $PKG (init: $TARGET)")"
-            apt-get update && apt-get install -y --no-install-recommends "$PKG" || {
-                echo "$(t "ERROR: could not install $PKG." "ERRO: nao foi possivel instalar $PKG.")" >&2; exit 1; }
+        if [ "$NEED_APT" -eq 1 ]; then
+            echo "==> $(t "Checking the package transaction for init: $TARGET" "Verificando a transacao de pacotes para o init: $TARGET")"
+            apt-get update || {
+                echo "$(t 'ERROR: could not update the package lists.' 'ERRO: nao foi possivel atualizar as listas de pacotes.')" >&2
+                exit 1
+            }
+            PLAN="$(LC_ALL=C apt-get -s install --no-install-recommends "${PACKAGES[@]}" 2>&1)" || {
+                printf '%s\n' "$PLAN" >&2
+                echo "$(t 'ERROR: could not simulate the package transaction.' 'ERRO: nao foi possivel simular a transacao de pacotes.')" >&2
+                exit 1
+            }
+            check_apt_removals "$TARGET" "$PLAN" || exit 1
+            if [ -x /usr/local/bin/clover-presnapshot ]; then
+                /usr/local/bin/clover-presnapshot create --reason "clover-init-$TARGET" --quiet >/dev/null 2>&1 || true
+            fi
+            echo "==> $(t "Installing init packages: ${PACKAGES[*]}" "Instalando pacotes do init: ${PACKAGES[*]}")"
+            apt-get install -y --no-install-recommends "${PACKAGES[@]}" || {
+                echo "$(t "ERROR: could not install the init packages." "ERRO: nao foi possivel instalar os pacotes do init.")" >&2
+                exit 1
+            }
         fi
-        if [ "$TARGET" = "sysvinit" ] && pkg_state runit-init | grep -qx installed; then
-            # sysvinit-core conflicts with runit-init; install may have already removed it.
-            dpkg --purge runit-init >/dev/null 2>&1 || true
-        fi
+        for package in "${PACKAGES[@]}"; do
+            if [ "$(pkg_state "$package")" != "installed" ]; then
+                echo "$(t "ERROR: package $package is not installed." "ERRO: o pacote $package nao esta instalado.")" >&2
+                exit 1
+            fi
+        done
         if [ ! -x "$BIN" ]; then
             echo "$(t "ERROR: $BIN is missing after installing $PKG." "ERRO: $BIN esta ausente depois de instalar $PKG.")" >&2
+            exit 1
+        fi
+        if [ "$TARGET" = openrc ] && ! command -v rc-update >/dev/null 2>&1; then
+            echo "$(t 'ERROR: rc-update is missing after installing OpenRC.' 'ERRO: rc-update nao foi encontrado apos instalar OpenRC.')" >&2
             exit 1
         fi
         if [ "$TARGET" = "runit" ]; then
             mkdir -p /etc/service
             # Clover Plymouth theme: supervise the status feeder if installed.
-            if [ -x /etc/sv/clover-plymouth-status/run ]; then
-                ln -sfn /etc/sv/clover-plymouth-status /etc/service/clover-plymouth-status 2>/dev/null || true
+            if [ ! -e /etc/service/clover-plymouth-status ] && [ ! -L /etc/service/clover-plymouth-status ] && [ -x /etc/sv/clover-plymouth-status/run ]; then
+                ln -s /etc/sv/clover-plymouth-status /etc/service/clover-plymouth-status || {
+                    echo "$(t 'ERROR: could not enable the Clover Plymouth runit service.' 'ERRO: nao foi possivel habilitar o servico runit do Plymouth do Clover.')" >&2
+                    exit 1
+                }
             fi
             if ! command -v sv >/dev/null 2>&1; then
-                apt-get install -y --no-install-recommends runit >/dev/null 2>&1 || true
+                echo "$(t 'ERROR: the sv command is missing after installing runit.' 'ERRO: o comando sv nao foi encontrado apos instalar o runit.')" >&2
+                exit 1
             fi
+        fi
+        if [ "$CURRENT_PROFILE" != "$TARGET" ]; then
+            if [ "$TARGET" = openrc ]; then
+                command -v rc-update >/dev/null 2>&1 || {
+                    echo "$(t 'ERROR: rc-update is missing; cannot preserve service startup settings.' 'ERRO: rc-update nao foi encontrado; nao e possivel preservar os servicos habilitados.')" >&2
+                    exit 1
+                }
+            elif [ "$TARGET" = sysvinit ]; then
+                command -v update-rc.d >/dev/null 2>&1 || {
+                    echo "$(t 'ERROR: update-rc.d is missing; cannot preserve service startup settings.' 'ERRO: update-rc.d nao foi encontrado; nao e possivel preservar os servicos habilitados.')" >&2
+                    exit 1
+                }
+            fi
+            restore_service_state "$TARGET" || exit 1
         fi
         mkdir -p /etc/default/grub.d
         printf '# Clover GNU/Linux - selected init (clover-init)\nINIT=%s\n' "$TARGET" > "$CONF"
-        if [ "$TARGET" = "sysvinit" ]; then
-            rm -f "$GRUB_CFG"
-        else
+        if [ "$TARGET" = "runit" ]; then
             cat > "$GRUB_CFG" <<EOF
-# Clover GNU/Linux - init choice: boot with $TARGET
-GRUB_CMDLINE_LINUX_DEFAULT="\${GRUB_CMDLINE_LINUX_DEFAULT} init=$BIN"
+# Clover GNU/Linux - init choice: boot with runit
+GRUB_CMDLINE_LINUX_DEFAULT="\${GRUB_CMDLINE_LINUX_DEFAULT} init=/sbin/runit-init"
 EOF
+        else
+            rm -f "$GRUB_CFG"
         fi
         # Keep os-release INIT= aligned with the selected init.
         for osr in /etc/os-release /usr/lib/os-release; do
@@ -230,8 +404,10 @@ EOF
         if [ "$TARGET" = "runit" ]; then
             t '  (runit service directory: /etc/service; manage with: ls /etc/service && sudo sv status /etc/service/*)' '  (diretorio de servicos runit: /etc/service; gerencie com: ls /etc/service && sudo sv status /etc/service/*)'
             t '  (runit-init replaces sysvinit-core; run clover-init set sysvinit to restore SysVinit)' '  (runit-init substitui sysvinit-core; rode clover-init set sysvinit para restaurar o SysVinit)'
+        elif [ "$TARGET" = "openrc" ]; then
+            t '  (OpenRC manages services; SysVinit remains PID 1)' '  (OpenRC gerencia servicos; SysVinit continua como PID 1)'
         else
-            t '  (GRUB menu entry without the init= parameter always boots SysVinit)' '  (a entrada do GRUB sem o parametro init= sempre inicia o SysVinit)'
+            t '  (GRUB menu entry without the init= parameter boots SysVinit)' '  (a entrada do GRUB sem o parametro init= inicia o SysVinit)'
         fi
         ;;
     -h|--help)

@@ -1,7 +1,6 @@
 #!/bin/sh
 # Clover GNU/Linux - clover-plymouth-feed
-# Sends boot status to Plymouth with the active init name (sysvinit or runit)
-# so the Clover theme shows the init running its commands.
+# Sends boot status to Plymouth with the selected service/init manager.
 #
 # Usage:
 #   clover-plymouth-feed init
@@ -10,7 +9,7 @@
 #
 # Test hooks (environment):
 #   CLOVER_PLYMOUTH_BIN      path to the plymouth client (default /usr/bin/plymouth)
-#   CLOVER_INIT_OVERRIDE     force sysvinit or runit
+#   CLOVER_INIT_OVERRIDE     force sysvinit, openrc or runit
 #   CLOVER_INIT_CONF         path to clover-init.conf (default /etc/clover-init.conf)
 #   CLOVER_RC_DIRS           space separated SysVinit rc directories
 #   CLOVER_RUNIT_DIR         runit service directory (default /etc/service)
@@ -38,7 +37,7 @@ detect_init() {
     if [ -r "$CONF" ]; then
         ini="$(sed -n 's/^INIT=//p' "$CONF" 2>/dev/null | head -n 1)"
         case "$ini" in
-            sysvinit|runit) echo "$ini"; return 0 ;;
+            sysvinit|openrc|runit) echo "$ini"; return 0 ;;
         esac
     fi
     pid1="$(cat /proc/1/comm 2>/dev/null || true)"

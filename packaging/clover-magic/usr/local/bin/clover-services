@@ -3,7 +3,7 @@
 """
 Clover GNU/Linux - clover-services (Python 3 + GTK 3)
 =====================================================================
-Friendly service manager for SysVinit (runit compatible). Lists the scripts
+Friendly service manager for SysVinit, OpenRC, and runit. Lists the scripts
 in /etc/init.d, shows if each service is enabled at boot, lets you see the
 status, start, stop, restart, reload, enable or disable it, and repairs boot
 links and init script permissions. Root actions open through clover-magic-cmd
@@ -75,6 +75,8 @@ def boot_link(directory, prefix, name):
 
 
 def boot_enabled(name):
+    if selected_service_manager() == "openrc":
+        return (Path("/etc/runlevels/default") / name).exists()
     for rl in RUNLEVELS:
         if boot_link(f"/etc/rc{rl}.d", "S", name):
             return True
@@ -93,6 +95,18 @@ def current_init():
         return Path("/proc/1/comm").read_text(encoding="utf-8").strip()
     except OSError:
         return "unknown"
+
+
+def selected_service_manager():
+    try:
+        for line in Path("/etc/clover-init.conf").read_text(encoding="utf-8").splitlines():
+            if line.startswith("INIT="):
+                value = line.split("=", 1)[1].strip()
+                if value in ("openrc", "runit", "sysvinit"):
+                    return value
+    except OSError:
+        pass
+    return "sysvinit"
 
 
 def runit_service_names():
@@ -152,6 +166,13 @@ ACTIONS = {
 ACTIONS = {k: (tr(v[0]), v[1]) for k, v in ACTIONS.items()}
 
 
+def action_command(key, name):
+    if selected_service_manager() == "openrc" and key in ("enable", "disable"):
+        operation = "add" if key == "enable" else "del"
+        return f"rc-update {operation} {name} default"
+    return ACTIONS[key][1].format(s=name)
+
+
 def repair_commands(dry_run=False):
     """Fix executable bits, broken rc*.d links and refresh enabled services."""
     messages = []
@@ -164,45 +185,46 @@ def repair_commands(dry_run=False):
                     script.chmod(script.stat().st_mode | 0o111)
                 except OSError:
                     pass
-    for rc in ("/etc/rc0.d", "/etc/rc1.d", "/etc/rc2.d", "/etc/rc3.d",
-               "/etc/rc4.d", "/etc/rc5.d", "/etc/rc6.d", "/etc/rcS.d"):
-        d = Path(rc)
-        if not d.is_dir():
-            continue
-        for entry in sorted(d.iterdir()):
-            m = re.match(r"^[SK]\d{2}(.+)$", entry.name)
-            if not m:
+    if selected_service_manager() != "openrc":
+        for rc in ("/etc/rc0.d", "/etc/rc1.d", "/etc/rc2.d", "/etc/rc3.d",
+                   "/etc/rc4.d", "/etc/rc5.d", "/etc/rc6.d", "/etc/rcS.d"):
+            d = Path(rc)
+            if not d.is_dir():
                 continue
-            target = entry.resolve() if entry.is_symlink() else None
-            if entry.is_symlink() and not target.exists():
+            for entry in sorted(d.iterdir()):
+                m = re.match(r"^[SK]\d{2}(.+)$", entry.name)
+                if not m:
+                    continue
+                target = entry.resolve() if entry.is_symlink() else None
+                if entry.is_symlink() and not target.exists():
+                    messages.append(f"rm -f {entry}")
+                    if not dry_run:
+                        try:
+                            entry.unlink()
+                        except OSError:
+                            pass
+                elif entry.is_symlink() and target and target.name not in service_names():
+                    messages.append(f"rm -f {entry}")
+                    if not dry_run:
+                        try:
+                            entry.unlink()
+                        except OSError:
+                            pass
+        # Recreate standard links for services that are enabled at boot.
+        for name in service_names():
+            if boot_enabled(name):
+                messages.append(f"update-rc.d {name} defaults")
+                if not dry_run:
+                    subprocess.run(["update-rc.d", name, "defaults"], capture_output=True)
+        # Stale live links must never survive on an installed system.
+        for rc in Path("/etc").glob("rc*.d"):
+            for entry in rc.glob("*live-*"):
                 messages.append(f"rm -f {entry}")
                 if not dry_run:
                     try:
                         entry.unlink()
                     except OSError:
                         pass
-            elif entry.is_symlink() and target and not target.name in service_names():
-                messages.append(f"rm -f {entry}")
-                if not dry_run:
-                    try:
-                        entry.unlink()
-                    except OSError:
-                        pass
-    # Recreate the standard links for services that are enabled at boot.
-    for name in service_names():
-        if boot_enabled(name):
-            messages.append(f"update-rc.d {name} defaults")
-            if not dry_run:
-                subprocess.run(["update-rc.d", name, "defaults"], capture_output=True)
-    # Stale live links must never survive on an installed system.
-    for rc in Path("/etc").glob("rc*.d"):
-        for entry in rc.glob("*live-*"):
-            messages.append(f"rm -f {entry}")
-            if not dry_run:
-                try:
-                    entry.unlink()
-                except OSError:
-                    pass
     return messages
 
 
@@ -243,8 +265,8 @@ def print_service_status(name=None):
 
 def print_dry_run():
     print(f"{APP_NAME} {APP_VERSION} - actions")
-    for key, (title, cmd) in ACTIONS.items():
-        print(f"{key:<8} {cmd.format(s='SERVICE')}")
+    for key, (title, _cmd) in ACTIONS.items():
+        print(f"{key:<8} {action_command(key, 'SERVICE')}")
     print("repair   " + "; ".join(repair_commands(dry_run=True)[:4]) + " ...")
     return 0
 
@@ -305,7 +327,7 @@ def run_gui():
     header = Gtk.HeaderBar()
     header.set_show_close_button(True)
     header.set_title(APP_NAME)
-    header.set_subtitle(tr("Start, stop and enable services - works with SysVinit (runit optional)"))
+    header.set_subtitle(tr("Start, stop and enable services - SysVinit, OpenRC or runit"))
     win.set_titlebar(header)
     refresh_btn = Gtk.Button.new_from_icon_name("view-refresh-symbolic", Gtk.IconSize.BUTTON)
     refresh_btn.set_tooltip_text(tr("Refresh"))
@@ -403,8 +425,8 @@ def run_gui():
         if key == "status":
             show_status(name)
             return
-        title, tmpl = ACTIONS[key]
-        run_magic(title.format(s=name) + " (Serviceman)", tmpl.format(s=name))
+        title, _tmpl = ACTIONS[key]
+        run_magic(title.format(s=name) + " (Serviceman)", action_command(key, name))
         # Refresh boot state shortly after enable/disable.
         if key in ("enable", "disable"):
             def reload_later():

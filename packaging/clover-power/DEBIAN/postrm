@@ -1,9 +1,20 @@
 #!/bin/sh
 # Clover - pos-remocao do clover-power
 set -e
+
+INIT_PROFILE="$(sed -n 's/^INIT=//p' /etc/clover-init.conf 2>/dev/null | head -n 1)"
+
+disable_service() {
+    if [ "$INIT_PROFILE" = openrc ] && command -v rc-update >/dev/null 2>&1; then
+        rc-update del "$1" default >/dev/null 2>&1 || true
+    else
+        update-rc.d -f "$1" remove >/dev/null 2>&1 || true
+    fi
+}
+
 if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
-    update-rc.d -f power-profiles-daemon remove >/dev/null 2>&1 || true
-    update-rc.d -f clover-thermal remove >/dev/null 2>&1 || true
+    disable_service power-profiles-daemon
+    disable_service clover-thermal
     rm -f /run/power-profiles-daemon.pid /var/lib/clover/thermal-mode 2>/dev/null || true
 fi
 exit 0

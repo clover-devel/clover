@@ -4,6 +4,16 @@
 # base-files quando o pacote é removido/purgado.
 set -e
 
+INIT_PROFILE="$(sed -n 's/^INIT=//p' /etc/clover-init.conf 2>/dev/null | head -n 1)"
+
+disable_service() {
+    if [ "$INIT_PROFILE" = openrc ] && command -v rc-update >/dev/null 2>&1; then
+        rc-update del "$1" default >/dev/null 2>&1 || true
+    else
+        update-rc.d -f "$1" remove >/dev/null 2>&1 || true
+    fi
+}
+
 undivert_breeze() {
     f="$1"
     if dpkg-divert --package clover-base-config --listpackage "$f" >/dev/null 2>&1; then
@@ -58,9 +68,10 @@ case "$1" in
                 [ -d "/usr/share/icons/$t" ] && gtk-update-icon-cache -qtf "/usr/share/icons/$t" >/dev/null 2>&1 || true
             done
         fi
-        update-rc.d -f zramswap remove >/dev/null 2>&1 || true
-        update-rc.d -f clover-bootcheck remove >/dev/null 2>&1 || true
-        update-rc.d -f clover-shutdown remove >/dev/null 2>&1 || true
+        disable_service zramswap
+        disable_service clover-swapfile
+        disable_service clover-bootcheck
+        disable_service clover-shutdown
         ;;
 esac
 

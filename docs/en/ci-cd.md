@@ -7,8 +7,7 @@ All workflows live in `.github/workflows/`. Each ISO workflow installs validatio
 ## `.github/workflows/build-iso.yml`
 
 - Triggered on push to `main`, pull requests touching config/packaging/scripts/Makefile and workflow, manual dispatch, and tags `v*`.
-- Jobs: `verify`, `build-iso` (Desktop ISO), `smoke-iso` (QEMU optional) and release upload. Similar workflows exist for Summit, Server, Lite Trinity, Summit Lite Trinity, Lite OpenBox, Summit Lite OpenBox and Netinstall.
-- Desktop and Lite workflows also accept alpha tags matching `27.01.*-alfa` to publish the Desktop/Lite alpha line.
+- Jobs: `verify`, `build-iso` (Desktop ISO), `smoke-iso` (QEMU) and release upload. The only other ISO workflow is Summit.
 
 ## `.github/workflows/build-repo.yml`
 
@@ -42,8 +41,7 @@ All workflows live in `.github/workflows/`. Each ISO workflow installs validatio
 
 ```bash
 gh workflow run build-iso.yml -f squash_comp=zstd -f zstd_level=19 --repo clover-devel/clover
-gh workflow run build-iso-trinity.yml -f squash_comp=zstd -f zstd_level=19 --repo clover-devel/clover
-gh workflow run build-iso-openbox.yml -f squash_comp=zstd -f zstd_level=19 --repo clover-devel/clover
+gh workflow run build-iso-summit.yml -f squash_comp=zstd -f zstd_level=19 --repo clover-devel/clover
 gh workflow run build-repo.yml --repo clover-devel/clover
 gh run list --repo clover-devel/clover
 gh run watch <run-id> --repo clover-devel/clover

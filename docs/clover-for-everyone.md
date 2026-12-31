@@ -25,21 +25,16 @@ sudo clover-profile apply gamer  # instala o perfil
 
 O perfil filtra os pacotes que não existem no repositório atual e avisa. Nada é instalado sem mostrar o comando antes. Depois de instalar, saia e entre de novo na sessão para os grupos novos (`audio`, `input`, `video`, `render`, `docker`) valerem. O perfil `developer` já deixa o Podman rootless e os wrappers `docker`/`docker-compose` prontos; para trocar para Docker, rode `sudo clover-dev setup docker` (ele remove o Podman para manter apenas um motor).
 
-## Uma edição para cada uso
+## Edições mantidas
 
 | Edição | ISO | Para quem |
 |---|---|---|
 | **Clover GNU/Linux** (Desktop) | `clover-amd64.iso` | Dia a dia no KDE Plasma 6: escritório, estudo, jogos, multimédia e desenvolvimento |
-| **Clover Summit** | `clover-summit-amd64.iso` | Máquinas de trabalho, escolas e ambientes corporativos que querem só o kernel LTS e atualizações conservadoras |
-| **Clover Lite Trinity** | `clover-lite-trinity-amd64.iso` | PCs antigos e atuais: Trinity Desktop com tema Clover Breath, trinity-clover-logo, clover-wave, Picom e Conky |
-| **Clover Summit Lite Trinity** | `clover-summit-lite-trinity-amd64.iso` | Trinity leve com kernel LTS e LibreOffice Fresh |
-| **Clover Lite OpenBox** | `clover-lite-openbox-amd64.iso` | OpenBox puro com tema Clover Breath, Polybar, Rofi, Dunst, Picom e Conky |
-| **Clover Summit Lite OpenBox** | `clover-summit-lite-openbox-amd64.iso` | OpenBox + Polybar leve com kernel LTS e LibreOffice Fresh |
-| **Clover Server** | `clover-server-amd64.iso` | Homelabs, servidores em produção, infra/redes: sem ambiente gráfico, com SSH, firewall e helpers de administração |
+| **Clover Summit** | `clover-summit-amd64.iso` | Máquinas de trabalho, escolas e ambientes corporativos que querem o kernel LTS e atualizações conservadoras |
 
 ## O que todas as edições têm em comum
 
-- Base **Devuan estável** (Excalibur, Debian 13 sem `systemd`) com **SysVinit** (runit opcional no Desktop pelo `clover-init`).
+- Base **Devuan Excalibur** (sem `systemd`), KDE Plasma e SDDM. Desktop usa SysVinit por padrão; Summit usa OpenRC sobre SysVinit. O runit continua opcional pelo `clover-init`.
 - Repositório APT do Clover assinado, com pin 600, e backports opt-in (prioridade 100) só no Desktop.
 - Instalador Calamares (BIOS e UEFI). Ao terminar a instalação, o Calamares e o `clover-install` são removidos do sistema instalado.
 - Tema Clover Fluent (padrão) e Clover Breath (base Manjaro Breath) disponíveis; ícones CloverFluent e Breeze coloridos no Desktop.

@@ -6,16 +6,12 @@
 #
 #   config/layers/00-base-core             Devuan Excalibur + SysVinit + tools
 #   config/layers/10-kernel-standard       current kernel from backports
-#   config/layers/10-kernel-lts            LTS kernel only (Summit/Server)
+#   config/layers/10-kernel-lts            LTS kernel only (Summit)
 #   config/layers/20-de-plasma6            KDE Plasma 6 desktop
-#   config/layers/20-de-trinity            Trinity Desktop (TDE)
-#   config/layers/20-de-openbox            OpenBox + Polybar + LightDM
-#   config/layers/20-headless-server       Servermaster (headless)
-#   config/layers/25-netinstall            Netinstall live environment
 #
-# Unified Lite editions compose 20-de-trinity + 20-de-openbox (both offline):
-#   lite          current kernel + Trinity + OpenBox
-#   summit-lite   LTS kernel + Trinity + OpenBox
+# Supported editions:
+#   desktop       KDE + SysVinit
+#   summit        KDE + OpenRC service manager
 #
 # Usage:
 #   scripts/compose-edition.sh <edition>                print the composed list
@@ -34,7 +30,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 LAYERS_DIR="$REPO_ROOT/config/layers"
 EDITIONS_DIR="$REPO_ROOT/config/editions"
 
-EDITIONS=(desktop summit server netinstall trinity summit-trinity openbox summit-openbox lite summit-lite)
+EDITIONS=(desktop summit)
 
 die() { echo "compose-edition: $*" >&2; exit 1; }
 
@@ -104,7 +100,7 @@ sync_edition() {
         printf '# Clover GNU/Linux - generated package list for edition: %s\n' "$edition"
         printf '# Source of truth: config/layers/* (composed by scripts/compose-edition.sh).\n'
         printf '# Re-generate with: scripts/compose-edition.sh --sync %s\n' "$edition"
-        printf '# Base: Devuan Excalibur with SysVinit; systemd is never included.\n\n'
+        printf '# Base: Devuan Excalibur; init defaults are edition-specific.\n\n'
         printf '%s\n' "$composed"
     } > "$tmp"
     mv -f "$tmp" "$target"

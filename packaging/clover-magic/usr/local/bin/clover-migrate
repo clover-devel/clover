@@ -36,6 +36,16 @@ lang_is_pt() {
 }
 t() { if lang_is_pt; then printf '%s\n' "$2"; else printf '%s\n' "$1"; fi; }
 
+INIT_PROFILE="$(sed -n 's/^INIT=//p' /etc/clover-init.conf 2>/dev/null | head -n 1)"
+
+enable_service() {
+    if [ "$INIT_PROFILE" = openrc ] && command -v rc-update >/dev/null 2>&1; then
+        rc-update add "$1" default >/dev/null 2>&1 || true
+    else
+        update-rc.d "$1" defaults >/dev/null 2>&1 || true
+    fi
+}
+
 MODE="migrate"
 DRY=0
 ROLLBACK_FILE=""
@@ -140,7 +150,7 @@ TARGET_HOME="$(getent passwd "$TARGET_USER" 2>/dev/null | cut -d: -f6)"
 
 DESIRED=""
 HAS_RELEASE=0
-for _ed in desktop summit server trinity summit-trinity openbox summit-openbox; do
+for _ed in desktop summit server trinity summit-trinity openbox summit-openbox lite lite-xfce lite-openbox; do
     [ -f "/usr/lib/clover/releases/$_ed" ] && HAS_RELEASE=1
 done
 if [ "$HAS_RELEASE" = 1 ] && [ -r /etc/clover-release ]; then
@@ -148,7 +158,7 @@ if [ "$HAS_RELEASE" = 1 ] && [ -r /etc/clover-release ]; then
 fi
 _inst() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok'; }
 case "$DESIRED" in
-    desktop|summit|server|trinity|summit-trinity|openbox|summit-openbox) ;;
+    desktop|summit|server|trinity|summit-trinity|openbox|summit-openbox|lite-xfce|lite-openbox) ;;
     *)
         # Legacy install (or no release package yet): infer from installed packages.
         # The old /etc/clover/edition marker is not trusted here because the
@@ -160,7 +170,9 @@ case "$DESIRED" in
             elif _inst clover-summit-trinity-release; then
                 DESIRED="summit-trinity"
             elif _inst clover-openbox-release; then
-                DESIRED="openbox"
+                DESIRED="lite-openbox"
+            elif _inst clover-lite-release; then
+                DESIRED="lite-xfce"
             elif _inst clover-trinity-release; then
                 DESIRED="trinity"
             elif _inst clover-server && ! _inst plasma-desktop; then
@@ -177,9 +189,13 @@ case "$DESIRED" in
         ;;
 esac
 REL_PKG="clover-${DESIRED}-release"
+case "$DESIRED" in
+    lite-xfce) REL_PKG="clover-lite-release" ;;
+    lite-openbox) REL_PKG="clover-openbox-release" ;;
+esac
 IS_LITE=0
 case "$DESIRED" in
-    trinity|summit-trinity|openbox|summit-openbox) IS_LITE=1 ;;
+    trinity|summit-trinity|openbox|summit-openbox|lite-xfce|lite-openbox) IS_LITE=1 ;;
 esac
 
 if [ "$DRY" -eq 1 ]; then
@@ -193,9 +209,13 @@ if [ "$DRY" -eq 1 ]; then
     echo "apt-get update"
     echo "DEBIAN_FRONTEND=noninteractive apt-get full-upgrade -y"
     echo "if ! dpkg-query -W -f='\${Status}' $REL_PKG 2>/dev/null | grep -q 'install ok installed'; then apt-get install -y --no-install-recommends $REL_PKG; fi"
-    echo "if [ -x /etc/init.d/elogind ]; then update-rc.d elogind defaults >/dev/null 2>&1 || true; fi"
-    echo "if [ -x /etc/init.d/dbus ]; then update-rc.d dbus defaults >/dev/null 2>&1 || true; fi"
-    echo 'for s in clover-shutdown clover-thermal power-profiles-daemon polkitd apparmor; do if [ -x "/etc/init.d/$s" ]; then update-rc.d "$s" defaults >/dev/null 2>&1 || true; fi; done'
+    if [ "$INIT_PROFILE" = openrc ]; then
+        echo "rc-update add elogind default; rc-update add dbus default"
+        echo "for s in clover-shutdown clover-thermal power-profiles-daemon polkitd apparmor; do [ -x \"/etc/init.d/\$s\" ] && rc-update add \"\$s\" default; done"
+    else
+        echo "update-rc.d elogind defaults; update-rc.d dbus defaults"
+        echo "for s in clover-shutdown clover-thermal power-profiles-daemon polkitd apparmor; do [ -x \"/etc/init.d/\$s\" ] && update-rc.d \"\$s\" defaults; done"
+    fi
     echo "if [ -S /run/dbus/system_bus_socket ] && [ -x /etc/init.d/power-profiles-daemon ]; then /etc/init.d/power-profiles-daemon restart >/dev/null 2>&1 || true; fi"
     echo "if [ -x /usr/local/bin/clover-thermal ]; then /usr/local/bin/clover-thermal apply --quiet >/dev/null 2>&1 || true; fi"
     echo "if dpkg-query -W -f='\${Status}' clover-desktop 2>/dev/null | grep -q 'install ok installed'; then apt-get install -y --no-install-recommends clover-power; fi"
@@ -317,7 +337,7 @@ fi
 
 for s in elogind dbus polkitd apparmor clover-shutdown clover-thermal power-profiles-daemon; do
     if [ -x "/etc/init.d/$s" ]; then
-        update-rc.d "$s" defaults >/dev/null 2>&1 || true
+        enable_service "$s"
     fi
 done
 if [ -S /run/dbus/system_bus_socket ] && [ -x /etc/init.d/power-profiles-daemon ]; then

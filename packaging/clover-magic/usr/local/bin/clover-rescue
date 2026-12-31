@@ -5,8 +5,9 @@ Clover GNU/Linux - clover-rescue (Python 3 + GTK 3)
 =====================================================================
 Recovery and maintenance center: GParted, TestDisk/PhotoRec, smartctl,
 ddrescue/fsarchiver instructions, Timeshift, a diagnosis pack and a terminal.
-Uses the native GTK 3 theme (no custom CSS). Tools open directly: GParted and
-Timeshift through polkit/pkexec, TestDisk and smartctl in Konsole with sudo.
+Uses the native GTK 3 theme (no custom CSS). GParted and Timeshift open
+directly and request administrative access themselves; TestDisk and smartctl
+open in Konsole with sudo.
 Each tool shows a human description; the exact command stays behind a
 "View command" button for audit.
 
@@ -66,7 +67,8 @@ TOOLS = [
         "id": "gparted",
         "label": tr("Edit partitions and disks (GParted)"),
         "desc": tr("Edit and manage partitions on disks and USB drives."),
-        "cmd": "pkexec /usr/sbin/gparted",
+        "cmd": "/usr/sbin/gparted",
+        "argv": ["/usr/sbin/gparted"],
         "icon": "drive-harddisk",
         "bin": "gparted",
         "pkg": "gparted",
@@ -108,7 +110,8 @@ TOOLS = [
         "id": "timeshift",
         "label": tr("Backup or restore the system (Timeshift)"),
         "desc": tr("Create or restore system snapshots with Timeshift."),
-        "cmd": "pkexec /usr/bin/timeshift-launcher",
+        "cmd": "/usr/bin/timeshift-launcher",
+        "argv": ["/usr/bin/timeshift-launcher"],
         "icon": "document-save",
         "bin": "timeshift-launcher",
         "pkg": "timeshift",
@@ -214,21 +217,10 @@ def launch_tool(tid):
         return False, "", missing
     if tool.get("terminal") or tool.get("script"):
         return _launch_in_terminal(tool) + ("",)
-    if not shutil.which("pkexec"):
-        gui = {
-            "gparted": "sudo /usr/sbin/gparted",
-            "timeshift": "sudo /usr/bin/timeshift-launcher",
-        }.get(tid)
-        if gui:
-            return _launch_in_terminal({"label": tool["label"], "script": gui}) + ("",)
     try:
-        subprocess.Popen(
-            ["/bin/sh", "-c", tool["cmd"]],
-            start_new_session=True,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        subprocess.Popen(tool["argv"], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL)
         return True, "", ""
     except OSError as exc:
         return False, str(exc), ""
@@ -368,7 +360,7 @@ def run_gui():
     root.set_border_width(14)
     win.add(root)
 
-    intro = Gtk.Label(label=tr("Tools to fix, diagnose and back up your system. GParted and Timeshift open with admin approval; TestDisk and smartctl open in a terminal with sudo."))
+    intro = Gtk.Label(label=tr("Tools to fix, diagnose and back up your system. GParted and Timeshift open directly and request admin approval themselves; TestDisk and smartctl open in a terminal with sudo."))
     intro.set_xalign(0)
     intro.set_line_wrap(True)
     intro.get_style_context().add_class("dim-label")

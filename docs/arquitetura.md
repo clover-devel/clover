@@ -2,6 +2,8 @@
 
 **Português** | [English](en/arquitetura.md)
 
+As únicas imagens mantidas são Desktop e Summit, ambas com KDE. Os pacotes e scripts legados descritos abaixo permanecem somente quando necessários para compatibilidade e migração de instalações antigas.
+
 ## Estrutura do repositório
 
 ```text
@@ -9,12 +11,6 @@
 ├── .github/workflows/
 │   ├── build-iso.yml                   # verify, build da ISO Desktop, smoke em QEMU, release
 │   ├── build-iso-summit.yml            # verify, build da ISO Clover Summit, release
-│   ├── build-iso-server.yml            # verify, build da ISO Clover Server, release
-│   ├── build-iso-trinity.yml           # verify, build da ISO Clover Lite Trinity, release
-│   ├── build-iso-summit-trinity.yml    # verify, build da ISO Clover Summit Lite Trinity, release
-│   ├── build-iso-openbox.yml           # verify, build da ISO Clover Lite OpenBox, release
-│   ├── build-iso-summit-openbox.yml    # verify, build da ISO Clover Summit Lite OpenBox, release
-│   ├── build-iso-netinstall.yml        # verify, build da ISO Clover Netinstall, release
 │   └── build-repo.yml                  # verify, rebuild upstream, publica APT assinado no Pages (clover-devel/clover)
 ├── org-profile/
 │   └── profile/README.md               # perfil da organização clover-devel (publicado em clover-devel/.github)
@@ -24,17 +20,15 @@
 │   ├── build.py                        # gera public/ com placeholders preenchidos
 │   └── .github/workflows/pages.yml     # workflow do site no repositório clover-devel/site
 ├── config/
-│   ├── editions/{desktop,summit,server,trinity,summit-trinity,openbox,summit-openbox}.env  # edições: nome, ISO, kernel, lista de pacotes
-│   ├── packages.list                   # lista enxuta de pacotes APT do Desktop/Summit (sem systemd, snap ou PIM)
-│   ├── packages-trinity.list           # lista do Clover Lite Trinity / Summit Lite Trinity
-│   ├── packages-openbox.list           # lista do Clover Lite OpenBox / Summit Lite OpenBox
-│   ├── packages-server.list            # lista do Clover Server (sem DE, SSH, firewall, Calamares)
+│   ├── editions/{desktop,summit}.env   # edições de ISO: nome, kernel, init e camadas
+│   ├── packages.list                   # lista Desktop (sem systemd, snap ou PIM)
+│   ├── packages-summit.list            # lista Summit
 │   ├── sources.list                    # Devuan Excalibur + updates + security + non-free-firmware
 │   ├── excalibur-backports.list        # backports (equivalente Devuan do trixie-backports)
 │   ├── apt-preferences                 # pinning 100 do backports
 │   └── devuan-archive-keyring.gpg      # chave do arquivo Devuan (usada com signed-by nos scripts)
 ├── packaging/
-│   ├── clover-base-config/             # identidade, sysctl, zram SysVinit, skel, wallpapers, logos
+│   ├── clover-base-config/             # identidade, sysctl, zswap/swapfile + zram live, skel, wallpapers, logos
 │   ├── clover-magic/                   # Sucuri, doctor, services, help, welcome, install
 │   ├── yogurt/                   # Yogurt: gerenciador de pacotes APT (CLI + GUI GTK 3)
 │   ├── clover-archive-keyring/         # chave pública do repositório APT
@@ -43,7 +37,7 @@
 │   ├── clover-edition/                 # auxiliar de release (apply-release/apply-edition)
 │   ├── clover-desktop-release/         # identidade Clover Desktop + pacotes do desktop
 │   ├── clover-summit-release/          # identidade Clover Summit (LTS) + LibreOffice Fresh
-│   ├── clover-server-release/          # identidade Clover Server + helpers de servidor
+│   ├── clover-server-release/          # marcador legado, apenas para migração de instalações existentes
 │   └── clover-server/                  # clover-server (sysadmin/homelab/enterprise) e clover-server-install
 ├── repo/
 │   ├── clover-archive-keyring.gpg      # chave pública (privada no secret do GitHub)
@@ -57,7 +51,7 @@
 │   ├── 03-build-iso.sh                 # limpeza final, SquashFS zstd, manifest, policy, ISO híbrida, SHA256SUMS
 │   ├── make-local-pkgs.sh              # constrói os .deb locais a partir de packaging/
 │   ├── edition.sh                      # carrega config/editions/<edição>.env
-│   ├── build.sh                        # orquestrador (root, trap de umount seguro; CLOVER_EDITION=desktop|summit|server)
+│   ├── build.sh                        # orquestrador (root, trap de umount seguro; CLOVER_EDITION=desktop|summit)
 │   ├── verify-repo.sh                  # lint, empacotamento, políticas, dry-run, ISO e repo APT
 │   ├── publish-site.sh                 # exporta site/ para clover-devel/site
 │   ├── migrate-to-clover-devel.sh      # migração floatingskies -> clover-devel (dry-run/--apply)
@@ -78,8 +72,8 @@ Construídos por `scripts/make-local-pkgs.sh` com `dpkg-deb --root-owner-group`,
 
 - `DEBIAN/control`, `conffiles`, `preinst`, `postinst`, `postrm`.
 - `/etc/os-release`, `/usr/lib/os-release`, `/etc/issue`, `/etc/issue.net`, `/etc/motd` e `/etc/lsb-release`: único conflito com `base-files`. O `preinst` usa `dpkg-divert --package clover-base-config --divert <arquivo>.debian --rename`; o `postrm` remove o divert e devolve os originais.
-- `/etc/default/grub.d/99-clover-branding.cfg`: `GRUB_DISTRIBUTOR="Clover"`, `GRUB_THEME="/boot/grub/themes/clover/theme.txt"`, `GRUB_DEFAULT=0` com `GRUB_SAVEDEFAULT=false` (sempre inicia a primeira entrada e evita o erro `sparse file not allowed` do `grubenv` em btrfs, ZFS ou LVM), `GRUB_DISABLE_OS_PROBER=false` (outros sistemas no menu) e parâmetros `zswap.enabled=0 nowatchdog` (o `postinst` roda `update-grub`). O tema fica em `/boot/grub/themes/clover/` (`theme.txt` só com logo e nome Clover GNU/Linux, `background.jpg` do Bamboo bem mais escuro, 1920x1080 em baseline SOF0 seguro para o GRUB, fontes Zilla Slab `.pf2`, painel translúcido e seleção teal do Breath, barra de timeout); a ISO live usa o mesmo tema.
-- `/etc/default/zramswap`, `/etc/init.d/zramswap`, `/etc/init.d/clover-bootcheck`: zram (lz4, 75% da RAM, fallback lz4 ou zstd) e marcador de boot; o `postinst` habilita com `update-rc.d`.
+- `/etc/default/grub.d/99-clover-branding.cfg`: `GRUB_DISTRIBUTOR="Clover"`, `GRUB_THEME="/boot/grub/themes/clover/theme.txt"`, `GRUB_DEFAULT=0` com `GRUB_SAVEDEFAULT=false` (evita o erro `sparse file not allowed` em btrfs, ZFS ou LVM), `GRUB_DISABLE_OS_PROBER=false` e zswap LZ4/zsmalloc com pool limitado a 20% no sistema instalado. A ISO live desativa zswap e usa zram.
+- `/etc/default/clover-swap`, `/etc/init.d/clover-swapfile`, `/etc/default/zramswap` e `/etc/init.d/zramswap`: o sistema instalado preserva swap existente ou cria `/swapfile` de 2–4 GiB com margem de espaço livre; a sessão live usa zram. O serviço trata Btrfs com `btrfs filesystem mkswapfile`.
 - `/etc/sysctl.d/99-clover.conf`, `/etc/sudoers.d/clover-live` (0440), `/etc/live/config.conf.d/10-clover.conf`, `/etc/sddm.conf.d/10-clover.conf`, `/etc/xdg/baloofilerc`, `/etc/flatpak/remotes.d/flathub.flatpakrepo`.
 - `/etc/initramfs-tools/hooks/clover-hardware` e `/etc/modprobe.d/clover-macbook.conf`: módulos de MacBook (teclado SPI, touchpad, SMC, gmux) e GPUs Intel, AMD e NVIDIA no initramfs; `hid_apple fnmode=2`. A etapa 02 regenera os initrds depois dos pacotes locais.
 - `/etc/xdg/kdeglobals` e `/etc/xdg/ksplashrc`: o Quick Settings usa Clover Breath / Clover Breath Light / Clover Breath Dark e o splash padrão do KDE é o Clover Breath (`Theme=org.clover.breath.desktop`).
@@ -88,7 +82,7 @@ Construídos por `scripts/make-local-pkgs.sh` com `dpkg-deb --root-owner-group`,
 - `/usr/share/konsole/Clover.profile` e `CloverLowContrast.colorscheme`: perfil do Konsole com contraste baixo.
 - `/usr/share/plasma/desktoptheme/breeze-{light,dark}/plasmarc`: contraste discreto e transparência adaptativa no papel de parede (instalados com `dpkg-divert`; o `postrm` remove o divert), com `defaultWallpaperTheme=Clover-coast-of-emerald`.
 - `/usr/share/wayland-sessions/*.desktop`: o `preinst` desvia todas as sessões Wayland com `dpkg-divert --rename` para `*.clover-disabled`, então o SDDM oferece só o Plasma X11 (`plasmax11.desktop`, com `kwin-x11`). O `postrm` devolve os arquivos.
-- Gerenciadores de login por edição: KDE/Summit usam SDDM (`plasmax11.desktop`); Clover Lite Trinity usa TDM (`tdm-trinity`, `/etc/trinity/tdm/tdmrc` com autologin live desligado na instalação e `/etc/skel/.dmrc` com `Session=clover-trinity`); Clover Lite OpenBox usa LightDM pré-configurado (`/etc/lightdm/lightdm.conf.d/10-clover.conf`, sessão `clover-openbox`, e `/etc/lightdm/lightdm-gtk-greeter.conf.d/10-clover.conf` com Clover Breath). O `02-chroot-setup.sh` habilita `sddm`, `tdm` ou `lightdm` conforme a edição; o `calamares-postinstall.sh` e o instalador simples removem o autologin live do gerenciador correto e mantêm o SDDM intacto nas edições KDE.
+- Gerenciador de login das ISOs mantidas: Desktop e Summit usam SDDM (`plasmax11.desktop`). O pós-installer do Calamares desativa o autologin live e preserva a configuração do SDDM.
 - `/usr/lib/firefox-esr/distribution/policies.json`: pasta de favoritos **Work & Study** no Firefox ESR (Google, Gmail, Drive, Maps, Wikipedia, GitHub, Stack Overflow e YouTube), para qualquer país.
 - `/usr/share/themes/{Breath,Breath-Dark}` (GTK 3/2; os temas Clover, Clover-Dark, Raspberry, Raspberry-Dark, Pop e Pop-Dark foram removidos), `/usr/share/color-schemes/` (CloverBreath e CloverBreathDark com as cores originais de BreathLight/BreathDark, além de BreathLight, BreathDark e extras), `/usr/share/plasma/desktoptheme/` (breath*, CloverBreath*), `/usr/share/plasma/look-and-feel/` (org.manjaro.breath*, org.clover.breath*), `/usr/share/pixmaps/`, `/usr/share/icons/` (hicolor e os ícones do Clover dentro do breeze e do breeze-dark, via `dpkg-divert` no preinst; todos os `start-here*` (normais, `-symbolic` e tamanhos 16 a 96, inclusive 48) são links para `clover-logo.png`/`clover-logo.svg`). O tema de ícones Breeze colorido vem do pacote `breeze-icon-theme` (`kf6-breeze-icon-theme`) na lista de pacotes; o `postinst` atualiza o cache de ícones.
 
@@ -105,7 +99,7 @@ migrar um servidor para desktop com `clover-convert desktop`.
 
 - Gerado por `make-local-pkgs.sh` com a identidade da edição (`EDITION`, `EDITION_NAME`, `EDITION_KIND`) em `/usr/lib/clover/edition`. O `postinst` ajusta `NAME`, `PRETTY_NAME` e `CLOVER_EDITION` em `/etc/os-release` e `/usr/lib/os-release`, `DISTRIB_DESCRIPTION`/`DISTRIB_ID` em `/etc/lsb-release` e grava `/etc/clover/edition`. No Server, remove `displaymanager` da sequência do Calamares (não há DM).
 
-### `clover-server`
+### `clover-server` (ferramentas opcionais, sem ISO própria)
 
 - `/usr/local/bin/clover-server` (Python 3): `status`, `doctor`, `service`, `ssh`, `firewall`, `user`, `share`, `homelab`, `enterprise check|harden` e `install`; tudo com `--dry-run` e sem `systemctl`. `/usr/local/bin/clover-server-install` inicia o Calamares no console (X11 mínimo com openbox). `/etc/profile.d/clover-server.sh` mostra a dica de login. O `postinst` habilita `ssh`, `cron` e `fail2ban` com `update-rc.d`.
 
@@ -122,7 +116,7 @@ migrar um servidor para desktop com `clover-convert desktop`.
 
 - Depende de `calamares`, `bash`, `rsync`. Conflita e substitui `calamares-settings-debian`.
 - `/etc/calamares/settings.conf` e os módulos (`welcome`, `partition`, `unpackfs`, `mount`, `machineid`, `fstab`, `displaymanager`, `bootloader`, `users`, `packages`, `finished`, `shellprocess@clover-postinstall`), mais a identidade em `/etc/calamares/branding/clover/`
-- Por edição, o `02-chroot-setup.sh` ajusta o Calamares da ISO: o seletor `netinstall` (e o `update_db` do módulo `packages`) só fica na ISO Clover Netinstall, e nas edições Lite o módulo `displaymanager` (que só conhece SDDM) sai da sequência, pois o TDM/LightDM é configurado pelo pós-instalação. O `netinstall.conf` traz os grupos Clover Lite/Summit Lite Trinity e OpenBox (sem Plasma/SDDM) e o repositório Trinity assinado é incluído na ISO Netinstall para esses grupos. (logo `clover-logo.png`, wordmark `clover-wordmark.png`, `show.qml` com 6 telas de apresentação usando `clover-wordmark.png`, a fonte Zilla Slab com licença OFL em `fonts/`, recursos, Yogurt unificado e dicas úteis, cores teal originais do Breath; telas verificadas visualmente em render Qt Quick offscreen).
+- As duas ISOs usam a mesma sequência do Calamares, com seleção de idioma/teclado, particionamento, usuários, SDDM, bootloader e pós-instalação. Não há seleção de pacotes nem ISO Netinstall. (Logo `clover-logo.png`, wordmark `clover-wordmark.png`, `show.qml` com 6 telas de apresentação, fonte Zilla Slab com licença OFL em `fonts/`, recursos, Yogurt unificado e dicas úteis.)
 - `/usr/local/bin/clover-store-catalog` (em `clover-magic`): baixa os dados AppStream do Debian trixie para `/var/lib/swcatalog`, troca o componente do sistema por `org.devuan.devuan`, baixa os ícones e roda `appstreamcli refresh-cache --force`. Chamado no build da ISO (etapa 02), no `clover-migrate` e na ação "Atualizar catálogo da Loja" da Central.
 - `/usr/lib/clover/calamares-postinstall.sh`: limpeza pós-instalação (remove sobras do live, autologin, sudoers do live, reativa os serviços com `update-rc.d`, regenera o GRUB).
 

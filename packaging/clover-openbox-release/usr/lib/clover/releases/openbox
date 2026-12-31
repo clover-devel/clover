@@ -1,5 +1,5 @@
 # Clover Lite OpenBox release identity
-EDITION="openbox"
+EDITION="lite-openbox"
 EDITION_NAME="Clover Lite OpenBox"
 EDITION_KIND="Lite"
 PROFILE="lite-openbox"
