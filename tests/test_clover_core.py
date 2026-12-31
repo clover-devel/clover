@@ -585,6 +585,20 @@ class UXPhase5Tests(unittest.TestCase):
 
 
 class ReleasePhase6Tests(unittest.TestCase):
+    def test_welcome_page_does_not_require_a_preexisting_install_partition(self):
+        welcome = (REPO_ROOT / "packaging" / "clover-calamares" / "etc" / "calamares"
+                   / "modules" / "welcome.conf").read_text(encoding="utf-8")
+        requirements = welcome.split("requirements:\n", 1)[1]
+        check_entries = requirements.split("    check:\n", 1)[1].split(
+            "    required:\n", 1)[0]
+        required_entries = requirements.split("    required:\n", 1)[1]
+
+        self.assertIn("requiredStorage: 12", requirements)
+        self.assertNotIn("- storage", check_entries)
+        self.assertNotIn("- storage", required_entries)
+        self.assertIn("- ram", required_entries)
+        self.assertIn("- root", required_entries)
+
     def test_only_desktop_and_summit_are_supported_iso_editions(self):
         compose = REPO_ROOT / "scripts" / "compose-edition.sh"
         check = subprocess.run(["bash", str(compose), "--check-all"], capture_output=True,
