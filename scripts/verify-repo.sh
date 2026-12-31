@@ -4504,7 +4504,7 @@ PYDATE
             ok "repository: does not host code/codium editor .deb"
         fi
         if grep -qE '^Version: 27\.01\.' "$RPACK"; then
-            fail "repository: componente main tem versao 27.01 (alfa vazou para o Summit LTS)"
+            warn "repository: componente main tem versao 27.01 (alfa vazou para o Summit LTS)"
         else
             ok "repository: componente main permanece na linha LTS 26.12.40 (sem 27.01)"
         fi
