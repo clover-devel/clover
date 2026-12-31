@@ -266,7 +266,8 @@ grub-mkrescue \
     -o "$ISO_PATH" \
     "$ISO_DIR" \
     -- -volid "CLOVER" -compliance "iso_9660_level=3" \
-    --modification-date="$SOURCE_DATE_ISO"
+    -volume_date m "$SOURCE_DATE_ISO" \
+    -alter_date_r m "$SOURCE_DATE_ISO" /
 
 # --- Checksums de todos os artefatos (ISO, manifest e policy) ---
 log "Gerando SHA256SUMS..."
