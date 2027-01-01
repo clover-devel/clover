@@ -201,8 +201,8 @@ def base_actions():
         {
             "id": "browser", "page": "start", "icon": "internet-web-browser",
             "title": "Web browser (Firefox)",
-            "desc": "Firefox ESR with the Clover work and study bookmarks.",
-            "exec": ["/usr/bin/firefox-esr"],
+            "desc": "Firefox Stable with the Clover work and study bookmarks.",
+            "exec": ["/usr/bin/firefox"],
         },
         {
             "id": "terminal", "page": "start", "icon": "utilities-terminal",

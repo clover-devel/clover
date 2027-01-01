@@ -4,6 +4,8 @@
 
 - [Guia completo em português](docs/contribuindo.md)
 - [Full English guide](docs/en/contributing.md)
+- [Manifesto Clover](docs/manifesto-clover.md)
+- [Código de Conduta](CODE_OF_CONDUCT.md)
 
 ## Quick start
 

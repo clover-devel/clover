@@ -479,7 +479,7 @@ ACTIONS = [
         "icon": "system-software-install",
         "badge": "Flatpak",
         "pkgs": ["flatpak"],
-        "cmd": "apt-get update && apt-get install -y flatpak kde-config-flatpak && flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo && flatpak install -y --noninteractive --or-update flathub org.onlyoffice.desktopeditors us.zoom.Zoom",
+        "cmd": "apt-get update && apt-get install -y flatpak kde-config-flatpak && flatpak remote-add --if-not-exists --system flathub https://flathub.org/repo/flathub.flatpakrepo && flatpak install -y --noninteractive --or-update flathub org.onlyoffice.desktopeditors us.zoom.Zoom",
     },
     {
         "id": "codecs",
@@ -499,7 +499,7 @@ ACTIONS = [
         "icon": "applications-games",
         "badge": "Games",
         "pkgs": ["flatpak"],
-        "cmd": "apt-get update && apt-get install -y flatpak kde-config-flatpak && flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo && flatpak install -y --noninteractive --or-update flathub com.valvesoftware.Steam net.lutris.Lutris",
+        "cmd": "apt-get update && apt-get install -y flatpak kde-config-flatpak && flatpak remote-add --if-not-exists --system flathub https://flathub.org/repo/flathub.flatpakrepo && flatpak install -y --noninteractive --or-update flathub com.valvesoftware.Steam net.lutris.Lutris",
     },
     {
         "id": "extras",
@@ -594,8 +594,8 @@ ACTIONS = [
     # ------------------------------ Appearance ------------------------------
     {
         "id": "theme-breath",
-        "title": "Clover Light (default)",
-        "desc": "Default Clover look (Clover Breath base): CloverBreath colour scheme and Plasma style, Breeze icons, Breeze window decoration, Breath GTK theme and light GTK 3/4 apps (Sucuri, Yogurt and all Clover tools). Applies live to Plasma, Trinity, OpenBox (Polybar/Rofi/Dunst), all GTK apps and, as root, the TDM/LightDM login screens.",
+        "title": "Clover Light",
+        "desc": "Optional light Clover Breath look: CloverBreath colour scheme and Plasma style, Breeze icons and window decoration, and the Breath GTK theme. Applies live to Plasma, Trinity, OpenBox, GTK apps and TDM/LightDM login screens.",
         "cat": "appearance",
         "icon": "preferences-desktop-color",
         "badge": "Light",
@@ -950,13 +950,13 @@ ACTIONS = [
     },
     {
         "id": "flatpak",
-        "title": "Flatpak + Flathub",
-        "desc": "Installs Flatpak, enables the Flathub repository and the Flatpak permissions KCM (System Settings > Flatpak). Yogurt and Clover Store install, remove and update Flatpak apps. Clover does not include Flatpak by default.",
+        "title": "Flatpak settings",
+        "desc": "Flatpak and the system-wide Flathub repository are ready to use. Installs the Flatpak permissions KCM (System Settings > Flatpak). Yogurt and Clover Store install, remove and update Flatpak apps.",
         "cat": "network",
         "icon": "system-software-install",
-        "badge": "Optional",
-        "pkgs": ["flatpak"],
-        "cmd": "apt-get update && apt-get install -y flatpak kde-config-flatpak && flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo && flatpak --version",
+        "badge": "Included",
+        "pkgs": ["kde-config-flatpak"],
+        "cmd": "apt-get update && apt-get install -y kde-config-flatpak && flatpak remote-add --if-not-exists --system flathub https://flathub.org/repo/flathub.flatpakrepo && flatpak --version",
     },
     {
         "id": "flatpak-update",
@@ -1311,8 +1311,8 @@ ACTIONS = [
     },
     {
         "id": "clover-themes",
-        "title": "System's Appearence (themes, layouts, wallpapers)",
-        "desc": "Opens System's Appearence: Clover Light/Dark and Breeze for Plasma 6, Trinity Desktop, OpenBox and GTK apps, plus desktop layouts and Clover wallpapers. Works without BigLinux components or systemd.",
+        "title": "System Appearance (themes, layouts, wallpapers)",
+        "desc": "Opens System Appearance: Flat Remix Green Light/Dark/Darkest, Clover Fluent, Clover Light/Dark and Breeze for Plasma 6, Trinity Desktop, OpenBox and GTK apps, plus desktop layouts and Clover wallpapers. Flat Remix uses Breeze for Plasma/Qt widgets and local Aurorae decorations, without Kvantum.",
         "cat": "appearance",
         "icon": "preferences-desktop-theme",
         "badge": "Themes",

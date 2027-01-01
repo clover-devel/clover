@@ -238,12 +238,12 @@ else
     ok "policy: no apt-mark hold"
 fi
 
-FORBIDDEN='^(systemd|systemd-sysv|systemd-resolved|libpam-systemd|snapd|flatpak|kmail|akregator|kontact|kde-full|kdepim|korganizer|kaddressbook|kuserfeedback)$'
+FORBIDDEN='^(systemd|systemd-sysv|systemd-resolved|libpam-systemd|snapd|kmail|akregator|kontact|kde-full|kdepim|korganizer|kaddressbook|kuserfeedback)$'
 mapfile -t PKGS < <(grep -vE '^\s*(#|$)' config/packages.list | sed 's/#.*//' | awk '{print $1}')
 BAD=()
 for p in "${PKGS[@]}"; do echo "$p" | grep -qE "$FORBIDDEN" && BAD+=("$p"); done
-if [ "${#BAD[@]}" -gt 0 ]; then fail "packages.list has forbidden packages: ${BAD[*]}"; else ok "packages.list without systemd/snapd/flatpak/PIM suite ($(( ${#PKGS[@]} )) packages)"; fi
-for need in sysvinit-core live-config-sysvinit eudev elogind kdialog konsole python3-gi gir1.2-gtk-3.0 zenity kinfocenter breeze-gtk-theme kscreen powerdevil bluedevil kde-config-updates kgamma kde-config-gtk-style-preview; do
+if [ "${#BAD[@]}" -gt 0 ]; then fail "packages.list has forbidden packages: ${BAD[*]}"; else ok "packages.list without systemd/snapd/PIM suite ($(( ${#PKGS[@]} )) packages)"; fi
+for need in sysvinit-core live-config-sysvinit eudev elogind flatpak kdialog konsole python3-gi gir1.2-gtk-3.0 zenity kinfocenter breeze-gtk-theme kscreen powerdevil bluedevil kde-config-updates kgamma kde-config-gtk-style-preview; do
     printf '%s\n' "${PKGS[@]}" | grep -x "$need" >/dev/null && ok "packages.list includes $need" || fail "packages.list missing $need"
 done
 printf '%s\n' "${PKGS[@]}" | grep -x 'python3-pyqt6' >/dev/null && fail "packages.list still has python3-pyqt6 (tools now use GTK 3)" || ok "packages.list: no PyQt6 (tools use GTK 3)"
@@ -384,7 +384,7 @@ assert 'clover-themes wallpaper set clover-foxy' in Path('packaging/clover-openb
 PYW
 then ok "48 Clover images (Foxy and Clover Fluent included): 48 common KDE packages + 4 Breath packages; Foxy in Trinity selector/menu and OpenBox menu; no duplicate screenshot symlinks"; else fail "invalid KDE wallpaper packages, Foxy or Trinity/OpenBox wallpaper selectors"; fi
 
-# Clover Fluent default: no custom Plasma layout/lock; skel kwinrc with Aurorae CloverFluent.
+# Flat Remix default: no custom Plasma layout/lock; Breeze widgets with Flat Remix Aurorae.
 for f in \
     etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc \
     etc/skel/.config/plasmarc \
@@ -392,24 +392,29 @@ for f in \
     etc/skel/.config/kscreenlockerrc; do
     [ ! -e "packaging/clover-base-config/$f" ] || fail "unexpected KDE layout/lock override in the base: $f"
 done
-ok "KDE default: no custom appletsrc/plasmarc/ksplash/kscreenlocker (Clover Fluent uses kwinrc + color schemes)"
+ok "KDE default: no custom appletsrc/plasmarc/ksplash/kscreenlocker (Flat Remix defaults use kwinrc + color schemes)"
 if [ -s packaging/clover-base-config/etc/skel/.config/kdeglobals ] \
-    && awk '/^\[Icons\]/{f=1;next} /^\[/{f=0} f && /^Theme=CloverFluent$/{ok=1} END{exit !ok}' packaging/clover-base-config/etc/skel/.config/kdeglobals \
-    && grep -q '^ColorScheme=CloverFluent$' packaging/clover-base-config/etc/skel/.config/kdeglobals \
+    && awk '/^\[Icons\]/{f=1;next} /^\[/{f=0} f && /^Theme=Flat-Remix-Green-Light$/{ok=1} END{exit !ok}' packaging/clover-base-config/etc/skel/.config/kdeglobals \
+    && grep -q '^ColorScheme=FlatRemixGreen$' packaging/clover-base-config/etc/skel/.config/kdeglobals \
+    && grep -q '^widgetStyle=Breeze$' packaging/clover-base-config/etc/skel/.config/kdeglobals \
     && ! grep -qE '^(AccentColor|Font|MenuFont|ToolbarFont)=' packaging/clover-base-config/etc/skel/.config/kdeglobals; then
-    ok "kdeglobals default: ColorScheme=CloverFluent + [Icons] Theme=CloverFluent with typography keys"
+    ok "kdeglobals default: Flat Remix Green Light scheme/icons with Breeze widgets"
 else
-    fail "kdeglobals must set CloverFluent and CloverFluent icons plus typography"
+    fail "kdeglobals must set Flat Remix Green Light and Breeze widgets"
 fi
 if [ -s packaging/clover-base-config/etc/skel/.config/kwinrc ] \
     && grep -q '^library=org.kde.kwin.aurorae$' packaging/clover-base-config/etc/skel/.config/kwinrc \
-    && grep -q '^theme=__aurorae__svg__CloverFluent$' packaging/clover-base-config/etc/skel/.config/kwinrc \
+    && grep -q '^theme=__aurorae__svg__Flat-Remix-Solid$' packaging/clover-base-config/etc/skel/.config/kwinrc \
     && [ -d packaging/clover-base-config/usr/share/aurorae/themes/CloverFluent ] \
     && [ -d packaging/clover-base-config/usr/share/aurorae/themes/CloverFluentDark ] \
-    && [ "$(find packaging/clover-base-config/usr/share/aurorae/themes -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 2 ]; then
-    ok "kwinrc default: Clover Fluent window decoration (aurorae __aurorae__svg__CloverFluent); both Clover Fluent Aurorae themes installed"
+    && [ "$(find packaging/clover-base-config/usr/share/aurorae/themes -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 2 ] \
+    && [ -d packaging/clover-themes/usr/share/aurorae/themes/Flat-Remix-Solid ] \
+    && [ -d packaging/clover-themes/usr/share/aurorae/themes/Flat-Remix-Dark-Solid ] \
+    && [ -d packaging/clover-themes/usr/share/aurorae/themes/Flat-Remix-Darkest-Solid ] \
+    && [ "$(find packaging/clover-themes/usr/share/aurorae/themes -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 3 ]; then
+    ok "kwinrc default: Flat Remix Solid Aurorae; Clover Fluent and all three Flat Remix Aurorae variants installed"
 else
-    fail "skel kwinrc must select Clover Fluent Aurorae decoration and only the two Clover Fluent Aurorae themes may be installed"
+    fail "skel kwinrc must select Flat Remix Aurorae and install all Flat Remix Aurorae variants"
 fi
 SDDM="packaging/clover-base-config/etc/sddm.conf.d/10-clover.conf"
 if [ -s "$SDDM" ] && grep -q '^Current=breeze$' "$SDDM" && grep -q '^User=clover$' "$SDDM" \
@@ -449,11 +454,12 @@ if [ -s "packaging/clover-base-config$DEFWP_PATH" ] \
     && awk '/^\[Wallpaper\]/{f=1;next} /^\[/{f=0} f && /^Image=Clover-coast-of-emerald$/{ok=1} END{exit !ok}' "$LNFD" \
     && ! grep -rq '^Image=Bamboo$' packaging/clover-base-config/usr/share/plasma/look-and-feel \
     && grep -q '^\[kdeglobals\]\[General\]$' "$LNFD" \
-    && grep -q '^ColorScheme=CloverFluent$' "$LNFD" \
-    && grep -q '^Theme=CloverFluent$' "$LNFD" \
+    && grep -q '^ColorScheme=FlatRemixGreen$' "$LNFD" \
+    && grep -q '^Theme=Flat-Remix-Green-Light$' "$LNFD" \
+    && grep -q '^widgetStyle=Breeze$' "$LNFD" \
     && grep -q '^library=org\.kde\.kwin\.aurorae$' "$LNFD" \
-    && grep -q '^theme=__aurorae__svg__CloverFluent$' "$LNFD" \
-    && grep -q '^name=CloverFluent$' "$LNFD" \
+    && grep -q '^theme=__aurorae__svg__Flat-Remix-Solid$' "$LNFD" \
+    && grep -q '^name=breeze$' "$LNFD" \
     && grep -q '^Theme=org\.clover\.fluent\.desktop$' "$LNFD" \
     && grep -q '^defaultWallpaperTheme=Clover-coast-of-emerald$' packaging/clover-base-config/usr/share/plasma/desktoptheme/CloverBreath/plasmarc \
     && ! grep -rq '^defaultWallpaperTheme=Bamboo$' packaging/clover-base-config/usr/share/plasma/desktoptheme \
@@ -468,9 +474,9 @@ if [ -s "packaging/clover-base-config$DEFWP_PATH" ] \
     && grep -q 'defaults.upstream' packaging/clover-base-config/DEBIAN/preinst \
     && grep -q 'org.kde.breeze.desktop/contents/defaults' packaging/clover-base-config/DEBIAN/preinst \
     && grep -q 'org.kde.breeze.desktop/contents/defaults' packaging/clover-base-config/DEBIAN/postrm; then
-    ok "default look + wallpaper: Clover Fluent in Plasma/Quick Settings/splash (CloverFluent scheme, Kvantum, CloverFluent icons, Aurorae) with Coast of Emerald as wallpaper in Plasma, GRUB and SDDM; old Bamboo/Emerald Coast/Clover-fluent migrated"
+    ok "default look + wallpaper: Flat Remix Green Light with Breeze widgets and Flat Remix Aurorae; Clover splash and Coast of Emerald wallpaper preserved"
 else
-    fail "default Clover Fluent look, SDDM/GRUB wallpaper or migration missing"
+    fail "default Flat Remix look, SDDM/GRUB wallpaper or migration missing"
 fi
 if grep -rnE 'cp -a .*overlay|overlay/' scripts/*.sh 2>/dev/null | grep -v 'scripts/verify-repo.sh' | grep -vE '^[^:]+:[0-9]+:\s*#' | grep -q .; then
     fail "build still copies overlay/ directly to the chroot"
@@ -535,17 +541,21 @@ grep -q '^ColorScheme=CloverBreathLight$' packaging/clover-base-config/usr/share
     && grep -q '^ColorScheme=CloverBreathDark$' packaging/clover-base-config/usr/share/plasma/look-and-feel/org.clover.breath-dark.desktop/contents/defaults \
     && grep -q '^Theme=org.clover.breath-dark.desktop$' packaging/clover-base-config/usr/share/plasma/look-and-feel/org.clover.breath-dark.desktop/contents/defaults \
     || { THEME_OK=0; fail "Clover Breath look-and-feel defaults incomplete"; }
-# Quick Settings (KDE landing page) theme choices: Clover Fluent / Clover Fluent Dark.
+# Quick Settings (KDE landing page) theme choices: Flat Remix Green / Green Dark.
 if [ -s packaging/clover-base-config/etc/xdg/kdeglobals ] \
-    && grep -q '^LookAndFeelPackage=org.clover.fluent.desktop$' packaging/clover-base-config/etc/xdg/kdeglobals \
-    && grep -q '^DefaultLightLookAndFeel=org.clover.fluent.desktop$' packaging/clover-base-config/etc/xdg/kdeglobals \
-    && grep -q '^DefaultDarkLookAndFeel=org.clover.fluent-dark.desktop$' packaging/clover-base-config/etc/xdg/kdeglobals \
-    && grep -q '"Name": "Clover Fluent"' packaging/clover-base-config/usr/share/plasma/look-and-feel/org.clover.fluent.desktop/metadata.json \
-    && grep -q '"Name": "Clover Fluent Dark"' packaging/clover-base-config/usr/share/plasma/look-and-feel/org.clover.fluent-dark.desktop/metadata.json \
+    && grep -q '^LookAndFeelPackage=Flat-Remix-Green$' packaging/clover-base-config/etc/xdg/kdeglobals \
+    && grep -q '^DefaultLightLookAndFeel=Flat-Remix-Green$' packaging/clover-base-config/etc/xdg/kdeglobals \
+    && grep -q '^DefaultDarkLookAndFeel=Flat-Remix-Green-Dark$' packaging/clover-base-config/etc/xdg/kdeglobals \
+    && grep -q '^X-KDE-PluginInfo-Name=Flat-Remix-Green$' packaging/clover-themes/usr/share/plasma/look-and-feel/Flat-Remix-Green/metadata.desktop \
+    && grep -q '^ColorScheme=FlatRemixGreen$' packaging/clover-themes/usr/share/plasma/look-and-feel/Flat-Remix-Green/contents/defaults \
+    && grep -q '^Theme=Flat-Remix-Green-Light$' packaging/clover-themes/usr/share/plasma/look-and-feel/Flat-Remix-Green/contents/defaults \
+    && grep -q '^ColorScheme=FlatRemixGreenDark$' packaging/clover-themes/usr/share/plasma/look-and-feel/Flat-Remix-Green-Dark/contents/defaults \
+    && grep -q '^ColorScheme=FlatRemixGreenDarkest$' packaging/clover-themes/usr/share/plasma/look-and-feel/Flat-Remix-Green-Darkest/contents/defaults \
+    && grep -q '^widgetStyle=Breeze$' packaging/clover-base-config/etc/xdg/kdeglobals \
     && grep -qx '/etc/xdg/kdeglobals' packaging/clover-base-config/DEBIAN/conffiles; then
-    ok "Quick Settings themes: system kdeglobals sets Clover Fluent / Clover Fluent Dark instead of Breeze and Breeze Dark"
+    ok "Quick Settings themes: system kdeglobals selects Flat Remix Green Light/Dark with Breeze widgets"
 else
-    THEME_OK=0; fail "Quick Settings Clover Fluent/Dark defaults missing (/etc/xdg/kdeglobals)"
+    THEME_OK=0; fail "Quick Settings Flat Remix Green defaults missing (/etc/xdg/kdeglobals)"
 fi
 if [ -s packaging/clover-base-config/etc/xdg/ksplashrc ] \
     && grep -q '^\[KSplash\]$' packaging/clover-base-config/etc/xdg/ksplashrc \
@@ -577,12 +587,12 @@ for it in breeze breeze-dark; do
 done
 if [ -s packaging/clover-base-config/etc/skel/.config/kwinrc ] \
     && grep -q '^library=org.kde.kwin.aurorae$' packaging/clover-base-config/etc/skel/.config/kwinrc \
-    && grep -q '^theme=__aurorae__svg__CloverFluent$' packaging/clover-base-config/etc/skel/.config/kwinrc \
+    && grep -q '^theme=__aurorae__svg__Flat-Remix-Solid$' packaging/clover-base-config/etc/skel/.config/kwinrc \
     && [ ! -e packaging/clover-base-config/etc/skel/.config/plasmarc ] \
     && [ ! -e packaging/clover-base-config/etc/skel/.config/kscreenlockerrc ]; then
-    : # kwinrc sets the Clover Fluent Aurorae decoration; Plasma style comes from Clover Fluent defaults
+    : # kwinrc selects the Flat Remix Aurorae decoration; Plasma style is Breeze.
 else
-    THEME_OK=0; fail "skel kwinrc missing Clover Fluent Aurorae decoration (or extra plasma/lock overrides present)"
+    THEME_OK=0; fail "skel kwinrc missing Flat Remix Aurorae decoration (or extra plasma/lock overrides present)"
 fi
 FLUENT_OK=1
 for p in packaging/clover-base-config/usr/share/plasma/desktoptheme/CloverFluent packaging/clover-base-config/usr/share/plasma/desktoptheme/CloverFluentDark; do
@@ -743,15 +753,15 @@ if [ "$FLUENT_OK" -eq 1 ] && grep -q 'Clover Fluent' packaging/clover-magic/usr/
     && grep -q 'qt-style-kvantum' packaging/clover-desktop/DEBIAN/control \
     && grep -q '^theme=CloverFluent$' packaging/clover-base-config/etc/xdg/Kvantum/kvantum.kvconfig \
     && grep -q '^theme=CloverFluent$' packaging/clover-base-config/etc/skel/.config/Kvantum/kvantum.kvconfig \
-    && grep -q '^widgetStyle=kvantum$' packaging/clover-base-config/etc/skel/.config/kdeglobals \
+    && grep -q '^widgetStyle=Breeze$' packaging/clover-base-config/etc/skel/.config/kdeglobals \
     && grep -q '^/etc/xdg/Kvantum/kvantum.kvconfig$' packaging/clover-base-config/DEBIAN/conffiles \
     && grep -q 'CloverFluent' packaging/clover-base-config/DEBIAN/postinst; then
-    ok "Clover Fluent: Fluent-kde Plasma styles/look-and-feel/Kvantum and Aurorae (CloverFluent/CloverFluentDark), optimized Fluent icon themes (SVG minified, symbolics in Breath colours) and Fluent GTK 2/3/4 recoloured with the Clover Breath palette (#35bfa4), Fluent wallpaper, GPL notice and Sucuri/clover-look integration"
+    ok "Clover Fluent alternative: Kvantum/Aurorae, optimized Fluent icons, GTK 2/3/4, wallpaper, GPL notice and Sucuri/clover-look integration"
 else
     FLUENT_OK=0; fail "Clover Fluent design assets or integration incomplete"
 fi
-[ "$THEME_OK" -eq 1 ] && ok "Clover Fluent default: Fluent look-and-feel, Kvantum, Aurorae and GTK; Clover Breath (Manjaro Breath original colours) and Breeze remain available (no duplicate Breath entries in KDE)" \
-    || fail "Clover Fluent/Clover Breath theme integration incomplete"
+[ "$THEME_OK" -eq 1 ] && ok "Flat Remix Green default: GTK/icons/color schemes and Aurorae bundled; Breeze widgets without Kvantum; Clover Fluent/Breath remain available" \
+    || fail "Flat Remix defaults or Clover Fluent/Breath alternatives incomplete"
 if [ -s packaging/clover-base-config/etc/fonts/conf.d/99-clover-hinting.conf ] \
     && [ -s packaging/clover-base-config/etc/fonts/conf.d/99-clover-fonts.conf ] \
     && [ -s packaging/clover-base-config/etc/gtk-3.0/settings.ini ] \
@@ -955,12 +965,14 @@ done
 [ "$MISSING_DIV" -eq 0 ] && ok "preinst/postrm divert every Start menu SVG in Breeze and Breeze Dark (sizes 16..96 including 48, symbolic names and the 4 applet icons)"
 if grep -q 'gtk-update-icon-cache' packaging/clover-base-config/DEBIAN/postinst \
     && grep -qx 'breeze-icon-theme' config/packages.list \
-    && grep -q '^gtk-icon-theme-name=CloverFluent$' packaging/clover-base-config/etc/gtk-3.0/settings.ini \
-    && grep -q '^gtk-icon-theme-name=CloverFluent$' packaging/clover-base-config/etc/gtk-4.0/settings.ini \
-    && grep -q '^gtk-icon-theme-name=CloverFluent$' packaging/clover-base-config/etc/skel/.config/gtk-3.0/settings.ini; then
-    ok "Clover Fluent icons: breeze-icon-theme in the ISO, GTK 3/4 icon theme set to CloverFluent and icon cache refreshed on install"
+    && grep -q '^gtk-icon-theme-name=Flat-Remix-Green-Light$' packaging/clover-base-config/etc/gtk-3.0/settings.ini \
+    && grep -q '^gtk-icon-theme-name=Flat-Remix-Green-Light$' packaging/clover-base-config/etc/gtk-4.0/settings.ini \
+    && grep -q '^gtk-icon-theme-name=Flat-Remix-Green-Light$' packaging/clover-base-config/etc/skel/.config/gtk-3.0/settings.ini \
+    && [ -s packaging/clover-themes/usr/share/icons/Flat-Remix-Green-Light/index.theme ] \
+    && [ -s packaging/clover-themes/usr/share/icons/Flat-Remix-Green-Dark/index.theme ]; then
+    ok "Flat Remix icons: bundled Green Light/Dark themes are the GTK defaults and icon cache is refreshed on install"
 else
-    fail "CloverFluent icon theme missing from ISO/GTK settings/icon cache trigger"
+    fail "Flat Remix icon theme missing from package/GTK settings/icon cache trigger"
 fi
 if [ ! -e packaging/clover-base-config/usr/share/icons/Clover ] && [ ! -e packaging/clover-base-config/usr/share/icons/CloverDark ]; then
     ok "no custom Clover/CloverDark icon themes: Breeze itself has the Clover icons"
@@ -1667,13 +1679,16 @@ else
     fail "apt-guard safety protections incomplete or not blocking destructive commands"
 fi
 
-# --- clover-look (Clover Breath default: KDE colors + Breeze decoration + icons + GTK) ---
+# --- clover-look (Flat Remix default: Breeze widgets + Aurorae + icons + GTK) ---
 if [ -x packaging/clover-magic/usr/local/bin/clover-look ]; then
     LOOK_OK=1
     while read -r m sc ic pl gtk; do
         out="$(bash packaging/clover-magic/usr/local/bin/clover-look --dry-run "$m" 2>/dev/null | tail -1)"
         case "$out" in *"mode=$m scheme=$sc icons=$ic gtk=$gtk"*) ;; *) LOOK_OK=0; echo "  clover-look $m: $out" ;; esac
     done <<'LOOKEOF'
+flat-remix-green-light FlatRemixGreen Flat-Remix-Green-Light breeze Flat-Remix-GTK-Green-Light
+flat-remix-green-dark FlatRemixGreenDark Flat-Remix-Green-Dark breeze Flat-Remix-GTK-Green-Dark
+flat-remix-green-darkest FlatRemixGreenDarkest Flat-Remix-Green-Dark breeze Flat-Remix-GTK-Green-Darkest
 breath CloverBreath breeze CloverBreath Breath
 breath-dark CloverBreathDark breeze-dark CloverBreathDark Breath-Dark
 fluent CloverFluent CloverFluent CloverFluent CloverFluent
@@ -1691,11 +1706,26 @@ LOOKEOF
         out="$(bash packaging/clover-magic/usr/local/bin/clover-look --dry-run "$1" 2>/dev/null | tail -1)"
         case "$out" in *"mode=$2 "*) : ;; *) LOOK_OK=0; echo "  clover-look alias $1: $out" ;; esac
     done
-    [ "$LOOK_OK" -eq 1 ] && ok "clover-look: Clover Breath default (light/dark), Clover Fluent (Fluent KDE style, Aurorae decoration, icons and GTK with Breath colours) and Breeze; old Clover/Raspberry/Pop modes removed" \
-        || fail "clover-look does not apply Clover Breath / GTK / icons correctly"
 else
     fail "clover-look missing"
 fi
+for entry in \
+    "flat-remix-green-light Flat-Remix-Solid" \
+    "flat-remix-green-dark Flat-Remix-Dark-Solid" \
+    "flat-remix-green-darkest Flat-Remix-Darkest-Solid"; do
+    set -- $entry
+    flat="$(bash packaging/clover-magic/usr/local/bin/clover-look --dry-run "$1" 2>/dev/null || true)"
+    if ! printf '%s\n' "$flat" | grep -q 'plasma-apply-desktoptheme breeze$' \
+        || ! printf '%s\n' "$flat" | grep -q -- '--group KDE --key widgetStyle breeze' \
+        || ! printf '%s\n' "$flat" | grep -q -- '--key library org.kde.kwin.aurorae' \
+        || ! printf '%s\n' "$flat" | grep -q -- "--key theme __aurorae__svg__$2$" \
+        || ! printf '%s\n' "$flat" | grep -q 'gtk-theme-name=Flat-Remix-GTK-' \
+        || printf '%s\n' "$flat" | grep -q 'kvantum.kvconfig'; then
+        LOOK_OK=0; echo "  Flat Remix mode $1 does not use Breeze + local Aurorae without Kvantum"
+    fi
+done
+[ "$LOOK_OK" -eq 1 ] && ok "clover-look: Flat Remix Green Light/Dark/Darkest, Clover Fluent, Clover Breath and Breeze modes resolve to their packages" \
+    || fail "clover-look theme modes or Flat Remix Breeze/Aurorae integration incomplete"
 LOOK_LIGHT="$(bash packaging/clover-magic/usr/local/bin/clover-look --dry-run breath 2>/dev/null || true)"
 LOOK_DARK="$(bash packaging/clover-magic/usr/local/bin/clover-look --dry-run breath-dark 2>/dev/null || true)"
 if printf '%s\n' "$LOOK_LIGHT" | grep -q 'plasma-apply-colorscheme CloverBreath$' \
@@ -2179,18 +2209,18 @@ bash packaging/clover-magic/usr/local/bin/clover-look --dry-run breeze >"$TMP/lo
 bash packaging/clover-magic/usr/local/bin/clover-look --dry-run breeze-dark >"$TMP/lookbreezedark" 2>/dev/null
 if grep -qx 'breeze-gtk-theme' config/packages.list \
     && [ -s packaging/clover-base-config/etc/skel/.config/gtk-3.0/settings.ini ] \
-    && grep -q '^gtk-theme-name=CloverFluent$' packaging/clover-base-config/etc/skel/.config/gtk-3.0/settings.ini \
-    && grep -q '^gtk-icon-theme-name=CloverFluent$' packaging/clover-base-config/etc/skel/.config/gtk-3.0/settings.ini \
+    && grep -q '^gtk-theme-name=Flat-Remix-GTK-Green-Light$' packaging/clover-base-config/etc/skel/.config/gtk-3.0/settings.ini \
+    && grep -q '^gtk-icon-theme-name=Flat-Remix-Green-Light$' packaging/clover-base-config/etc/skel/.config/gtk-3.0/settings.ini \
     && grep -q '^gtk-application-prefer-dark-theme=false$' packaging/clover-base-config/etc/skel/.config/gtk-3.0/settings.ini \
     && [ -s packaging/clover-base-config/etc/skel/.config/gtk-4.0/settings.ini ] \
-    && grep -q '^gtk-theme-name=CloverFluent$' packaging/clover-base-config/etc/skel/.config/gtk-4.0/settings.ini \
-    && grep -q '^gtk-theme-name=CloverFluent$' packaging/clover-base-config/etc/gtk-3.0/settings.ini \
-    && grep -q '^gtk-theme-name=CloverFluent$' packaging/clover-base-config/etc/gtk-4.0/settings.ini \
+    && grep -q '^gtk-theme-name=Flat-Remix-GTK-Green-Light$' packaging/clover-base-config/etc/skel/.config/gtk-4.0/settings.ini \
+    && grep -q '^gtk-theme-name=Flat-Remix-GTK-Green-Light$' packaging/clover-base-config/etc/gtk-3.0/settings.ini \
+    && grep -q '^gtk-theme-name=Flat-Remix-GTK-Green-Light$' packaging/clover-base-config/etc/gtk-4.0/settings.ini \
     && grep -q '^gtk-application-prefer-dark-theme=false$' packaging/clover-base-config/etc/gtk-3.0/settings.ini \
     && grep -q '^gtk-application-prefer-dark-theme=false$' packaging/clover-base-config/etc/gtk-4.0/settings.ini \
     && [ -s packaging/clover-base-config/etc/skel/.config/gtk-2.0/gtkrc ] \
-    && grep -q 'gtk-theme-name = "CloverFluent"' packaging/clover-base-config/etc/skel/.config/gtk-2.0/gtkrc \
-    && grep -q 'gtk-theme-name = "CloverFluent"' packaging/clover-base-config/etc/skel/.gtkrc-2.0 \
+    && grep -q 'gtk-theme-name = "Flat-Remix-GTK-Green-Light"' packaging/clover-base-config/etc/skel/.config/gtk-2.0/gtkrc \
+    && grep -q 'gtk-theme-name = "Flat-Remix-GTK-Green-Light"' packaging/clover-base-config/etc/skel/.gtkrc-2.0 \
     && grep -qx 'theme=CloverFluent' packaging/clover-base-config/etc/skel/.config/Kvantum/kvantum.kvconfig \
     && grep -qx '/etc/skel/.config/Kvantum/kvantum.kvconfig' packaging/clover-base-config/DEBIAN/conffiles \
     && grep -q '/etc/skel/.config/gtk-3.0/settings.ini' packaging/clover-base-config/DEBIAN/conffiles \
@@ -2211,10 +2241,13 @@ if grep -qx 'breeze-gtk-theme' config/packages.list \
     && grep -q '"id": "theme-breath-dark"' packaging/clover-magic/usr/local/bin/central-clover \
     && grep -q '"id": "theme-breeze"' packaging/clover-magic/usr/local/bin/central-clover \
     && grep -q '"id": "theme-breeze-dark"' packaging/clover-magic/usr/local/bin/central-clover \
-    && ! grep -q 'theme-flat-remix' packaging/clover-magic/usr/local/bin/central-clover; then
-    ok "GTK default: CloverFluent/CloverFluent icons in skel settings/gtkrc and Kvantum theme CloverFluent; Breath and Breeze stay as optional clover-look/Sucuri themes"
+    && grep -q '^widgetStyle=Breeze$' packaging/clover-base-config/etc/skel/.config/kdeglobals \
+    && [ -d packaging/clover-themes/usr/share/plasma/look-and-feel/Flat-Remix-Green ] \
+    && [ -d packaging/clover-themes/usr/share/plasma/look-and-feel/Flat-Remix-Green-Dark ] \
+    && [ -d packaging/clover-themes/usr/share/plasma/look-and-feel/Flat-Remix-Green-Darkest ]; then
+    ok "GTK default: Flat Remix Green Light and icons; Breeze Plasma/Qt; Clover Fluent remains available as an alternative"
 else
-    fail "GTK/Kvantum default CloverFluent or optional themes incomplete"
+    fail "Flat Remix GTK defaults, Breeze widgets or alternative themes incomplete"
 fi
 if grep -q '"id": "work"' packaging/clover-magic/usr/local/bin/central-clover \
     && grep -q 'homebank' packaging/clover-magic/usr/local/bin/central-clover \
@@ -2225,16 +2258,16 @@ if grep -q '"id": "work"' packaging/clover-magic/usr/local/bin/central-clover \
     && grep -q 'org.onlyoffice.desktopeditors' packaging/clover-magic/usr/local/bin/central-clover \
     && grep -q 'us.zoom.Zoom' packaging/clover-magic/usr/local/bin/central-clover \
     && python3 packaging/clover-magic/usr/local/bin/clover-help --dry-run 2>/dev/null | grep -q '^work' \
-    && [ -s packaging/clover-base-config/usr/lib/firefox-esr/distribution/policies.json ] \
-    && grep -q '/usr/lib/firefox-esr/distribution/policies.json' packaging/clover-base-config/DEBIAN/conffiles; then
-    ok "general work tools: Work and documents action (LibreOffice, fonts, HomeBank, KeePassXC, PDF/OCR, OnlyOffice/Zoom), help topic and Firefox bookmarks"
+    && [ -s packaging/clover-base-config/usr/lib/firefox/distribution/policies.json ] \
+    && grep -q '/usr/lib/firefox/distribution/policies.json' packaging/clover-base-config/DEBIAN/conffiles; then
+    ok "general work tools: Work and documents action (LibreOffice, fonts, HomeBank, KeePassXC, PDF/OCR, OnlyOffice/Zoom), help topic and Firefox Stable bookmarks"
 else
     fail "general work tools incomplete (actions, help topic or Firefox bookmarks)"
 fi
 if python3 - <<'PYB'
 import json
 from pathlib import Path
-p = Path('packaging/clover-base-config/usr/lib/firefox-esr/distribution/policies.json')
+p = Path('packaging/clover-base-config/usr/lib/firefox/distribution/policies.json')
 d = json.loads(p.read_text(encoding='utf-8'))
 bm = d['policies']['Bookmarks']
 txt = json.dumps(d, ensure_ascii=False)
@@ -2244,9 +2277,9 @@ for site in ('https://www.google.com/', 'https://mail.google.com/', 'https://dri
 assert 'Brasil' not in txt, 'country-only bookmarks must not remain'
 PYB
 then
-    ok "Firefox ESR policies.json: Work & Study bookmarks folder (global sites) valid JSON and no country-only folder"
+    ok "Firefox Stable policies.json: Work & Study bookmarks folder (global sites) valid JSON and no country-only folder"
 else
-    fail "Firefox ESR Work & Study bookmarks policies.json invalid or incomplete"
+    fail "Firefox Stable Work & Study bookmarks policies.json invalid or incomplete"
 fi
 if grep -RhsE 'clover-brasil|clover-trabalho|clover-financas|clover-cidadao|clover-wallpapers|Serviços do Brasil|Servicos do Brasil|Kit Brasil' packaging scripts/build-repo.sh config README.md docs 2>/dev/null | grep -q .; then
     fail "Brazil-only package or documentation references remain"
@@ -2953,14 +2986,19 @@ if XDG_CONFIG_HOME="$TMP/stcfg" python3 packaging/clover-sound/usr/local/bin/clo
     && XDG_CONFIG_HOME="$TMP/stcfg2" python3 packaging/clover-sound/usr/local/bin/clover-sound eq off >"$TMP/st_eqoff" 2>&1 \
     && [ ! -f "$TMP/stcfg2/pipewire/filter-chain.conf.d/60-clover-sound-eq.conf" ] \
     && XDG_CONFIG_HOME="$TMP/thcfg" python3 packaging/clover-themes/usr/local/bin/clover-themes --version >"$TMP/th_ver" 2>&1 \
-    && grep -q "System's Appearence 27.01.9~alfa" "$TMP/th_ver" \
+    && grep -q "System Appearance 27.01.9~alfa" "$TMP/th_ver" \
     && XDG_CONFIG_HOME="$TMP/thcfg" python3 packaging/clover-themes/usr/local/bin/clover-themes --text >"$TMP/th_txt" 2>&1 \
-    && grep -q "System's Appearence" "$TMP/th_txt" \
+    && grep -q "System Appearance" "$TMP/th_txt" \
     && grep -q 'Clover Light' "$TMP/th_txt" \
+    && grep -q 'Flat Remix Green Light' "$TMP/th_txt" \
+    && grep -q 'Flat Remix Green Darkest' "$TMP/th_txt" \
     && grep -q 'Clover Fluent' "$TMP/th_txt" \
     && grep -q 'Desktop layouts' "$TMP/th_txt" \
     && grep -q 'Next-G' "$TMP/th_txt" && grep -q 'K-Unity' "$TMP/th_txt" \
     && XDG_CONFIG_HOME="$TMP/thcfg" python3 packaging/clover-themes/usr/local/bin/clover-themes list-themes >"$TMP/th_themes" 2>&1 \
+    && grep -q 'Flat Remix Green Light' "$TMP/th_themes" \
+    && grep -q 'Flat Remix Green Dark' "$TMP/th_themes" \
+    && grep -q 'Flat Remix Green Darkest' "$TMP/th_themes" \
     && grep -q 'Clover Dark' "$TMP/th_themes" \
     && grep -q 'Clover Fluent' "$TMP/th_themes" \
     && grep -q 'Breeze Dark' "$TMP/th_themes" \
@@ -3626,6 +3664,9 @@ if [ -s site/index.html ] && [ -s site/en/index.html ] && [ -s site/assets/style
     && grep -q 'apt.html' scripts/build-repo.sh \
     && grep -q 'clover-devel.github.io/site' scripts/build-repo.sh \
     && ! grep -q 'SITE_DIR=' scripts/build-repo.sh \
+    && grep -q 'git clone --quiet --branch main' scripts/publish-site.sh \
+    && grep -q 'push origin main' scripts/publish-site.sh \
+    && ! grep -q 'git push --force' scripts/publish-site.sh \
     && ! grep -q '"site/\*\*"' .github/workflows/build-repo.yml \
     && [ -x scripts/publish-site.sh ] && [ -x scripts/migrate-to-clover-devel.sh ] \
     && python3 site/build.py --out "$TMP/site-public" --version "$SITE_VER" --count 22 >/dev/null \
@@ -3671,7 +3712,8 @@ for rel_page, lang in (('index.html', 'pt'), ('en/index.html', 'en')):
     assert ('id="novidades"' in html) if lang == 'pt' else ('id="whats-new"' in html), rel_page
     for need in ('Clover Fluent', 'Clover Sound', 'Clover Settings', 'Clover zram', 'Firewatch', 'Programas' if lang == 'pt' else 'Programs'):
         assert need in html, (rel_page, need)
-    assert 'baseado no Breeze' in html or 'Breeze-based' in html, rel_page
+    assert 'Flat Remix Green Light' in html and 'Aurorae' in html, rel_page
+    assert ('Plasma e widgets Qt usam Breeze' in html) if lang == 'pt' else ('Plasma and Qt widgets use Breeze' in html), rel_page
     assert ('O papel de parede padrão no Plasma, no GRUB 2 e no SDDM é o <strong>Coast of Emerald</strong>' in html) if lang == 'pt' else ('The default wallpaper in Plasma, GRUB 2 and SDDM is <strong>Coast of Emerald</strong>' in html), rel_page
     assert 'hero.jpg' not in html, rel_page
     assert '\u2014' not in html and '\u2013' not in html, f'em/en dash in {rel_page}'

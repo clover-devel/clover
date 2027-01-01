@@ -4,7 +4,7 @@
 Clover GNU/Linux - Clover Settings (Python 3 + GTK 3)
 =====================================================================
 Ajustes do Clover no estilo do biglinux-settings, adaptados ao proposito da
-distro: SysVinit/runit (sem systemd), zram, temas Clover, som, seguranca e
+distro: SysVinit/runit (sem systemd), zswap, temas Clover, som, seguranca e
 usabilidade. Interface GTK 3 nativa com barra lateral, paginas, busca e
 interruptores. Acoes que mudam o sistema usam o clover-magic-cmd (mostra o
 comando exato e pede a senha no terminal).
@@ -58,7 +58,10 @@ UPDATE_AUTOSTART_SRC = Path("/etc/xdg/autostart/clover-update-check.desktop")
 UPDATE_OVERRIDE = CONFIG_DIR / "autostart" / "clover-update-check.desktop"
 
 THEMES_MAP = [
-    ("light", "Clover Light (padrão)", "CloverBreath"),
+    ("flat-remix-green-light", "Flat Remix Green Light (padrão)", "FlatRemixGreen"),
+    ("flat-remix-green-dark", "Flat Remix Green Dark", "FlatRemixGreenDark"),
+    ("flat-remix-green-darkest", "Flat Remix Green Darkest", "FlatRemixGreenDarkest"),
+    ("light", "Clover Light", "CloverBreath"),
     ("dark", "Clover Dark", "CloverBreathDark"),
     ("fluent", "Clover Fluent", "CloverFluent"),
     ("fluent-dark", "Clover Fluent Dark", "CloverFluentDark"),
@@ -423,7 +426,7 @@ def collect_pages():
                          "icon": "preferences-desktop-theme", "user_cmd": f"clover-look {key}",
                          "button": tr("Apply"), "cmd": f"clover-look {key}", "user": True})
     rows.extend([
-        row_tool("themes", "Clover Themes", "Clover Fluent, Clover Light/Dark, Breeze, desktop layouts (BigLinux style) and wallpapers.",
+        row_tool("themes", "Clover Themes", "Flat Remix Green Light/Dark/Darkest, Clover Fluent, Clover Light/Dark, Breeze, desktop layouts and wallpapers.",
                  "preferences-desktop-theme", THEMES, "Open Clover Themes"),
         row_user_cmd("fonts", "Fonts", "Font families, sizes, hinting and antialiasing.",
                      "preferences-desktop-font", f"{SYSTEMSETTINGS} kcm_fonts"),

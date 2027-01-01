@@ -25,6 +25,8 @@ Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `ma
 | Equipe e créditos / Team and credits | [creditos.md](creditos.md) | [en/creditos.md](en/creditos.md) |
 | Design do flagship: Clover Fluent / Flagship design: Clover Fluent | [design-clover-fluent.md](design-clover-fluent.md) | [en/design-clover-fluent.md](en/design-clover-fluent.md) |
 | Como contribuir / Contributing | [contribuindo.md](contribuindo.md) | [en/contributing.md](en/contributing.md) |
+| Manifesto Clover / Clover Manifesto | [manifesto-clover.md](manifesto-clover.md) | [en/manifesto-clover.md](en/manifesto-clover.md) |
+| Código de Conduta / Code of Conduct | [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | [en/code-of-conduct.md](en/code-of-conduct.md) |
 
 Outros recursos / Other resources:
 
@@ -38,7 +40,7 @@ Outros recursos / Other resources:
 
 ```bash
 central-clover                 # Sucuri (Python + GTK 3)
-clover-look light|dark|fluent|fluent-dark|breeze|breeze-dark
+clover-look flat-remix-green-light|flat-remix-green-dark|flat-remix-green-darkest|fluent|fluent-dark|light|dark|breeze|breeze-dark
 clover-init status|list|set sysvinit|openrc|runit
 clover-wallpaper-sync          # papel de parede do Plasma no SDDM
 clover-migrate --check         # versão atual e estado do repositório

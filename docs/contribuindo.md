@@ -4,6 +4,9 @@
 
 Obrigado por ajudar o Clover. Este guia mostra onde está cada coisa, como testar mudanças e como preparar uma versão com segurança.
 
+Ao participar, siga o [Código de Conduta](../CODE_OF_CONDUCT.md) e consulte o
+[Manifesto Clover](manifesto-clover.md), que descreve os princípios do projeto.
+
 ## Mapa do repositório
 
 | Caminho | O que fica aqui |

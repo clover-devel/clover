@@ -23,6 +23,8 @@ Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `ma
 - [Clover Fluent flagship design](design-clover-fluent.md)
 - [Team and credits](creditos.md)
 - [Contributing guide](contributing.md)
+- [The Clover Manifesto](manifesto-clover.md)
+- [Code of Conduct](code-of-conduct.md)
 - [Historical refactor notes](../archive/CHANGELOG_REFACTOR.md) · [Refactor summary](../archive/REFACTOR_SUMMARY.md)
 - [Organization profile clover-devel](../../org-profile/profile/README.md)
 - Official site (separate repository): https://clover-devel.github.io/site/
@@ -31,7 +33,7 @@ Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `ma
 
 ```bash
 central-clover                 # Sucuri (Python + GTK 3)
-clover-look light|dark|fluent|fluent-dark|breeze|breeze-dark
+clover-look flat-remix-green-light|flat-remix-green-dark|flat-remix-green-darkest|fluent|fluent-dark|light|dark|breeze|breeze-dark
 clover-init status|list|set sysvinit|openrc|runit
 clover-wallpaper-sync          # Plasma wallpaper to SDDM
 clover-migrate --check         # current version and repository state

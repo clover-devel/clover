@@ -58,35 +58,35 @@ if [ "$DRY" -eq 1 ]; then
     echo "Plano de publicacao do site (dry-run):"
     echo "  origem:  $ROOT/site (arquivos rastreados no git)"
     echo "  destino: $SITE_REPO ($SITE_REMOTE, branch main)"
-    echo "  passos:  copiar site/ para um repo temporario, commit e git push --force"
+    echo "  passos:  atualizar um clone temporario, criar commit e enviar em fast-forward"
     echo "  pages:   https://clover-devel.github.io/site/ (workflow site/.github/workflows/pages.yml)"
     exit 0
 fi
 
 TMP="$(mktemp -d /tmp/clover-site-publish-XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT
+DEST="$TMP/site"
+git clone --quiet --branch main "$SITE_REMOTE" "$DEST"
+git -C "$DEST" rm -rf -- . >/dev/null
 COUNT=0
 while IFS= read -r -d '' f; do
     rel="${f#site/}"
-    mkdir -p "$TMP/$(dirname "$rel")"
-    cp -p "$f" "$TMP/$rel"
+    mkdir -p "$DEST/$(dirname "$rel")"
+    cp -p "$f" "$DEST/$rel"
     COUNT=$((COUNT + 1))
 done < <(git ls-files -z -- site)
 [ "$COUNT" -gt 0 ] || die "nenhum arquivo rastreado em site/"
-[ -f "$TMP/index.html" ] || die "site/index.html nao esta rastreado no git"
-[ -f "$TMP/.github/workflows/pages.yml" ] || die "site/.github/workflows/pages.yml nao esta rastreado no git"
+[ -f "$DEST/index.html" ] || die "site/index.html nao esta rastreado no git"
+[ -f "$DEST/.github/workflows/pages.yml" ] || die "site/.github/workflows/pages.yml nao esta rastreado no git"
 
-git -C "$TMP" init -q -b main
-git -C "$TMP" add -A
-git -C "$TMP" -c user.name="floatingskies" -c user.email="arielcloss@gmail.com" \
+git -C "$DEST" add -A
+if git -C "$DEST" diff --cached --quiet; then
+    echo "O site publicado ja corresponde ao conteudo rastreado."
+else
+    git -C "$DEST" -c user.name="floatingskies" -c user.email="arielcloss@gmail.com" \
     commit -q -m "Site do Clover GNU/Linux ($(date -u +%Y-%m-%d))"
-git -C "$TMP" push --force "$SITE_REMOTE" main
-echo "Site publicado em $SITE_REPO ($COUNT arquivos)."
-if command -v gh >/dev/null 2>&1; then
-    if gh workflow run pages.yml -R "$SITE_REPO" >/dev/null 2>&1; then
-        echo "Workflow pages.yml disparado em $SITE_REPO."
-    else
-        echo "AVISO: nao foi possivel disparar pages.yml em $SITE_REPO (rode: gh workflow run pages.yml -R $SITE_REPO)."
-    fi
+    git -C "$DEST" push origin main
+    echo "Site publicado em $SITE_REPO ($COUNT arquivos)."
+    echo "O workflow Pages sera iniciado pelo push na branch main."
 fi
 echo "Pages: https://clover-devel.github.io/site/ (workflow pages.yml precisa de Pages com fonte GitHub Actions)"

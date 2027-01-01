@@ -116,8 +116,8 @@ PROFILES = {
     "sandbox": {
         "title": "Sandboxed browsers",
         "title_pt": "Navegadores isolados",
-        "desc": "Firejail profiles for Firefox ESR, Chromium and Thunderbird on X11 (optional).",
-        "desc_pt": "Perfis Firejail para Firefox ESR, Chromium e Thunderbird no X11 (opcional).",
+        "desc": "Firejail profiles for Firefox, Firefox ESR, Chromium and Thunderbird on X11 (optional).",
+        "desc_pt": "Perfis Firejail para Firefox, Firefox ESR, Chromium e Thunderbird no X11 (opcional).",
         "pkgs": ["firejail"],
         "post": [
             ["/usr/local/bin/clover-sandbox", "enable"],

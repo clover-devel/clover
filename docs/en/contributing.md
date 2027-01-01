@@ -4,6 +4,9 @@
 
 Thank you for helping Clover. This guide shows where things live, how to test changes and how to release them safely.
 
+By participating, follow the [Code of Conduct](code-of-conduct.md) and see the
+[Clover Manifesto](manifesto-clover.md) for the project's principles.
+
 ## Repository map
 
 | Path | What lives here |

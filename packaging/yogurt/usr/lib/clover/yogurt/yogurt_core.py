@@ -110,7 +110,7 @@ BACKEND_INFO = {
 
 # App-store categories used by the GUI sidebar.
 RECOMMENDED = (
-    "firefox-esr", "thunderbird", "libreoffice", "vlc", "gimp", "telegram-desktop",
+    "firefox", "thunderbird", "libreoffice", "vlc", "gimp", "telegram-desktop",
     "qbittorrent", "obs-studio", "krita", "kdenlive", "keepassxc", "mpv",
     "steam", "audacity", "transmission-gtk", "okular", "ark", "htop",
 )
@@ -786,7 +786,7 @@ class FlatpakBackend(Backend):
         if action == "install":
             if "flathub" not in remotes:
                 # Ensure the default remote exists before installing.
-                cmd = (fp + " remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo && "
+                cmd = (fp + " remote-add --if-not-exists --system flathub https://flathub.org/repo/flathub.flatpakrepo && "
                        + fp + " install -y --system flathub " + " ".join(names))
                 return (["/bin/sh", "-c", cmd], True)
             args = [fp, "install", "-y", "--system"]

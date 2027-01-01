@@ -170,7 +170,7 @@ def run_gui(initial_search=None):
             return False
 
     known_icons = {
-        "firefox": "firefox-esr", "firefox-esr": "firefox-esr",
+        "firefox": "firefox", "firefox-esr": "firefox-esr",
         "chromium": "chromium", "chromium-browser": "chromium",
         "google-chrome": "google-chrome", "brave-browser": "brave-browser",
         "thunderbird": "thunderbird", "vlc": "vlc", "mpv": "mpv",
@@ -192,7 +192,7 @@ def run_gui(initial_search=None):
         "systemsettings": "systemsettings", "htop": "htop", "fastfetch": "fastfetch",
         "neofetch": "neofetch", "gparted": "gparted", "transmission": "transmission",
         "qbittorrent": "qbittorrent", "thunderbird-esr": "thunderbird",
-        "firefox-esr": "firefox-esr", "firefox": "firefox-esr",
+        "firefox-esr": "firefox-esr", "firefox": "firefox",
         "libreoffice-base": "libreoffice-base", "libreoffice-math": "libreoffice-math",
         "libreoffice-base-core": "libreoffice-base", "libreoffice-common": "libreoffice-startcenter",
         "libreoffice-gtk3": "libreoffice-startcenter", "libreoffice-core": "libreoffice-startcenter",
@@ -206,7 +206,7 @@ def run_gui(initial_search=None):
         "mpv": "mpv", "vlc": "vlc", "rhythmbox": "rhythmbox", "clementine": "clementine",
         "elisa": "elisa", "smplayer": "smplayer", "pitivi": "pitivi", "ktechlab": "ktechlab",
         "okular": "okular", "evince": "org.gnome.Evince", "zathura": "zathura",
-        "firefox": "firefox-esr", "chromium": "chromium", "epiphany-browser": "web-browser",
+        "firefox": "firefox", "chromium": "chromium", "epiphany-browser": "web-browser",
         "midori": "web-browser", "falkon": "falkon", "qutebrowser": "qutebrowser",
         "filezilla": "filezilla", "remmina": "remmina", "wireshark": "wireshark",
         "nm-connection-editor": "network-workgroup", "virt-manager": "virt-manager",
@@ -217,7 +217,7 @@ def run_gui(initial_search=None):
         "org.kde.dolphin": "system-file-manager", "fish": "utilities-terminal",
     }
     flatpak_icons = {
-        "org.mozilla.firefox": "firefox-esr", "org.videolan.vlc": "vlc",
+        "org.mozilla.firefox": "firefox", "org.videolan.vlc": "vlc",
         "com.valvesoftware.steam": "steam", "net.lutris.lutris": "lutris",
         "org.gimp.gimp": "gimp", "org.inkscape.inkscape": "inkscape",
         "org.kde.krita": "krita", "org.blender.blender": "blender",

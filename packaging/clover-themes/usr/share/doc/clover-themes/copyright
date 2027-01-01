@@ -1,0 +1,24 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Flat Remix
+Source: https://github.com/daniruiz/flat-remix
+ https://github.com/daniruiz/flat-remix-gtk
+ https://github.com/daniruiz/flat-remix-kde
+
+Files: usr/share/icons/Flat-Remix-Green-*
+ usr/share/themes/Flat-Remix-GTK-Green-*
+ usr/share/color-schemes/FlatRemixGreen*.colors
+ usr/share/plasma/look-and-feel/Flat-Remix-Green*
+ usr/share/aurorae/themes/Flat-Remix-*
+Copyright: Daniel Ruiz de Alegría and upstream contributors
+License: GPL-3+
+ The complete GPL-3.0 license text is shipped as
+ usr/share/doc/clover-themes/LICENSE-GPL-3.0.
+ .
+ These local copies are based on the following upstream revisions:
+  flat-remix: d9d882860c3284c255898eabf7ba6135960ad38a
+  flat-remix-gtk: 919494f4f4ede88e2efb45cd48b98db7cc23f6ee
+  flat-remix-kde: 18ac464d5b77dd140aeb6c6b98d687c086959247
+ The global-theme defaults select Breeze for Plasma and Qt widgets and
+ locally shipped Flat Remix Aurorae decorations. Upstream panel layouts are
+ not included so applying a theme does not replace the user's desktop layout.
+ Three dangling or cyclic Kali-specific icon aliases were omitted.

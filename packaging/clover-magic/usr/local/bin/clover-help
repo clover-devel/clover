@@ -48,7 +48,7 @@ Where to click:
 Everything is safe to repeat and the Sucuri always shows the exact
 command before it runs. You can close any window and keep working.
 """),
-    ("themes", "Themes: Clover Breath (default) and extras", """Clover Breath is the Clover default (based on Manjaro Breath)
+    ("themes", "Themes: Flat Remix Green (default) and alternatives", """Flat Remix Green Light is the Clover default. It uses Flat Remix GTK, icons, KDE colour schemes and local Aurorae decorations, with Breeze for Plasma/Qt widgets and no Kvantum theme.
 
 Clover Breath is built on Manjaro Breath
 (https://gitlab.manjaro.org/artwork/themes/breath, CC-BY-SA-4.0):
@@ -79,10 +79,13 @@ scheme), hinting hintslight/RGB and 96 DPI in /etc/fonts/conf.d/99-clover-hintin
 /etc/gtk-3.0/settings.ini, /etc/gtk-4.0/settings.ini and kdeglobals.
 clover-typography-sync adds only missing keys to an existing user profile.
 
-Clover Light and Clover Dark (the default, Clover Breath base), Clover Fluent /
+Flat Remix Green Light (default), Green Dark and Darkest, Clover Fluent /
 Clover Fluent Dark (Fluent KDE style, Aurorae window decoration, icons and
-CloverFluent GTK with the Clover Breath colours) and Breeze / Breeze Dark are the looks. Open Sucuri >
+CloverFluent GTK with the Clover Breath colours), Clover Light/Dark and Breeze / Breeze Dark are the looks. Open Sucuri >
 Appearance and click a theme, or:
+  clover-look flat-remix-green-light (default Flat Remix Green)
+  clover-look flat-remix-green-dark
+  clover-look flat-remix-green-darkest
   clover-look light     (Clover Light; breath is an alias)
   clover-look dark      (Clover Dark; breath-dark is an alias)
   clover-look fluent     (Clover Fluent, Fluent KDE and Aurorae with Breath colours)
@@ -122,7 +125,7 @@ Open Sucuri > Settings. Each entry opens the right page:
   - Power and battery (powerdevil)
   - Software update settings (kde-config-updates)
   - Bluetooth (bluedevil; enable Bluetooth first in the Sucuri)
-  - Flatpak permissions and Firewall (after enabling Flatpak/UFW in the Sucuri)
+  - Flatpak permissions and Firewall (Flatpak is ready; enable UFW in the Sucuri)
   - Sound and microphone
   - Network settings (Wi-Fi, wired, VPN)
   - Users and accounts
@@ -191,9 +194,9 @@ Software > Clover Store (Yogurt). Search, install, remove and update APT
 packages, local .deb files and Flatpak apps. Yogurt uses APT (the Clover,
 Devuan and Debian repositories), shows the exact command before it runs and
 asks for the admin password when needed. Updates: Yogurt > Updates tab or
-Sucuri > System > Updates center (Yogurt). Flatpak apps: enable
-Flatpak + Flathub (Sucuri > Network > Flatpak + Flathub). KDE
-Discover remains an optional legacy fallback.
+Sucuri > System > Updates center (Yogurt). Flatpak and the system-wide
+Flathub remote are ready to use. KDE Discover remains an optional legacy
+fallback.
 
 Easiest for drivers, firmware and whole sets of apps: Sucuri.
 In the terminal (system repositories):
@@ -222,8 +225,6 @@ In Sucuri > Software use VS Code (clover-vscode) or
 VSCodium (clover-vscodium).
 
 Flatpak (universal apps):
-  sudo apt install flatpak
-  flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
   flatpak install flathub APP_NAME
 
 Work and documents (any country or language):

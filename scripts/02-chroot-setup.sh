@@ -112,6 +112,18 @@ log "Instalando pacotes base (locales, sudo, ca-certificates)..."
 in_chroot apt-get install -y --no-install-recommends \
     locales sudo ca-certificates apt-utils kmod bc
 
+# Firefox Stable is published by Mozilla, not the Devuan archive. Seed the
+# exact signed source shipped by clover-base-config before resolving the
+# edition package list; the later dpkg install takes ownership of these files.
+install -D -m 0644 "$REPO_ROOT/packaging/clover-base-config/usr/share/keyrings/packages.mozilla.org.asc" \
+    "$CHROOT_DIR/usr/share/keyrings/packages.mozilla.org.asc"
+install -D -m 0644 "$REPO_ROOT/packaging/clover-base-config/etc/apt/sources.list.d/mozilla.sources" \
+    "$CHROOT_DIR/etc/apt/sources.list.d/mozilla.sources"
+install -D -m 0644 "$REPO_ROOT/packaging/clover-base-config/etc/apt/preferences.d/99-mozilla-firefox" \
+    "$CHROOT_DIR/etc/apt/preferences.d/99-mozilla-firefox"
+log "Atualizando índices com o repositório oficial assinado da Mozilla..."
+in_chroot apt-get update
+
 # --- Instala a lista enxuta de pacotes da edição ---
 # A etapa 01 copiou a lista da edição para /tmp/clover-packages.list no chroot
 # (comentários e linhas vazias ignorados).
@@ -227,6 +239,10 @@ for p in $LOCAL_PKGS; do
     in_chroot dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" \
         || die "Pacote local $p não ficou instalado corretamente."
 done
+# Import the signed system-wide Flathub remote shipped by clover-base-config.
+log "Validando Flatpak e o remoto de sistema Flathub..."
+in_chroot flatpak --system remotes --columns=name | grep -Fxq flathub \
+    || die "O remoto de sistema Flathub não ficou configurado."
 # --- Calamares: the installed image already contains its selected edition ---
 CAL_SET="$CHROOT_DIR/etc/calamares/settings.conf"
 CAL_PACKAGES="$CHROOT_DIR/etc/calamares/modules/packages.conf"
@@ -331,8 +347,8 @@ disable_service networking
 in_chroot update-grub
 
 # --- Remover qualquer resquício de telemetria / pacotes proibidos ---
-log "Garantindo ausência de snap/flatpak pré-instalados..."
-in_chroot apt-get purge -y snapd flatpak 2>/dev/null || true
+log "Garantindo ausência do snapd..."
+in_chroot apt-get purge -y snapd 2>/dev/null || true
 
 # --- Limpeza rigorosa para reduzir a ISO ---
 log "Limpando caches, documentação, man pages e locales extras..."

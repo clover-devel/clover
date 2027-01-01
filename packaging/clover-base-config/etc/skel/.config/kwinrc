@@ -1,7 +1,7 @@
-# Clover GNU/Linux - decoracao de janelas Clover Fluent (Aurorae).
+# Clover GNU/Linux - decoracao Aurorae Flat Remix.
 [org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__CloverFluent
+theme=__aurorae__svg__Flat-Remix-Solid
 # Minimizar, maximizar e fechar sempre visiveis, na ordem classica do KDE.
 ButtonsOnLeft=
 ButtonsOnRight=IAX

@@ -1,11 +1,9 @@
-# Clover GNU/Linux - tema padrao Clover Fluent (Fluent com as cores do Clover Breath).
-# Cores do esquema Clover Fluent, icones CloverFluent (com o logo do Clover nos menus)
-# e tipografia alinhada (Inter 10, 96 DPI, hinting leve, RGB).
+# Clover GNU/Linux - Flat Remix Green Light com Breeze para widgets Qt.
 [KDE]
-widgetStyle=kvantum
+widgetStyle=Breeze
 
 [General]
-ColorScheme=CloverFluent
+ColorScheme=FlatRemixGreen
 font=Inter,10,-1,5,50,0,0,0,0,0
 fixed=JetBrains Mono,10,-1,5,50,0,0,0,0,0
 XftAntialias=true
@@ -14,4 +12,4 @@ XftSubPixel=rgb
 forceFontDPI=96
 
 [Icons]
-Theme=CloverFluent
+Theme=Flat-Remix-Green-Light

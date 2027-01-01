@@ -1,0 +1,15 @@
+[kdeglobals][General]
+ColorScheme=FlatRemixGreenDarkest
+
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[kdeglobals][Icons]
+Theme=Flat-Remix-Green-Dark
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__Flat-Remix-Darkest-Solid
+
+[plasmarc][Theme]
+name=breeze

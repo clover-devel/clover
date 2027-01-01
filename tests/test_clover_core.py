@@ -368,10 +368,106 @@ class LayerCompositionTests(unittest.TestCase):
         self.assertEqual(len(pkgs), len(set(pkgs)))
 
 
+class ThemeAndBrowserDefaultsTests(unittest.TestCase):
+    def test_flat_remix_modes_use_breeze_and_local_aurorae(self):
+        look = (REPO_ROOT / "packaging" / "clover-magic" / "usr" / "local" / "bin"
+                / "clover-look")
+        expected = {
+            "flat-remix-green-light": (
+                "FlatRemixGreen", "Flat-Remix-Green-Light", "Flat-Remix-GTK-Green-Light",
+                "Flat-Remix-Solid", "false",
+            ),
+            "flat-remix-green-dark": (
+                "FlatRemixGreenDark", "Flat-Remix-Green-Dark", "Flat-Remix-GTK-Green-Dark",
+                "Flat-Remix-Dark-Solid", "true",
+            ),
+            "flat-remix-green-darkest": (
+                "FlatRemixGreenDarkest", "Flat-Remix-Green-Dark", "Flat-Remix-GTK-Green-Darkest",
+                "Flat-Remix-Darkest-Solid", "true",
+            ),
+        }
+        for mode, (scheme, icons, gtk, decoration, prefer_dark) in expected.items():
+            with self.subTest(mode=mode):
+                proc = subprocess.run(
+                    ["bash", str(look), "--dry-run", mode],
+                    capture_output=True, text=True, check=False,
+                    env=dict(os.environ, CLOVER_LANG="en"),
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertIn(f"plasma-apply-colorscheme {scheme}", proc.stdout)
+                self.assertIn("plasma-apply-desktoptheme breeze", proc.stdout)
+                self.assertIn("--key widgetStyle breeze", proc.stdout)
+                self.assertIn(f"__aurorae__svg__{decoration}", proc.stdout)
+                self.assertIn(f"gtk-theme-name={gtk} gtk-icon-theme-name={icons}", proc.stdout)
+                self.assertIn(f"gtk-application-prefer-dark-theme={prefer_dark}", proc.stdout)
+                self.assertNotIn("kvantum.kvconfig", proc.stdout)
+                aurorae = (REPO_ROOT / "packaging" / "clover-themes" / "usr" / "share"
+                           / "aurorae" / "themes" / decoration)
+                self.assertTrue((aurorae / "metadata.desktop").is_file(), decoration)
+                self.assertTrue((aurorae / f"{decoration}rc").is_file(), decoration)
+
+    def test_theme_engine_applies_darkest_gtk_and_icons(self):
+        engine = (REPO_ROOT / "packaging" / "clover-magic" / "usr" / "lib" / "clover"
+                  / "clover_theme.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            proc = subprocess.run(
+                [sys.executable, str(engine), "apply", "--home", str(home),
+                 "--mode", "flat-remix-green-darkest"],
+                capture_output=True, text=True, check=False,
+                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            settings = (home / ".config" / "gtk-3.0" / "settings.ini").read_text()
+            self.assertIn("gtk-theme-name=Flat-Remix-GTK-Green-Darkest", settings)
+            self.assertIn("gtk-icon-theme-name=Flat-Remix-Green-Dark", settings)
+            self.assertIn("gtk-application-prefer-dark-theme=true", settings)
+            xsettings = (home / ".config" / "xsettingsd" / "xsettingsd.conf").read_text()
+            self.assertIn('Net/ThemeName "Flat-Remix-GTK-Green-Darkest"', xsettings)
+            self.assertIn('Net/IconThemeName "Flat-Remix-Green-Dark"', xsettings)
+
+    def test_settings_and_offline_help_expose_flat_remix_defaults(self):
+        settings = (REPO_ROOT / "packaging" / "clover-magic" / "usr" / "local" / "bin"
+                    / "clover-settings")
+        help_tool = (REPO_ROOT / "packaging" / "clover-magic" / "usr" / "local" / "bin"
+                     / "clover-help")
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, XDG_CONFIG_HOME=tmp, CLOVER_LANG="en")
+            settings_output = subprocess.run(
+                [sys.executable, str(settings), "--text"],
+                capture_output=True, text=True, check=False, env=env,
+            )
+            self.assertEqual(settings_output.returncode, 0, settings_output.stderr)
+            for name in ("Flat Remix Green Light (padrão)", "Flat Remix Green Dark",
+                         "Flat Remix Green Darkest", "Clover Fluent"):
+                self.assertIn(name, settings_output.stdout)
+
+            help_output = subprocess.run(
+                [sys.executable, str(help_tool), "--topic", "themes"],
+                capture_output=True, text=True, check=False, env=env,
+            )
+            self.assertEqual(help_output.returncode, 0, help_output.stderr)
+            self.assertIn("Flat Remix Green Light is the Clover default", help_output.stdout)
+            self.assertNotIn("Clover Breath is the Clover default", help_output.stdout)
+
+    def test_firefox_stable_source_is_ready_before_edition_packages(self):
+        setup = (REPO_ROOT / "scripts" / "02-chroot-setup.sh").read_text()
+        source_seed = setup.index("packages.mozilla.org.asc")
+        source_update = setup.index("Atualizando índices com o repositório oficial assinado")
+        edition_install = setup.index("Instala a lista enxuta de pacotes da edição")
+        self.assertLess(source_seed, source_update)
+        self.assertLess(source_update, edition_install)
+        packages = (REPO_ROOT / "config" / "packages.list").read_text().splitlines()
+        self.assertIn("firefox", packages)
+        self.assertNotIn("firefox-esr", packages)
+        policy = REPO_ROOT / "packaging" / "clover-base-config" / "usr" / "lib" / "firefox" / "distribution" / "policies.json"
+        self.assertTrue(policy.is_file())
+
+
 class SecurityPhase3Tests(unittest.TestCase):
     def test_firejail_profiles_and_action_pack(self):
         profiles = REPO_ROOT / "packaging" / "clover-core" / "etc" / "firejail"
-        for name in ("clover-firefox-esr.profile", "clover-chromium.profile",
+        for name in ("clover-firefox.profile", "clover-firefox-esr.profile", "clover-chromium.profile",
                      "clover-thunderbird.profile"):
             text = (profiles / name).read_text(encoding="utf-8")
             self.assertIn("include /etc/firejail/default.profile", text)
@@ -413,10 +509,13 @@ class SecurityPhase3Tests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)["data"]
         self.assertTrue(all(item["present"] for item in data["profiles"]))
-        proc = subprocess.run([sys.executable, str(tool), "run", "firefox-esr",
-                               "--dry-run"], capture_output=True, text=True, env=env, check=False)
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn("firejail --profile=", proc.stdout)
+        for browser, profile in (("firefox", "clover-firefox.profile"),
+                                 ("firefox-esr", "clover-firefox-esr.profile")):
+            proc = subprocess.run([sys.executable, str(tool), "run", browser,
+                                   "--dry-run"], capture_output=True, text=True, env=env, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn(profile, proc.stdout)
+            self.assertIn("firejail --profile=", proc.stdout)
         profile_tool = (REPO_ROOT / "packaging" / "clover-magic" / "usr" / "local"
                         / "bin" / "clover-profile").read_text(encoding="utf-8")
         self.assertIn('"sandbox"', profile_tool)
@@ -585,6 +684,28 @@ class UXPhase5Tests(unittest.TestCase):
 
 
 class ReleasePhase6Tests(unittest.TestCase):
+    def test_flatpak_and_system_flathub_are_included_in_both_editions(self):
+        base_packages = (REPO_ROOT / "config" / "layers" / "00-base-core"
+                         / "packages.list").read_text(encoding="utf-8").splitlines()
+        self.assertIn("flatpak", base_packages)
+
+        flathub = (REPO_ROOT / "packaging" / "clover-base-config" / "etc" / "flatpak"
+                   / "remotes.d" / "flathub.flatpakrepo").read_text(encoding="utf-8")
+        self.assertIn("Url=https://dl.flathub.org/repo/", flathub)
+        self.assertIn("GPGKey=", flathub)
+
+        setup = (REPO_ROOT / "scripts" / "02-chroot-setup.sh").read_text(encoding="utf-8")
+        self.assertIn("flatpak --system remotes --columns=name | grep -Fxq flathub", setup)
+        self.assertIn("apt-get purge -y snapd", setup)
+        self.assertNotIn("apt-get purge -y snapd flatpak", setup)
+        self.assertGreater(setup.index("flatpak --system remotes --columns=name"),
+                           setup.index("in_chroot sh -c \"dpkg --force-confnew -i"))
+
+        sucuri = (REPO_ROOT / "packaging" / "clover-magic" / "usr" / "local" / "bin"
+                  / "central-clover").read_text(encoding="utf-8")
+        self.assertIn('"badge": "Included"', sucuri)
+        self.assertIn('"pkgs": ["kde-config-flatpak"]', sucuri)
+
     def test_welcome_page_does_not_require_a_preexisting_install_partition(self):
         welcome = (REPO_ROOT / "packaging" / "clover-calamares" / "etc" / "calamares"
                    / "modules" / "welcome.conf").read_text(encoding="utf-8")
@@ -768,12 +889,12 @@ class BootThemeTests(unittest.TestCase):
         chroot = (REPO_ROOT / "scripts" / "02-chroot-setup.sh").read_text()
         self.assertIn("clover-plymouth_*.deb", chroot)
         self.assertIn("clover-plymouth", chroot)
-        layers = REPO_ROOT / "config" / "layers"
-        for layer in ("20-de-plasma6", "20-de-trinity", "20-de-openbox", "25-netinstall"):
-            self.assertIn("plymouth",
-                          (layers / layer / "packages.list").read_text().splitlines())
-        self.assertNotIn("plymouth",
-                         (REPO_ROOT / "config" / "packages-server.list").read_text().splitlines())
+        compose = REPO_ROOT / "scripts" / "compose-edition.sh"
+        for edition_id in ("desktop", "summit"):
+            packages = subprocess.run(["bash", str(compose), edition_id], capture_output=True,
+                                      text=True, check=False)
+            self.assertEqual(packages.returncode, 0, packages.stderr)
+            self.assertIn("plymouth", packages.stdout.splitlines())
         init_tool = (REPO_ROOT / "packaging" / "clover-magic" / "usr" / "local"
                      / "bin" / "clover-init").read_text()
         self.assertIn("/etc/sv/clover-plymouth-status", init_tool)

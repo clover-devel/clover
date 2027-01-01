@@ -8,9 +8,9 @@ ideas of BigLinux Themes GUI (https://github.com/biglinux/biglinux-themes-gui,
 GPL-3.0), rewritten as a native GTK 3 + Clover-UI application with no BigLinux
 components (no BigLinux theme helper commands, services or files).
 
-It works with Clover Light, Clover Dark, Clover Fluent, Clover Fluent Dark,
-Breeze and Breeze Dark on:
-  - KDE Plasma 6 (colour scheme, Plasma style, icons, GTK 2/3/4, XSETTINGS)
+It works with Flat Remix Green Light/Dark/Darkest, Clover Fluent, Clover Light,
+Clover Dark, Breeze and Breeze Dark on:
+  - KDE Plasma 6 (colour scheme, Breeze style, Aurorae, icons, GTK 2/3/4, XSETTINGS)
   - Trinity Desktop (TDE colour scheme, icons, GTK apps, kicker/kdesktop)
   - OpenBox editions and GTK 3 tools such as Sucuri and Yogurt
 It also applies Clover wallpapers and BigLinux-style desktop layouts (Classic,
@@ -30,7 +30,7 @@ Usage:
   clover-themes list-themes
   clover-themes list-layouts
   clover-themes wallpapers
-  clover-themes apply-theme <light|dark|fluent|fluent-dark|breeze|breeze-dark>
+  clover-themes apply-theme <flat-remix-green-light|flat-remix-green-dark|flat-remix-green-darkest|fluent|fluent-dark|light|dark|breeze|breeze-dark>
   clover-themes apply-layout <classic|modern|next-g|vanilla|k-unity>
   clover-themes wallpaper set <name>
   clover-themes --dry-run <command>  show what would change
@@ -49,7 +49,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-APP_NAME = "System's Appearence"
+APP_NAME = "System Appearance"
 APP_VERSION = "27.01.9~alfa"
 
 
@@ -74,6 +74,18 @@ except Exception:
     clover_ui = None
 
 THEME_FALLBACK = {
+    "flat-remix-green-light": {"key": "flat-remix-green-light", "name": "Flat Remix Green Light",
+              "desc": "Flat Remix Green Light with Breeze Plasma and Qt widgets",
+              "scheme": "FlatRemixGreen", "gtk": "Flat-Remix-GTK-Green-Light", "icons": "Flat-Remix-Green-Light",
+              "plasma": "breeze", "palette": "light"},
+    "flat-remix-green-dark": {"key": "flat-remix-green-dark", "name": "Flat Remix Green Dark",
+              "desc": "Flat Remix Green Dark with Breeze Plasma and Qt widgets",
+              "scheme": "FlatRemixGreenDark", "gtk": "Flat-Remix-GTK-Green-Dark", "icons": "Flat-Remix-Green-Dark",
+              "plasma": "breeze", "palette": "dark"},
+    "flat-remix-green-darkest": {"key": "flat-remix-green-darkest", "name": "Flat Remix Green Darkest",
+              "desc": "Flat Remix Green Darkest with Breeze Plasma and Qt widgets",
+              "scheme": "FlatRemixGreenDarkest", "gtk": "Flat-Remix-GTK-Green-Darkest", "icons": "Flat-Remix-Green-Dark",
+              "plasma": "breeze", "palette": "darkest"},
     "light": {"key": "light", "name": "Clover Light", "desc": "Clover Breath light look",
               "scheme": "CloverBreath", "gtk": "Breath", "icons": "breeze", "plasma": "CloverBreath"},
     "dark": {"key": "dark", "name": "Clover Dark", "desc": "Clover Breath dark look",
@@ -88,6 +100,8 @@ THEME_FALLBACK = {
                    "scheme": "CloverFluentDark", "gtk": "CloverFluent-dark", "icons": "CloverFluent-dark", "plasma": "CloverFluentDark"},
 }
 PALETTE_FALLBACK = {
+    "darkest": {"bg": "#15191c", "bg_alt": "#0e1113", "base": "#1a1e21", "fg": "#f0f2f3",
+                "accent": "#35bfa4", "accent_alt": "#16a085", "border": "#454a4e"},
     "light": {"bg": "#ececec", "bg_alt": "#d7d7d7", "base": "#ffffff", "fg": "#292f34",
               "accent": "#35bfa4", "accent_alt": "#16a085", "border": "#bbbdbe"},
     "dark": {"bg": "#292f34", "bg_alt": "#21262b", "base": "#252b2f", "fg": "#ececec",
@@ -127,6 +141,10 @@ def load_theme_module():
 THEME_MOD = load_theme_module()
 THEMES = dict(getattr(THEME_MOD, "THEMES", THEME_FALLBACK))
 PALETTES = dict(getattr(THEME_MOD, "PALETTES", PALETTE_FALLBACK))
+THEME_ORDER = (
+    "flat-remix-green-light", "flat-remix-green-dark", "flat-remix-green-darkest",
+    "fluent", "fluent-dark", "light", "dark", "breeze", "breeze-dark",
+)
 
 LAYOUT_ALIASES = {
     "nextg": "next-g", "next_g": "next-g", "next-g": "next-g",
@@ -754,7 +772,7 @@ def current_theme_key():
     for k, info in THEMES.items():
         if info["name"].lower() == look.lower():
             return k
-    return "light"
+    return "flat-remix-green-light"
 
 
 def apply_theme(mode, dry=False):
@@ -762,10 +780,14 @@ def apply_theme(mode, dry=False):
     aliases = {"clover-light": "light", "breath": "light", "clover": "light",
                "clover-dark": "dark", "breath-dark": "dark",
                "clover-fluent": "fluent", "clover-fluent-dark": "fluent-dark",
+               "flat-remix": "flat-remix-green-light", "flat-remix-green": "flat-remix-green-light",
+               "flat-remix-light": "flat-remix-green-light",
+               "flat-remix-dark": "flat-remix-green-dark",
+               "flat-remix-darkest": "flat-remix-green-darkest",
                "breeze-light": "breeze"}
     mode = aliases.get(mode, mode)
     if mode not in THEMES:
-        return f"Unknown theme: {mode} (use light, dark, fluent, fluent-dark, breeze or breeze-dark)", 2
+        return f"Unknown theme: {mode} (use {', '.join(THEME_ORDER)})", 2
     if dry:
         print(f"{CLOVER_LOOK or 'clover-look'} {mode}")
         return "", 0
@@ -939,7 +961,7 @@ def status_text():
         "",
         tr("Themes:", "Temas:"),
     ]
-    for key in ("light", "dark", "fluent", "fluent-dark", "breeze", "breeze-dark"):
+    for key in THEME_ORDER:
         info = THEMES[key]
         mark = "*" if key == current else " "
         desc = info.get("desc", "")
@@ -951,6 +973,12 @@ def status_text():
             desc = "visual claro Clover Fluent"
         elif lang_is_pt() and key == "fluent-dark":
             desc = "visual escuro Clover Fluent"
+        elif lang_is_pt() and key == "flat-remix-green-light":
+            desc = "Flat Remix Green claro com Breeze no Plasma e widgets Qt"
+        elif lang_is_pt() and key == "flat-remix-green-dark":
+            desc = "Flat Remix Green escuro com Breeze no Plasma e widgets Qt"
+        elif lang_is_pt() and key == "flat-remix-green-darkest":
+            desc = "Flat Remix Green mais escuro com Breeze no Plasma e widgets Qt"
         elif lang_is_pt() and key == "breeze":
             desc = "visual claro Breeze do KDE"
         elif lang_is_pt() and key == "breeze-dark":
@@ -1050,7 +1078,8 @@ def run_gui():
     PREVIEW_W, PREVIEW_H = 220, 120
 
     def palette_for(key):
-        return PALETTES.get(key, PALETTE_FALLBACK["light"])
+        palette_key = THEMES.get(key, {}).get("palette", key)
+        return PALETTES.get(palette_key, PALETTE_FALLBACK["light"])
 
     def preview_image(svg, fallback_icon):
         img = None
@@ -1296,7 +1325,7 @@ def run_gui():
     def render_themes():
         clear(themes_flow)
         current = current_theme_key()
-        for key in ("light", "dark", "fluent", "fluent-dark", "breeze", "breeze-dark"):
+        for key in THEME_ORDER:
             info = THEMES[key]
             frame = Gtk.Frame()
             frame.set_shadow_type(Gtk.ShadowType.IN)
@@ -1318,6 +1347,9 @@ def run_gui():
             if lang_is_pt():
                 desc_text = {"light": "visual claro Clover Breath", "dark": "visual escuro Clover Breath",
                              "fluent": "visual claro Clover Fluent", "fluent-dark": "visual escuro Clover Fluent",
+                             "flat-remix-green-light": "Flat Remix Green claro com Breeze no Plasma e widgets Qt",
+                             "flat-remix-green-dark": "Flat Remix Green escuro com Breeze no Plasma e widgets Qt",
+                             "flat-remix-green-darkest": "Flat Remix Green mais escuro com Breeze no Plasma e widgets Qt",
                              "breeze": "visual claro Breeze do KDE", "breeze-dark": "visual escuro Breeze do KDE"}.get(key, desc_text)
             desc = Gtk.Label(label=f"{desc_text}. {tr('Scheme', 'Esquema')}: {info.get('scheme', '')}, {tr('GTK', 'GTK')}: {info.get('gtk', '')}.")
             desc.set_xalign(0)
@@ -1524,9 +1556,9 @@ def main(argv=None):
         return 0
     if cmd == "list-themes":
         cur = current_theme_key()
-        for key in ("light", "dark", "fluent", "fluent-dark", "breeze", "breeze-dark"):
+        for key in THEME_ORDER:
             mark = "*" if key == cur else " "
-            print(f"{mark} {key:<11} {THEMES[key]['name']}")
+            print(f"{mark} {key:<27} {THEMES[key]['name']}")
         return 0
     if cmd == "list-layouts":
         cur = read_json(state_path(), {}).get("layout", "")
@@ -1554,7 +1586,7 @@ def main(argv=None):
         return 2
     if cmd in ("apply-theme", "theme"):
         if not rest:
-            print("Usage: clover-themes apply-theme <light|dark|fluent|fluent-dark|breeze|breeze-dark>", file=sys.stderr)
+            print("Usage: clover-themes apply-theme <flat-remix-green-light|flat-remix-green-dark|flat-remix-green-darkest|fluent|fluent-dark|light|dark|breeze|breeze-dark>", file=sys.stderr)
             return 2
         msg, rc = apply_theme(rest[0], dry=dry)
         if msg:

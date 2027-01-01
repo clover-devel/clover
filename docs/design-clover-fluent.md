@@ -4,7 +4,7 @@
 
 ![Prévia do Clover Fluent](images/clover-fluent-preview.png)
 
-O **Clover Fluent** é o visual padrão do flagship **KDE Plasma Desktop / Summit**. Ele usa os temas do projeto Fluent, de Vince Liuice, com as cores do **Clover Breath**: estilo Plasma e Kvantum do **Fluent-kde**, ícones do **Fluent-icon-theme** e temas GTK do **Fluent-gtk-theme**. O destaque é o verde-água do Breath (`#35bfa4`), com as superfícies claras e escuras do Breath.
+O **Clover Fluent** é uma opção visual do **KDE Plasma Desktop / Summit**. O padrão agora é **Flat Remix Green Light**, com Breeze para Plasma/widgets Qt e Aurorae Flat Remix para as decorações. O Fluent usa os temas de Vince Liuice com as cores do **Clover Breath**: estilo Plasma e Kvantum do **Fluent-kde**, ícones do **Fluent-icon-theme** e temas GTK do **Fluent-gtk-theme**. O destaque é o verde-água do Breath (`#35bfa4`), com as superfícies claras e escuras do Breath.
 
 Os arquivos do Fluent são originais e usam a licença **GPL-3.0**. O Clover só renomeia os temas para `CloverFluent`, troca as cores para a paleta Breath, escolhe as variantes clara e escura e remove partes que o Clover não usa. Os créditos, os links dos projetos e o texto da GPL-3.0 ficam em `/usr/share/doc/clover-base-config/CLOVER-FLUENT-NOTICE` e `FLUENT-GPL-3.0.txt`.
 
@@ -19,7 +19,7 @@ clover-themes apply-theme fluent
 clover-themes apply-theme fluent-dark
 ```
 
-Os temas também aparecem no seletor de temas globais do KDE como **Clover Fluent** e **Clover Fluent Dark**. O Clover Fluent já vem ativo por padrão (`/etc/skel/.config/kdeglobals`, `kwinrc`, GTK 2/3/4 e Kvantum, `/etc/xdg/kdeglobals` e `ksplashrc`). Para voltar ao padrão, rode `clover-look fluent` ou `clover-look fluent-dark`; o Clover Light/Dark segue disponível com `clover-look light` ou `clover-look dark`.
+Os temas também aparecem no seletor de temas globais do KDE como **Clover Fluent** e **Clover Fluent Dark**. O Fluent permanece instalado e selecionável; para escolhê-lo, use os comandos abaixo. Para voltar ao Flat Remix padrão, rode `clover-look flat-remix-green-light`. O Clover Light/Dark também segue disponível.
 
 ## O que vem no tema
 

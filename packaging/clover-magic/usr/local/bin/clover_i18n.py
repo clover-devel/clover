@@ -373,7 +373,7 @@ UI_PT.update({
     "Open Sucuri": "Abrir a Sucuri",
     "Drivers, firmware, apps, Clover Breath themes, Clover For Everyone setups, settings and maintenance in one place.": "Drivers, firmware, apps, temas Clover Breath, conjuntos Clover For Everyone, configurações e manutenção em um só lugar.",
     "App store (KDE Discover)": "Loja de aplicativos (KDE Discover)",
-    "Install, remove and update apps from the Clover, Devuan and Debian repositories. Flatpak apps appear when Flatpak is enabled.": "Instale, remova e atualize apps dos repositórios do Clover, Devuan e Debian. Apps do Flatpak aparecem quando o Flatpak está ativo.",
+    "Install, remove and update apps from the Clover, Devuan and Debian repositories. Flatpak and Flathub are ready to use.": "Instale, remova e atualize apps dos repositórios do Clover, Devuan e Debian. Flatpak e Flathub já vêm prontos para uso.",
     "Quick guide: internet, apps, updates, themes, init freedom, drivers and recovery.": "Guia rápido: internet, apps, atualizações, temas, liberdade de init, drivers e recuperação.",
     "available actions:": "ações disponíveis:",
     "Overview": "Visão geral",
@@ -385,7 +385,7 @@ UI_PT.update({
     "Files (Dolphin)": "Arquivos (Dolphin)",
     "Browse disks, folders, USB drives and network shares.": "Navegue por discos, pastas, pendrives e compartilhamentos de rede.",
     "Web browser (Firefox)": "Navegador (Firefox)",
-    "Firefox ESR with the Clover work and study bookmarks.": "Firefox ESR com os favoritos de trabalho e estudo do Clover.",
+    "Firefox Stable with the Clover work and study bookmarks.": "Firefox Stable com os favoritos de trabalho e estudo do Clover.",
     "Terminal (Konsole)": "Terminal (Konsole)",
     "Open the Clover Konsole profile with the JetBrains Mono 10 font.": "Abre o perfil Clover do Konsole com a fonte JetBrains Mono 10.",
     "Open Clover Store (Yogurt)": "Abrir o Clover Store (Yogurt)",
@@ -494,7 +494,7 @@ ACTION_PT = {
     "office": ("LibreOffice Fresh", "Instala o LibreOffice Fresh dos backports: Writer, Calc, Impress, Draw, GTK3, com suporte a inglês e português.", "Escritório"),
     "kernel": ("Kernel atual (backports)", "Instala o kernel mais novo do excalibur-backports com headers. O kernel LTS continua no GRUB.", "Backports"),
     "zram": ("swap comprimida (zswap)", "O sistema instalado usa zswap com swap em disco e cache LZ4 limitado. O zram fica como reserva para a sessão live.", "Pouca RAM"),
-    "sandbox": ("Navegador isolado (Firejail)", "Mostra os perfis Firejail do Clover para Firefox ESR, Chromium e Thunderbird e prepara o uso isolado no X11. Opcional: instala o firejail quando selecionado.", "Sandbox"),
+    "sandbox": ("Navegador isolado (Firejail)", "Mostra os perfis Firejail do Clover para Firefox, Firefox ESR, Chromium e Thunderbird e prepara o uso isolado no X11. Opcional: instala o firejail quando selecionado.", "Sandbox"),
     "sandbox-status": ("Status do sandbox (Firejail + AppArmor)", "Verifica se o firejail, o AppArmor e os perfis de navegador do Clover estao prontos.", "Status"),
     "rescue": ("Ferramentas de recuperação", "Abre o clover-rescue: GParted, TestDisk, smartctl, ddrescue/fsarchiver, Timeshift e diagnóstico.", "Resgate"),
     "hardware-auto": ("Instalar drivers de hardware (automático)", "Detecta CPU, GPU, Wi-Fi e Bluetooth e instala os drivers, firmware e microcódigo certos: NVIDIA pelos backports, vídeo AMD/Intel e Wi-Fi Broadcom, Intel, Realtek, Atheros ou MediaTek. O instalador Calamares roda o mesmo detector no sistema novo.", "Auto"),
@@ -525,7 +525,7 @@ ACTION_PT = {
     "multimedia": ("Multimídia (clover-multimedia)", "VLC, MPV, Audacity, FFmpeg, HandBrake, yt-dlp e plugins do GStreamer para tocar, editar, converter e baixar vídeo e áudio.", "Metapacote"),
     "vscode": ("VS Code (clover-vscode)", "Adiciona o repositório assinado da Microsoft (vscode.sources + chave microsoft.gpg) e instala o Visual Studio Code como pacote code. As atualizações vêm pelo APT; sem snap.", "Editor"),
     "vscodium": ("VSCodium (clover-vscodium)", "Adiciona o repositório assinado do VSCodium (vscodium.sources + chave vscodium.gpg) e instala o VSCodium como pacote codium: um VS Code livre, sem telemetria da Microsoft. Atualiza pelo APT.", "Editor"),
-    "theme-breath": ("Clover Light (padrão)", "Visual padrão do Clover (base Clover Breath): esquema CloverBreath e estilo Plasma Clover Breath, ícones Breeze, decoração Breeze, tema GTK Breath e apps GTK 3/4 claros (Sucuri, Yogurt e ferramentas do Clover). Aplica ao vivo no Plasma, Trinity, OpenBox (Polybar/Rofi/Dunst), todos os apps GTK e, como root, nas telas de login TDM/LightDM.", "Claro"),
+    "theme-breath": ("Clover Light", "Visual claro opcional baseado no Clover Breath: esquema CloverBreath e estilo Plasma Clover Breath, ícones Breeze, decoração Breeze e tema GTK Breath. Aplica ao vivo no Plasma, Trinity, OpenBox, apps GTK e telas de login TDM/LightDM.", "Claro"),
     "theme-breath-dark": ("Clover Dark", "Visual escuro do Clover (base Clover Breath Dark): esquema CloverBreathDark e estilo Plasma Clover Breath Dark, ícones Breeze Dark, decoração Breeze, tema GTK Breath-Dark e modo escuro nos apps GTK 3/4 (Sucuri, Yogurt e ferramentas do Clover). Aplica ao vivo no Plasma, Trinity, OpenBox (Polybar/Rofi/Dunst), todos os apps GTK e, como root, nas telas de login TDM/LightDM.", "Escuro"),
     "theme-fluent": ("Clover Fluent (claro, com cores Breath)", "Visual Clover Fluent com as cores do Clover Breath: estilo Plasma Fluent (CloverFluent), decoração de janelas Aurorae Fluent (CloverFluent), widgets Kvantum, tema de ícones Fluent recolorido com o verde-água Breath, papel de parede Clover Fluent e tema GTK 2/3/4 Fluent para Sucuri, Yogurt e todos os apps GTK. Aplica ao vivo no Plasma, apps GTK e XSETTINGS; apps Kvantum atualizam ao reabrir. Seus arquivos e ajustes são mantidos.", "Fluent"),
     "theme-fluent-dark": ("Clover Fluent Dark (com cores Breath)", "Visual escuro Clover Fluent com as cores do Clover Breath Dark: estilo Plasma Fluent Dark (CloverFluentDark), decoração de janelas Aurorae Fluent Dark (CloverFluentDark), widgets Kvantum escuros, tema de ícones Fluent escuro recolorido com o verde-água Breath, papel de parede Clover Fluent e tema GTK 2/3/4 Fluent Dark. Aplica ao vivo no Plasma, apps GTK e XSETTINGS; apps Kvantum atualizam ao reabrir.", "Fluent Dark"),
@@ -559,7 +559,7 @@ ACTION_PT = {
     "firewall-hardening": ("Hardening do firewall (UFW + kernel)", "Aplica padrões seguros do UFW (nega entrada/roteamento, permite saída, log baixo), ativa o UFW, mantém as regras atuais e adiciona hardening de rede do kernel (rp_filter, TCP syncookies, sem redirecionamentos, log de pacotes marcianos) pelo clover-firewall.", "Hardening"),
     "apparmor-status": ("Status do AppArmor", "Mostra se o AppArmor está ativo no kernel, o serviço SysVinit, os perfis carregados e os perfis em enforce/complain.", "Status"),
     "apparmor": ("Hardening do AppArmor", "Instala o AppArmor com perfis e utilitários, habilita o serviço SysVinit no boot, coloca os perfis carregados em enforce, restringe namespaces de usuário sem privilégio e mostra o estado. Padrão seguro em todas as edições.", "AppArmor"),
-    "flatpak": ("Flatpak + Flathub", "Instala o Flatpak, habilita o repositório Flathub e o KCM de permissões do Flatpak (Configurações do Sistema > Flatpak). O Yogurt e o Clover Store instalam, removem e atualizam apps Flatpak. O Clover não inclui Flatpak por padrão.", "Opcional"),
+    "flatpak": ("Configurações do Flatpak", "Flatpak e o repositório de sistema Flathub já vêm prontos. Instala o KCM de permissões do Flatpak (Configurações do Sistema > Flatpak). O Yogurt e o Clover Store instalam, removem e atualizam apps Flatpak.", "Incluído"),
     "flatpak-update": ("Atualizar Flatpaks", "Roda flatpak update -y para atualizar todos os apps Flatpak instalados.", "Opcional"),
     "users": ("Usuários e contas", "Abre as configurações de Usuários para adicionar contas, trocar senhas e imagens.", "Configurações"),
     "clock": ("Data e hora", "Abre as configurações de Data e Hora: relógio, fuso horário e hora automática.", "Configurações"),
@@ -593,7 +593,7 @@ ACTION_PT = {
     "enterprise-server": ("Perfil servidor (SSH, firewall, hardening)", "Instala os helpers do Clover Server, OpenSSH, UFW, fail2ban, unattended-upgrades, chrony, Borg, tmux e htop, ativa o SSH no boot e aplica o hardening de SSH, kernel e firewall.", "Servidor"),
     "enterprise-homelab": ("Perfil homelab (arquivos, web e backup)", "Instala os helpers do Clover Server, OpenSSH, UFW, Samba, NFS, Avahi, Borg, Glances, tmux e htop, com os serviços ativados no boot para um laboratório em casa.", "Homelab"),
     "clover-sound": ("Soundclear (áudio, modos e equalizador)", "Abre o Clover Sound: saídas, microfone, programas, modos de som e equalizador PipeWire de 6 bandas. Funciona com SysVinit, runit e qualquer init, sem systemd e sem componentes do BigLinux.", "Som"),
-    "clover-themes": ("Aparencia do Sistema (temas, layouts e papéis de parede)", "Abre o Clover Themes: Clover Light/Dark e Breeze para Plasma 6, Trinity Desktop, OpenBox e apps GTK, além de layouts de desktop e papéis de parede do Clover. Funciona sem componentes do BigLinux e sem systemd.", "Temas"),
+    "clover-themes": ("Aparência do Sistema (temas, layouts e papéis de parede)", "Abre o Clover Themes: Flat Remix Green Light/Dark/Darkest, Clover Fluent, Clover Light/Dark e Breeze para Plasma 6, Trinity Desktop, OpenBox e apps GTK, além de layouts e papéis de parede. Flat Remix usa Breeze para Plasma/widgets Qt e Aurorae local, sem Kvantum.", "Temas"),
     "conky": ("Widgets Conky (Clonky)", "Abre o gerenciador de widgets Conky do Clover (Clonky): presets prontos, fonte, sombra e início automático.", "Widgets"),
     "snapshot": ("Clover Snapshot (criar ISO)", "Abre o Clover Snapshot para criar uma ISO personalizada do sistema atual.", "Snapshot"),
     "liquorix": ("Kernel Liquorix (baixa latência)", "Instala o kernel Liquorix de baixa latência no SysVinit ou mostra o estado do repositório.", "Kernel"),
@@ -622,7 +622,7 @@ Onde clicar:
 Tudo pode ser repetido com segurança e a Central sempre mostra o comando
 exato antes de rodar. Você pode fechar qualquer janela e continuar.
 """),
-    "themes": ("Temas: Clover Breath (padrão) e extras", """Clover Breath é o tema padrão do Clover (baseado no Manjaro Breath)
+    "themes": ("Temas: Flat Remix Green (padrão) e alternativas", """Flat Remix Green Light é o tema padrão do Clover: Flat Remix GTK, ícones, esquemas KDE e decoração Aurorae local, com Breeze para Plasma/widgets Qt e sem tema Kvantum.
 
 O Clover Breath é construído sobre o Manjaro Breath
 (https://gitlab.manjaro.org/artwork/themes/breath, CC-BY-SA-4.0):
@@ -654,10 +654,13 @@ em /etc/fonts/conf.d/99-clover-hinting.conf, /etc/fonts/conf.d/99-clover-fonts.c
 /etc/gtk-4.0/settings.ini e kdeglobals.
 O clover-typography-sync adiciona só as chaves que faltam no perfil.
 
-Clover Light e Clover Dark (padrão, base Clover Breath), Clover Fluent /
+Clover Light e Clover Dark (base Clover Breath), Clover Fluent /
 Clover Fluent Dark (estilo KDE Fluent, decoração Aurorae, ícones e GTK
-CloverFluent com as cores do Clover Breath) e Breeze / Breeze Dark são os visuais. Abra Sucuri > Aparência
+CloverFluent com as cores do Clover Breath), Breeze / Breeze Dark e Flat Remix Green Light (padrão), Green Dark e Darkest são os visuais. Abra Sucuri > Aparência
 e clique num tema, ou rode:
+  clover-look flat-remix-green-light (padrão Flat Remix Green)
+  clover-look flat-remix-green-dark
+  clover-look flat-remix-green-darkest
   clover-look light     (Clover Light; breath é alias)
   clover-look dark      (Clover Dark; breath-dark é alias)
   clover-look fluent     (Clover Fluent, Fluent KDE e Aurorae com cores Breath)
@@ -695,7 +698,7 @@ Abra Sucuri > Configurações. Cada item abre a página certa:
   - Energia e bateria (powerdevil)
   - Configurações de atualização (kde-config-updates)
   - Bluetooth (bluedevil; ative o Bluetooth antes na Central)
-  - Permissões do Flatpak e Firewall (depois de ativar Flatpak/UFW)
+  - Permissões do Flatpak e Firewall (Flatpak já vem pronto; ative o UFW na Sucuri)
   - Som e microfone
   - Configurações de rede (Wi-Fi, cabo, VPN)
   - Usuários e contas
@@ -765,9 +768,8 @@ Clover > Software > Clover Store (Yogurt). Busque, instale, remova e atualize
 programas APT, arquivos .deb locais e apps Flatpak. O Yogurt usa o APT
 (repositórios do Clover, Devuan e Debian) e mostra o comando exato antes de
 rodar. Atualizações: Yogurt > Atualizações ou Sucuri > Sistema >
-Central de atualizações (Yogurt). Apps Flatpak: ative Flatpak + Flathub
-(Sucuri > Rede > Flatpak + Flathub). O KDE Discover continua como
-alternativa legada opcional.
+Central de atualizações (Yogurt). O Flatpak e o remoto de sistema Flathub
+já vêm prontos. O KDE Discover continua como alternativa legada opcional.
 
 Mais fácil para drivers, firmware e conjuntos de apps: a Sucuri.
 No terminal (repositórios do sistema):
@@ -796,8 +798,6 @@ Na Sucuri > Software use VS Code (clover-vscode) ou VSCodium
 (clover-vscodium).
 
 Flatpak (apps universais):
-  sudo apt install flatpak
-  flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
   flatpak install flathub NOME_DO_APP
 
 Work, office and documents (any language/country):

@@ -97,7 +97,7 @@ libnotify-bin
 libglib2.0-bin
 fastfetch
 kinfocenter
-firefox-esr
+firefox
 pipewire
 pipewire-pulse
 pipewire-alsa

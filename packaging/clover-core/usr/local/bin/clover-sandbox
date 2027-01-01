@@ -8,7 +8,7 @@ profiles shipped by Clover (with AppArmor status reported as well).
   clover-sandbox status [--json]
   clover-sandbox list
   clover-sandbox enable [--dry-run]
-  clover-sandbox run firefox-esr|chromium|thunderbird [args...] [--dry-run]
+  clover-sandbox run firefox|firefox-esr|chromium|thunderbird [args...] [--dry-run]
 """
 import json
 import os
@@ -19,6 +19,11 @@ from pathlib import Path
 
 VERSION = "27.01.9~alfa"
 PROFILES = {
+    "firefox": {
+        "binary": "firefox",
+        "profile": "clover-firefox.profile",
+        "label": "Firefox",
+    },
     "firefox-esr": {
         "binary": "firefox-esr",
         "profile": "clover-firefox-esr.profile",
@@ -193,7 +198,7 @@ def usage():
   status                  show Firejail/AppArmor and Clover profiles
   list                    list available browser profiles
   enable                  prepare profiles and show required packages
-  run BROWSER [args...]   run Firefox ESR, Chromium or Thunderbird isolated
+  run BROWSER [args...]   run Firefox, Chromium or Thunderbird isolated
 """)
 
 

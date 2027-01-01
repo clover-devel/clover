@@ -37,5 +37,5 @@ The profile filters packages that do not exist in the current repository and war
 - **Devuan Excalibur** base without `systemd`, KDE Plasma and SDDM. Desktop defaults to SysVinit; Summit defaults to OpenRC over SysVinit. Runit remains optional through `clover-init`.
 - Signed Clover APT repository with pin 600, and opt-in backports (priority 100) only on Desktop.
 - Calamares installer (BIOS and UEFI). After installation, Calamares and `clover-install` remove themselves from the installed system.
-- Clover Fluent theme (default) and Clover Breath (based on Manjaro Breath) available; CloverFluent and colour Breeze icons on Desktop.
-- No telemetry, no snap and no preinstalled Flatpak.
+- Flat Remix Green Light is the default, with Dark/Darkest variants, Flat Remix Aurorae decorations and Breeze widgets; Clover Fluent remains available as an alternative.
+- No telemetry and no snap. Flatpak and Flathub are ready to use, with no Flatpak apps preinstalled.

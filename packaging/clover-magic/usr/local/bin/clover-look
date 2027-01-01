@@ -7,14 +7,15 @@
 # XSETTINGS) and the TDM/LightDM login screens when run as root.
 #
 # Themes (user-facing names):
-#   light | breath        Clover Light (default, Clover Breath base)
+#   flat-remix-green-light|dark|darkest  Flat Remix Green (default)
+#   light | breath        Clover Light (Clover Breath base)
 #   dark | breath-dark    Clover Dark (Clover Breath Dark base)
 #   breeze                Breeze (Light)
 #   breeze-dark           Breeze Dark
 #   fluent | fluent-dark  Clover Fluent / Clover Fluent Dark (Fluent KDE,
 #                         icon, GTK and Aurorae themes with the Clover Breath colours)
 # The old Clover, Raspberry and Pop GTK themes were removed: Clover Light,
-# Clover Dark, Clover Fluent, Breeze and Breeze Dark are the looks.
+# Flat Remix Green, Clover Fluent, Breeze and Breeze Dark are the looks.
 #
 # Usage:
 #   clover-look <theme>
@@ -88,6 +89,12 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --dry-run) DRY_RUN=1; shift ;;
         --text)    TEXT=1; shift ;;
+        flat-remix|flat-remix-light|flat-remix-green|flat-remix-green-light)
+            MODE="flat-remix-green-light"; shift ;;
+        flat-remix-dark|flat-remix-green-dark)
+            MODE="flat-remix-green-dark"; shift ;;
+        flat-remix-darkest|flat-remix-green-darkest)
+            MODE="flat-remix-green-darkest"; shift ;;
         breath|breath-dark|breeze|breeze-dark|fluent|fluent-dark)
             MODE="$1"; shift ;;
         light|claro) MODE="breath"; shift ;;
@@ -117,10 +124,11 @@ KVANTUMRC="$TARGET_HOME/.config/Kvantum/kvantum.kvconfig"
 
 if [ -z "$MODE" ] || [ "$MODE" = "help" ]; then
     if lang_is_pt; then
-        echo "clover-look - visual do Clover GNU/Linux (Clover Light/Dark e Breeze), ao vivo"
+        echo "clover-look - visual do Clover GNU/Linux, aplicado ao vivo"
         echo
         echo "Uso: clover-look <tema> [--dry-run] [--text]"
-        echo "  light | breath          Clover Light (padrao; base Clover Breath)"
+        echo "  flat-remix-green-light|dark|darkest  Flat Remix Green (padrao)"
+        echo "  light | breath          Clover Light (opcional; base Clover Breath)"
         echo "  dark | breath-dark      Clover Dark (base Clover Breath Dark)"
         echo "  breeze | breeze-dark    Breeze Light / Breeze Dark"
         echo "  fluent | fluent-dark    Clover Fluent / Dark (Fluent KDE, Aurorae, icones e GTK com cores Breath)"
@@ -128,10 +136,11 @@ if [ -z "$MODE" ] || [ "$MODE" = "help" ]; then
         echo "  adaptive|auto|battery   Visual por horario (claro de dia, escuro a noite) e economia extrema <20% de bateria"
         echo "  Aplica em Plasma, Trinity, OpenBox, GTK 2/3/4 (Sucuri, Yogurt e ferramentas) e login (root)"
     else
-        echo "clover-look - Clover GNU/Linux look (Clover Light/Dark and Breeze), live"
+        echo "clover-look - Clover GNU/Linux look (Flat Remix Green, Clover Fluent and Breeze), live"
         echo
         echo "Usage: clover-look <theme> [--dry-run] [--text]"
-        echo "  light | breath          Clover Light (default; Clover Breath base)"
+        echo "  flat-remix-green-light|dark|darkest  Flat Remix Green (default)"
+        echo "  light | breath          Clover Light (optional; Clover Breath base)"
         echo "  dark | breath-dark      Clover Dark (Clover Breath Dark base)"
         echo "  breeze | breeze-dark    Breeze Light / Breeze Dark"
         echo "  fluent | fluent-dark    Clover Fluent / Dark (Fluent KDE, Aurorae, icons and GTK with Breath colours)"
@@ -143,10 +152,22 @@ if [ -z "$MODE" ] || [ "$MODE" = "help" ]; then
 fi
 
 # SCHEME: KDE colour scheme | ICONS: icon theme | PLASMA: Plasma style
-# DECO_LIB/DECO_THEME: window decoration (Breeze by default, Aurorae for Fluent) | GTK: GTK 2/3 theme
-# WIDGET_STYLE: Qt widget style (breeze, or kvantum for Clover Fluent)
+# DECO_LIB/DECO_THEME: window decoration (Breeze or local Aurorae theme) | GTK: GTK 2/3 theme
+# WIDGET_STYLE: Qt widget style (Breeze for Flat Remix, Kvantum for Clover Fluent)
 case "$MODE" in
-            breath)
+    flat-remix-green-light)
+        SCHEME="FlatRemixGreen"; ICONS="Flat-Remix-Green-Light"; PLASMA="breeze"
+        DECO_LIB="org.kde.kwin.aurorae"; DECO_THEME="__aurorae__svg__Flat-Remix-Solid"; DECO_LABEL="Flat Remix Solid (Aurorae)"; WIDGET_STYLE="breeze"
+        GTK="Flat-Remix-GTK-Green-Light"; DESC="Flat Remix Green Light" ; THEME_KEY="flat-remix-green-light" ;;
+    flat-remix-green-dark)
+        SCHEME="FlatRemixGreenDark"; ICONS="Flat-Remix-Green-Dark"; PLASMA="breeze"
+        DECO_LIB="org.kde.kwin.aurorae"; DECO_THEME="__aurorae__svg__Flat-Remix-Dark-Solid"; DECO_LABEL="Flat Remix Dark Solid (Aurorae)"; WIDGET_STYLE="breeze"
+        GTK="Flat-Remix-GTK-Green-Dark"; DESC="Flat Remix Green Dark" ; THEME_KEY="flat-remix-green-dark" ;;
+    flat-remix-green-darkest)
+        SCHEME="FlatRemixGreenDarkest"; ICONS="Flat-Remix-Green-Dark"; PLASMA="breeze"
+        DECO_LIB="org.kde.kwin.aurorae"; DECO_THEME="__aurorae__svg__Flat-Remix-Darkest-Solid"; DECO_LABEL="Flat Remix Darkest Solid (Aurorae)"; WIDGET_STYLE="breeze"
+        GTK="Flat-Remix-GTK-Green-Darkest"; DESC="Flat Remix Green Darkest" ; THEME_KEY="flat-remix-green-darkest" ;;
+    breath)
         SCHEME="CloverBreath"; ICONS="breeze"; PLASMA="CloverBreath"
         DECO_LIB="org.kde.breeze"; DECO_THEME="Breeze"; DECO_LABEL="Breeze"; WIDGET_STYLE="breeze"
         GTK="Breath"; DESC="Clover Light" ; THEME_KEY="light" ;;
@@ -172,7 +193,7 @@ case "$MODE" in
         GTK="CloverFluent-dark"; DESC="Clover Fluent Dark" ; THEME_KEY="fluent-dark" ;;
 esac
 case "$MODE" in
-    *-dark) PREFER_DARK="true";  GS_SCHEME="prefer-dark" ;;
+    *-dark|*-darkest) PREFER_DARK="true";  GS_SCHEME="prefer-dark" ;;
     *)      PREFER_DARK="false"; GS_SCHEME="default" ;;
 esac
 

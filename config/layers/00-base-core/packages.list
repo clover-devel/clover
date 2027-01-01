@@ -63,6 +63,7 @@ live-boot
 live-config
 live-tools
 user-setup
+flatpak
 fonts-dejavu-core
 fonts-inter
 fonts-jetbrains-mono

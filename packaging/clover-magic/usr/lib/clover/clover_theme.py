@@ -14,12 +14,10 @@ Applies one Clover look to every Clover ecosystem, without logout:
   - Polybar colors, Rofi theme, Dunst colors and active Clonky/Conky colors
   - Login screens: TDM and LightDM greeter (apply-system, root only)
 
-Look modes (canonical): light, dark, fluent, fluent-dark, breeze, breeze-dark.
-The user-facing names are Clover Light, Clover Dark, Clover Fluent,
-Clover Fluent Dark, Breeze and Breeze Dark. Clover Light/Dark use the Clover
-Breath base; Clover Fluent uses the Fluent KDE, icon and GTK themes recoloured
-with the Clover Breath palette (Kvantum style, Fluent icons and CloverFluent
-GTK themes).
+Look modes (canonical): flat-remix-green-light, flat-remix-green-dark,
+flat-remix-green-darkest, fluent, fluent-dark, light, dark, breeze and
+breeze-dark. Flat Remix uses Breeze for Plasma and Qt widgets, with its own
+Aurorae window decorations and no Kvantum theme.
 """
 from __future__ import annotations
 
@@ -43,6 +41,12 @@ PALETTES = {
     "dark": {
         "bg": "#292f34", "bg_alt": "#21262b", "base": "#252b2f",
         "fg": "#ececec", "muted": "#9aa5ad", "border": "#5f6367",
+        "accent": "#35bfa4", "accent_alt": "#16a085",
+        "alert": "#e06c75", "alert_bg": "#3a2024", "alert_fg": "#ffffff",
+    },
+    "darkest": {
+        "bg": "#15191c", "bg_alt": "#0e1113", "base": "#1a1e21",
+        "fg": "#f0f2f3", "muted": "#a5adb2", "border": "#454a4e",
         "accent": "#35bfa4", "accent_alt": "#16a085",
         "alert": "#e06c75", "alert_bg": "#3a2024", "alert_fg": "#ffffff",
     },
@@ -73,6 +77,39 @@ PALETTES = {
 }
 
 THEMES = {
+    "flat-remix-green-light": {
+        "key": "flat-remix-green-light", "name": "Flat Remix Green Light",
+        "desc": "Flat Remix Green Light with Breeze Plasma and Qt widgets",
+        "scheme": "FlatRemixGreen", "plasma": "breeze",
+        "icons": "Flat-Remix-Green-Light", "gtk": "Flat-Remix-GTK-Green-Light",
+        "gtk_dark": False, "palette": "light",
+        "color_scheme": "default",
+        "tde_scheme": "FlatRemixGreen", "tde_icons": "Flat-Remix-Green-Light",
+        "openbox": "CloverBreath", "rofi": "clover-light.rasi",
+        "decoration": "Flat-Remix-Solid",
+    },
+    "flat-remix-green-dark": {
+        "key": "flat-remix-green-dark", "name": "Flat Remix Green Dark",
+        "desc": "Flat Remix Green Dark with Breeze Plasma and Qt widgets",
+        "scheme": "FlatRemixGreenDark", "plasma": "breeze",
+        "icons": "Flat-Remix-Green-Dark", "gtk": "Flat-Remix-GTK-Green-Dark",
+        "gtk_dark": True, "palette": "dark",
+        "color_scheme": "prefer-dark",
+        "tde_scheme": "FlatRemixGreenDark", "tde_icons": "Flat-Remix-Green-Dark",
+        "openbox": "CloverBreathDark", "rofi": "clover-dark.rasi",
+        "decoration": "Flat-Remix-Dark-Solid",
+    },
+    "flat-remix-green-darkest": {
+        "key": "flat-remix-green-darkest", "name": "Flat Remix Green Darkest",
+        "desc": "Flat Remix Green Darkest with Breeze Plasma and Qt widgets",
+        "scheme": "FlatRemixGreenDarkest", "plasma": "breeze",
+        "icons": "Flat-Remix-Green-Dark", "gtk": "Flat-Remix-GTK-Green-Darkest",
+        "gtk_dark": True, "palette": "darkest",
+        "color_scheme": "prefer-dark",
+        "tde_scheme": "FlatRemixGreenDarkest", "tde_icons": "Flat-Remix-Green-Dark",
+        "openbox": "CloverBreathDark", "rofi": "clover-dark.rasi",
+        "decoration": "Flat-Remix-Darkest-Solid",
+    },
     "light": {
         "key": "light", "name": "Clover Light", "desc": "Clover Light (Clover Breath base)",
         "scheme": "CloverBreath", "plasma": "CloverBreath",
@@ -127,7 +164,7 @@ SKEL = Path("/etc/skel")
 
 
 def palette(theme):
-    return PALETTES[theme["key"]]
+    return PALETTES[theme.get("palette", theme["key"])]
 
 
 def read_text(path: Path, default: str = "") -> str:

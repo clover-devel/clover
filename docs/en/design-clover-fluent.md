@@ -4,7 +4,7 @@
 
 ![Clover Fluent preview](../images/clover-fluent-preview.png)
 
-**Clover Fluent** is the default look of the **KDE Plasma Desktop / Summit** flagship. It uses the Fluent themes by Vince Liuice with the **Clover Breath** colours: Plasma and Kvantum styles from **Fluent-kde**, icons from **Fluent-icon-theme** and GTK themes from **Fluent-gtk-theme**. The accent is the Breath teal (`#35bfa4`), with the light and dark Breath surfaces.
+**Clover Fluent** is an optional look for the **KDE Plasma Desktop / Summit** flagship. The default is now **Flat Remix Green Light**, with Breeze for Plasma/Qt widgets and Flat Remix Aurorae window decorations. Fluent uses Vince Liuice's themes with **Clover Breath** colours: Plasma and Kvantum styles from **Fluent-kde**, icons from **Fluent-icon-theme** and GTK themes from **Fluent-gtk-theme**. The accent is Breath teal (`#35bfa4`), with light and dark Breath surfaces.
 
 The Fluent files are original upstream assets under the **GPL-3.0** licence. Clover only renames the themes to `CloverFluent`, changes the colours to the Breath palette, selects the light and dark variants and removes parts that Clover does not use. Credits, project links and the GPL-3.0 text are in `/usr/share/doc/clover-base-config/CLOVER-FLUENT-NOTICE` and `FLUENT-GPL-3.0.txt`.
 
@@ -19,7 +19,7 @@ clover-themes apply-theme fluent
 clover-themes apply-theme fluent-dark
 ```
 
-The themes also appear in the KDE global theme picker as **Clover Fluent** and **Clover Fluent Dark**. Clover Fluent is already the default (`/etc/skel/.config/kdeglobals`, `kwinrc`, GTK 2/3/4 and Kvantum, `/etc/xdg/kdeglobals` and `ksplashrc`). To return to the default, run `clover-look fluent` or `clover-look fluent-dark`; Clover Light/Dark remains available with `clover-look light` or `clover-look dark`.
+The themes also appear in the KDE global theme picker as **Clover Fluent** and **Clover Fluent Dark**. Fluent remains installed and selectable; use the commands below to apply it. To return to the Flat Remix default, run `clover-look flat-remix-green-light`. Clover Light/Dark also remains available.
 
 ## What the theme includes
 

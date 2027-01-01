@@ -10,8 +10,8 @@ A ideia é ter um sistema que funciona quando você precisa, sem surpresas. Sér
 
 | Edição | Para quem |
 |---|---|
-| **Desktop** · `clover-amd64.iso` | Dia a dia com KDE Plasma 6, tema Clover Fluent e papel de parede Coast of Emerald |
-| **Summit (LTS)** · `clover-summit-amd64.iso` | Trabalho e estudo: kernel LTS e atualizações tranquilas |
+| **Desktop** · `clover-amd64.iso` | Dia a dia com KDE Plasma 6, Flat Remix Green e papel de parede Coast of Emerald |
+| **Summit (LTS)** · `clover-summit-amd64.iso` | Trabalho e estudo: Flat Remix Green, kernel LTS e atualizações tranquilas |
 | **Infra** · ferramentas opcionais | Administra serviços, SSH, firewall e homelab; não é uma edição/ISO |
 
 Todas as ISOs são offline: instalam sem internet e sem `netinstall`.
@@ -29,6 +29,8 @@ Todas as ISOs são offline: instalam sem internet e sem `netinstall`.
 - [Documentação em português](docs/README.md)
 - [Documentation in English](docs/en/README.md)
 - [Como contribuir](docs/contribuindo.md)
+- [Manifesto Clover](docs/manifesto-clover.md)
+- [Código de Conduta](CODE_OF_CONDUCT.md)
 - [Baixar as ISOs](https://github.com/clover-devel/clover/releases)
 - Site: https://clover-devel.github.io/site/
 - Repositório APT: https://clover-devel.github.io/clover/debian

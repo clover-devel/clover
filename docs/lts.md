@@ -10,7 +10,7 @@ ISO: `clover-summit-amd64.iso` (híbrida BIOS + UEFI, live e instalador).
 
 - **Kernel LTS apenas:** usa o kernel LTS do Devuan estável (6.12 no Excalibur). Não instala o kernel atual dos backports.
 - **Atualizações conservadoras:** backports continuam com prioridade 100 (opt-in). Nada dos backports entra sozinho.
-- **Mesmo desktop Clover:** KDE Plasma 6 (X11), tema Clover Fluent, ícones CloverFluent/breeze coloridos, loja Discover, Sucuri, Yogurt e Clover For Everyone.
+- **Mesmo desktop Clover:** KDE Plasma 6 (X11), Flat Remix Green com Plasma/widgets Breeze e Aurorae Flat Remix, Firefox Stable, loja Discover, Sucuri, Yogurt e Clover For Everyone.
 - **LibreOffice Fresh pré-instalado:** Writer, Calc, Impress, Draw, GTK 3, idioma pt-BR e fontes compatíveis com Word (Carlito, Caladea e Liberation).
 - **Identidade própria:** o pacote `clover-summit-release` identifica o sistema como `Clover Summit 26.12.40` em `os-release`, `lsb-release`, `issue`, `motd`, GRUB e `/etc/clover-release`. O arquivo `/etc/clover/edition` contém `summit`; a identidade é reaplicada em cada atualização de pacote e conflita com as releases Desktop e Server.
 
