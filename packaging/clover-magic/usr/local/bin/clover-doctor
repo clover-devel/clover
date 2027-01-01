@@ -563,13 +563,25 @@ else
 fi
 
 # --- 7. Essential services ---
+INIT_PROFILE="$(sed -n 's/^INIT=//p' /etc/clover-init.conf 2>/dev/null | head -n 1)"
+service_enabled_at_boot() {
+    if [ "$INIT_PROFILE" = openrc ]; then
+        [ -e "/etc/runlevels/default/$1" ] || [ -L "/etc/runlevels/default/$1" ]
+    else
+        ls /etc/rc2.d/S*"$1" >/dev/null 2>&1
+    fi
+}
 SWAP_SERVICE=zramswap
 [ "$SWAP_MODE" = zswap ] && SWAP_SERVICE=clover-swapfile
 for svc in network-manager "$DM_SERVICE" "$SWAP_SERVICE" elogind; do
-    if ls /etc/rc2.d/S*"$svc" >/dev/null 2>&1; then
+    if service_enabled_at_boot "$svc"; then
         ok "Service $svc enabled at boot."
     elif [ -f "/etc/init.d/$svc" ]; then
-        warn "Service $svc is not enabled at boot (run: sudo update-rc.d $svc defaults)."
+        if [ "$INIT_PROFILE" = openrc ]; then
+            warn "Service $svc is not enabled at boot (run: sudo rc-update add $svc default)."
+        else
+            warn "Service $svc is not enabled at boot (run: sudo update-rc.d $svc defaults)."
+        fi
     else
         warn "Service $svc not found in /etc/init.d (reinstall the package that provides $svc)."
     fi
@@ -632,8 +644,10 @@ fi
 if pgrep -x elogind >/dev/null 2>&1 || pgrep -x elogind-daemon >/dev/null 2>&1; then
     ok "elogind running (loginctl available to suspend/hibernate)."
 else
-    if ls /etc/rc2.d/S*elogind >/dev/null 2>&1; then
+    if service_enabled_at_boot elogind; then
         warn "elogind is enabled at boot but not running (check /etc/machine-id and run: sudo /etc/init.d/elogind start)."
+    elif [ "$INIT_PROFILE" = openrc ]; then
+        warn "elogind is not running and not enabled at boot (run: sudo rc-update add elogind default && sudo /etc/init.d/elogind start)."
     else
         warn "elogind is not running and not enabled at boot (run: sudo update-rc.d elogind defaults && sudo /etc/init.d/elogind start)."
     fi
@@ -913,6 +927,8 @@ rules = [
     (r"^Service (.+) enabled at boot\.$", r"Servico \1 habilitado no boot."),
     (r"^Service (.+) is not enabled at boot \(run: sudo update-rc\.d (.+) defaults\)\.$",
      r"Servico \1 nao esta habilitado no boot (rode: sudo update-rc.d \2 defaults)."),
+    (r"^Service (.+) is not enabled at boot \(run: sudo rc-update add (.+) default\)\.$",
+     r"Servico \1 nao esta habilitado no boot (rode: sudo rc-update add \2 default)."),
     (r"^Service (.+) not found in /etc/init\.d \(reinstall the package that provides (.+)\)\.$",
      r"Servico \1 nao encontrado em /etc/init.d (reinstale o pacote que fornece \2)."),
     (r"^SDDM \(Breeze\) with readable background: (.+)\.$", r"SDDM (Breeze) com fundo legivel: \1."),
@@ -942,6 +958,8 @@ rules = [
      r"O elogind esta habilitado no boot mas nao esta rodando (confira /etc/machine-id e rode: sudo /etc/init.d/elogind start)."),
     (r"^elogind is not running and not enabled at boot \(run: sudo update-rc\.d elogind defaults && sudo /etc/init\.d/elogind start\)\.$",
      r"O elogind nao esta rodando nem habilitado no boot (rode: sudo update-rc.d elogind defaults && sudo /etc/init.d/elogind start)."),
+    (r"^elogind is not running and not enabled at boot \(run: sudo rc-update add elogind default && sudo /etc/init\.d/elogind start\)\.$",
+     r"O elogind nao esta rodando nem habilitado no boot (rode: sudo rc-update add elogind default && sudo /etc/init.d/elogind start)."),
     (r"^Audio active: PipeWire and WirePlumber running\.$", r"Audio ativo: PipeWire e WirePlumber em execucao."),
     (r"^PipeWire/WirePlumber are not running \(run: sudo /etc/init\.d/pipewire start or log in again\)\.$",
      r"PipeWire/WirePlumber nao estao rodando (rode: sudo /etc/init.d/pipewire start ou entre de novo na sessao)."),

@@ -1,19 +1,17 @@
 #!/usr/bin/env bash
 # Clover (clover) - build.sh
-# ---------------------------------------------------------------------------
 # Orquestrador principal: executa as 3 etapas em ordem e garante que nenhuma
 # montagem fique presa (trap de desmontagem segura em EXIT/INT/TERM).
 #
 #   sudo ./scripts/build.sh
 #
-# Variáveis úteis:
+# Variáveis úteis para quem for fazer:
 #   CLOVER_DIR=dist            diretório de saída da ISO
 #   CLOVER_WORK=/tmp/clover-build  diretório de trabalho
 #   CLOVER_SQUASH_COMP=zstd    zstd | xz
 #   CLOVER_ZSTD_LEVEL=19       nível de compressão zstd
 #   CLOVER_MAX_ISO_MB=2050     limite rígido de tamanho da ISO
 #   CLOVER_ISO_NAME=...        nome do arquivo ISO (padrão: clover-amd64.iso)
-# ---------------------------------------------------------------------------
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

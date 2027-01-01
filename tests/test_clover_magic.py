@@ -65,6 +65,20 @@ class InitmanagerStatusTests(unittest.TestCase):
     def test_unknown_status_does_not_claim_sysvinit(self):
         self.assertEqual(initmanager.parse_selected_init("status unavailable"), "unknown")
 
+    def test_openrc_migration_enables_core_services_after_preserving_state(self):
+        source = (MAGIC_BIN / "clover-init").read_text(encoding="utf-8")
+        helper = source.split("enable_openrc_core_services() {", 1)[1].split(
+            "\n}\n", 1
+        )[0]
+        for service in ("network-manager", "elogind", "dbus"):
+            self.assertIn(service, helper)
+        self.assertIn('rc-update add "$name" default', helper)
+        self.assertIn('if [ ! -x "/etc/init.d/$name" ]; then', helper)
+        self.assertGreater(
+            source.index("enable_openrc_core_services || exit 1"),
+            source.index('restore_service_state "$TARGET" || exit 1'),
+        )
+
 
 class ServiceManagerCommandTests(unittest.TestCase):
     def test_openrc_enable_and_disable_use_rc_update(self):

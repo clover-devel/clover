@@ -14,8 +14,15 @@ pkg_installed() {
 INIT_PROFILE="$(sed -n 's/^INIT=//p' /etc/clover-init.conf 2>/dev/null | head -n 1)"
 
 enable_service() {
-    if [ "$INIT_PROFILE" = openrc ] && command -v rc-update >/dev/null 2>&1; then
-        rc-update add "$1" default >/dev/null 2>&1 || true
+    if [ "$INIT_PROFILE" = openrc ]; then
+        command -v rc-update >/dev/null 2>&1 || {
+            echo "ERROR: rc-update is required for the selected OpenRC profile." >&2
+            exit 1
+        }
+        rc-update add "$1" default >/dev/null || {
+            echo "ERROR: could not enable OpenRC service: $1" >&2
+            exit 1
+        }
     else
         update-rc.d "$1" defaults >/dev/null 2>&1 || true
     fi
@@ -357,6 +364,18 @@ else
         openbox|summit-openbox|lite-xfce|lite-openbox) DM_SERVICE="lightdm" ;;
     esac
     SERVICES="network-manager $DM_SERVICE clover-swapfile clover-bootcheck clover-shutdown power-profiles-daemon clover-thermal cron cups elogind dbus polkitd apparmor chrony"
+fi
+if [ "$INIT_PROFILE" = openrc ]; then
+    command -v rc-update >/dev/null 2>&1 || {
+        echo "ERROR: rc-update is required for the selected OpenRC profile." >&2
+        exit 1
+    }
+    for s in network-manager elogind dbus; do
+        [ -x "/etc/init.d/$s" ] || {
+            echo "ERROR: required OpenRC service script is missing: $s" >&2
+            exit 1
+        }
+    done
 fi
 for s in $SERVICES; do
     if [ -x "/etc/init.d/$s" ]; then

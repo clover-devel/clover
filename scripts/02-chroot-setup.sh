@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Clover (clover) - 02-chroot-setup.sh
-# ---------------------------------------------------------------------------
 # Entra no chroot e:
 #   - monta /proc, /sys, /dev, /dev/pts e /run
 #   - instala os pacotes da lista enxuta (--no-install-recommends), SEM systemd
@@ -12,7 +11,6 @@
 #     - habilita serviços no runlevel do init da edição (KDE/SDDM, swap live)
 #   - limpa caches, docs, man e locales extras para reduzir a ISO
 #   - desmonta tudo ao final (inclusive em caso de erro)
-# ---------------------------------------------------------------------------
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -88,7 +86,9 @@ fi
 enable_service() {
     local service="$1"
     if [ "$CLOVER_INIT_DEFAULT" = openrc ]; then
-        in_chroot rc-update add "$service" default >/dev/null 2>&1 || true
+        [ -x "$CHROOT_DIR/etc/init.d/$service" ] || return 0
+        in_chroot rc-update add "$service" default >/dev/null \
+            || die "Nao foi possivel habilitar o servico OpenRC: $service"
     else
         in_chroot update-rc.d "$service" defaults >/dev/null 2>&1 || true
     fi
@@ -329,6 +329,12 @@ disable_service clover-swapfile
 if [ "$CLOVER_DESKTOP" = "1" ]; then
     DM_SERVICE="sddm"
     log "Habilitando serviços do desktop para $CLOVER_INIT_DEFAULT ($DM_SERVICE, network-manager, zram live)..."
+    if [ "$CLOVER_INIT_DEFAULT" = openrc ]; then
+        for service in network-manager "$DM_SERVICE"; do
+            [ -x "$CHROOT_DIR/etc/init.d/$service" ] \
+                || die "Script de servico OpenRC obrigatorio ausente: $service"
+        done
+    fi
     enable_service network-manager
     enable_service "$DM_SERVICE"
     if [ "$DM_SERVICE" != "sddm" ]; then
@@ -338,6 +344,12 @@ fi
 for service in zramswap clover-bootcheck clover-shutdown live-config cron elogind dbus; do
     enable_service "$service"
 done
+if [ "$CLOVER_INIT_DEFAULT" = openrc ]; then
+    for service in elogind dbus; do
+        [ -x "$CHROOT_DIR/etc/init.d/$service" ] \
+            || die "Script de servico OpenRC obrigatorio ausente: $service"
+    done
+fi
 for service in power-profiles-daemon clover-thermal cups polkitd apparmor chrony; do
     [ -x "$CHROOT_DIR/etc/init.d/$service" ] && enable_service "$service"
 done

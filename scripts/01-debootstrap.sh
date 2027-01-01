@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Clover (clover) - 01-debootstrap.sh
-# ---------------------------------------------------------------------------
 # Cria a raiz do sistema Devuan Excalibur (= Debian 13 Trixie sem systemd,
 # SysVinit por padrão) do zero com debootstrap --variant=minbase.
 #
@@ -14,7 +13,6 @@
 # As customizações do Clover NÃO são copiadas para o chroot aqui: elas viram
 # pacotes .deb locais (packaging/) instalados pela etapa 02 via dpkg.
 # Deve ser executado como root.
-# ---------------------------------------------------------------------------
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

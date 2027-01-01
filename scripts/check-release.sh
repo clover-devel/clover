@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Clover GNU/Linux - check-release.sh
-# ---------------------------------------------------------------------------
 # Read-only check of the mechanical release state (for example before 27.01.0).
 # It does not change files. It checks:
 #   - VERSION (current, series and next version)
@@ -11,7 +10,6 @@
 #   - no __pycache__ / *.pyc in packaging
 # Usage: scripts/check-release.sh [--help]
 # Exit code 0 when every check passes, 1 otherwise.
-# ---------------------------------------------------------------------------
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"

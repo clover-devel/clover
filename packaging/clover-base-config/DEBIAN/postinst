@@ -6,8 +6,15 @@ set -e
 INIT_PROFILE="$(sed -n 's/^INIT=//p' /etc/clover-init.conf 2>/dev/null | head -n 1)"
 
 enable_service() {
-    if [ "$INIT_PROFILE" = openrc ] && command -v rc-update >/dev/null 2>&1; then
-        rc-update add "$1" default >/dev/null 2>&1 || true
+    if [ "$INIT_PROFILE" = openrc ]; then
+        command -v rc-update >/dev/null 2>&1 || {
+            echo "ERROR: rc-update is required for the selected OpenRC profile." >&2
+            return 1
+        }
+        rc-update add "$1" default >/dev/null || {
+            echo "ERROR: could not enable OpenRC service: $1" >&2
+            return 1
+        }
     else
         update-rc.d "$1" defaults >/dev/null 2>&1 || true
     fi

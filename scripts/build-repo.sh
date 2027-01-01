@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Clover (clover) - build-repo.sh
-# ---------------------------------------------------------------------------
 # Constrói o repositório APT do Clover (mini-PPA) em uma árvore de diretório
 # pronta para o GitHub Pages:
 #
@@ -15,14 +14,13 @@
 #   - todos os pacotes locais de packaging/ (clover-* e yogurt)
 #   - .deb extras de --pool-extra (rebuilds upstream com +cloverN)
 #
-# Assinatura: use --gpg-key <KEYID> (chave secreta já importada no chaveiro)
+# Assinatura: use por favor a desgraça do --gpg-key <KEYID> (chave secreta já que foi importado no chaveiro)
 # ou a variável CLOVER_GPG_KEY_ID. Sem chave, gera Release não assinado e
 # avisa (não publique sem assinatura em produção).
 #
-# Uso:
+# Uso para quem não sabe:
 #   scripts/build-repo.sh [--out DIR] [--pool-extra DIR] [--gpg-key KEYID]
 #                         [--extra-tree DIR_ALFA] [--extra-component alfa]
-# ---------------------------------------------------------------------------
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

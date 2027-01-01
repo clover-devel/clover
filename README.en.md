@@ -2,32 +2,31 @@
 
 [Português](README.md) | **English**
 
-Clover is a Linux distribution for everyday use, based on Devuan Excalibur and free of `systemd`. Both official editions use KDE Plasma 6: Desktop with SysVinit and Summit with OpenRC services (SysVinit remains PID 1).
+Clover is a Linux distribution for everyday use, based on Devuan Excalibur and free of `systemd` — designed as the distant-future software backbone for refurbished hardware that **Green Caps** will sell (if stock and timelines ever cooperate). Both official editions use KDE Plasma 6: Desktop with SysVinit and Summit with OpenRC services (SysVinit remains PID 1).
 
-The goal is a system that works when you need it, without surprises. Serious where it matters, fun everywhere else, and always under your control.
+In practice, it is the result of a negotiation between two extremes: what **Float** (our Benevolent Dictator for Life) wanted in a `systemd`-free distro — explicit control, zero opaque abstraction, and very little patience for dark magic — and the sanity brake from **Gugamineyt13**, making sure it stays installable, predictable, and easy enough not to require a 1-million-page manual before the first boot. The goal remains simple: reuse hardware that still has life left in it, improve the base where it makes sense, and have enough structure to take a beating without pretending to be a NASA lab.
 
 ## Editions
 
 | Edition | For whom |
 |---|---|
-| **Desktop** · `clover-amd64.iso` | Everyday use with KDE Plasma 6, Flat Remix Green and Coast of Emerald wallpaper |
-| **Summit (LTS)** · `clover-summit-amd64.iso` | Work and study: Flat Remix Green, LTS kernel and calm updates |
-| **Infra** · optional tools | Manages services, SSH, firewall and homelabs; not an edition/ISO |
+| **Desktop** · `clover-amd64.iso` | Everyday use on rescued machines with KDE Plasma 6, Flat Remix Green, and Coast of Emerald wallpaper |
+| **Summit (LTS)** · `clover-summit-amd64.iso` | Work, study, and longevity: Flat Remix Green, LTS kernel, and calm updates |
 
-Every ISO is offline: installs work without internet and without `netinstall`.
+Every ISO is offline: installation works without internet.
 
 ## What we value
 
-- **Clarity:** every action shows the command before it runs and leaves a log in `/var/log/clover/`.
-- **Control:** SysVinit on Desktop, OpenRC on Summit, and optional `runit` through Initmanager.
-- **Continuity:** `apt` and the Devuan repositories work the way you already know.
-- **Safety:** signed APT repository, checks with `clover-doctor`, and recovery tools.
-- **Good humour:** a system can be reliable without feeling like a certification exam.
+- **Clarity:** every action shows the command before it runs and leaves a log in `/var/log/clover/`, so when it breaks you know exactly what happened (and who to blame).
+- **Frictionless control:** SysVinit on Desktop, OpenRC on Summit, and optional `runit` via Initmanager, `init` flexibility without turning daily use into a certification exam.
+- **Continuity:** `apt` and the Devuan repositories work the way you already know, adding concrete tweaks and improvements on top of the base so we don't break this damn thing.
+- **Reusability and structure:** built to squeeze more life out of limping hardware.
+- **Humour:** you can have real resilience and a bit of humour, especially since I've been building this distro for 4 days without sleeping properly.
 
 ## Get started
 
-- [Documentation in English](docs/en/README.md)
 - [Documentação em português](docs/README.md)
+- [Documentation in English](docs/en/README.md)
 - [Contributing guide](docs/en/contributing.md)
 - [The Clover Manifesto](docs/en/manifesto-clover.md)
 - [Code of Conduct](docs/en/code-of-conduct.md)
@@ -39,10 +38,10 @@ Every ISO is offline: installs work without internet and without `netinstall`.
 
 ## Team
 
-- **floatingskies** — founder and lead developer
-- **Gugamineyt13** — co-founder and tester
-- **Casual Knowledge Group** — outreach and community on [Fluxer](https://fluxer.gg/EFkj5lJ9)
+- **floatingskies (Float)**, BDFL, founder, and lead developer
+- **Gugamineyt13**, co-founder, tester, and usability/stability supervision
+- **Casual Knowledge Group**, outreach and community on [Fluxer](https://fluxer.gg/EFkj5lJ9)
 
 See [Team and credits](docs/en/creditos.md).
 
-Clover GNU/Linux — made with coffee, patience, and free software.
+Clover GNU/Linux, made for free software.

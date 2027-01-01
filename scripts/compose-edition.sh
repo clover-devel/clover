@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Clover GNU/Linux - compose-edition.sh
-# ---------------------------------------------------------------------------
 # Composes the package list of an edition from the declarative layers in
 # config/layers/ (architecture by layers):
 #
@@ -22,7 +21,6 @@
 #   scripts/compose-edition.sh --sync-all               rewrite all lists
 #
 # CLOVER_LAYERS is read from config/editions/<edition>.env.
-# ---------------------------------------------------------------------------
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
