@@ -2,6 +2,10 @@
 
 **Português** | [English](en/ci-cd.md)
 
+Aqui está o que a automação faz quando alguém envia mudanças ou pede um
+build. O CI ajuda a pegar erros, mas não é um robô onisciente: uma ISO
+aprovada ainda merece teste.
+
 Cada edição tem o seu workflow de build, todos com o mesmo job de verificação (`verify-repo.sh --no-iso`):
 
 | Workflow | Edição | ISO | Limite |

@@ -2,6 +2,10 @@
 
 **Português** | [English](en/build.md)
 
+Este guia cobre a montagem e os testes das ISOs. O processo tem várias
+etapas porque uma ISO não aparece por força de vontade; se algo falhar, os
+logs ficam no diretório de trabalho indicado abaixo.
+
 ## Requisitos
 
 - Debian, Ubuntu ou derivado em `amd64`, com acesso root.

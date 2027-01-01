@@ -1,8 +1,10 @@
-# Clover For Everyone
+# Perfis para cada uso
 
 **Português** | [English](en/clover-for-everyone.md)
 
-Clover tem uma edição e um conjunto de pacotes para cada tipo de uso. A ideia é simples: em vez de instalar tudo e apagar depois, você escolhe o seu perfil e o Clover instala o conjunto certo.
+O Clover tem perfis com conjuntos de pacotes para usos diferentes. A ideia é
+simples: em vez de instalar tudo e apagar depois, você escolhe um perfil. Se
+ele não fizer o que diz aqui, isso é bug nosso, não um teste de adivinhação.
 
 ## Perfis
 

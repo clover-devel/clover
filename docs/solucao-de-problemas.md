@@ -2,6 +2,10 @@
 
 **Português** | [English](en/solucao-de-problemas.md)
 
+Se alguma coisa deu ruim, comece pelo sintoma e siga a solução indicada.
+As tabelas cobrem problemas conhecidos; quando não cobrirem o seu, junte os
+logs e os detalhes do sistema antes de culpar o computador (ou a distro).
+
 ## Build da ISO
 
 | Sintoma | Causa provável | Solução |

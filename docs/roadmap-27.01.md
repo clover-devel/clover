@@ -2,6 +2,10 @@
 
 **Português** | [English](en/roadmap-27.01.md)
 
+Isto é uma lista de trabalho, não uma profecia. Prazos podem mudar, builds
+podem falhar e algumas ideias podem acabar no lixo. A equipe é pequena, então
+o que está escrito aqui ainda precisa ser feito e testado.
+
 ## Checklist de preparação para 27.01.0
 
 O terreno já está preparado: a Sucuri não tem ações nem traduções duplicadas, o
@@ -81,7 +85,7 @@ o próximo LTS (**Clover Summit 27.06.0**, junho de 2027). A próxima série reg
 
 ## Metas de comparação (OpenSUSE Leap, Ubuntu e Devuan)
 
-O objetivo é ser uma base mais leve, previsível e controlável — sem promessas
+O objetivo é ser uma base mais leve, previsível e controlável, sem promessas
 de superioridade genérica:
 
 | Critério | Meta do Clover 27.01 |

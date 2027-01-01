@@ -2,7 +2,10 @@
 
 **Português** | [English](en/lts.md)
 
-O **Clover Summit** é a edição de longo prazo do Clover para máquinas de trabalho, escolas, laboratórios e ambientes corporativos.
+O **Clover Summit** é a edição de longo prazo para máquinas de trabalho,
+escolas, laboratórios e ambientes corporativos. "Longo prazo" não quer dizer
+imortal: quer dizer atualizações mais conservadoras e uma janela de suporte
+definida, sem exigir reinstalação a cada novidade.
 
 ISO: `clover-summit-amd64.iso` (híbrida BIOS + UEFI, live e instalador).
 

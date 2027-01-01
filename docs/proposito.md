@@ -2,9 +2,17 @@
 
 **Português** | [English](en/proposito.md)
 
-O Clover GNU/Linux é uma distribuição Linux para qualquer pessoa. É fácil de testar, de instalar e de configurar. Tem identidade própria e deixa você escolher como o sistema inicia.
+O Clover é uma distro baseada no Devuan, feita por um programador falido que
+teima em manter o `systemd` longe e por um cara que quer vender hardware
+recondicionado. Não é produto de uma equipe enorme nem tem verba de marketing.
+A proposta é fazer o computador continuar útil, sem vender milagre.
 
-A base é o Devuan Excalibur (Debian 13 sem systemd). O Clover não troca a base: atualizações de segurança, kernels, KDE Plasma 6 e PipeWire continuam vindo do Devuan e do Debian. O Firefox Stable vem do repositório APT oficial da Mozilla, configurado com assinatura e pinning; o Clover também acrescenta seu repositório próprio assinado para os pacotes do projeto.
+A base é o Devuan Excalibur (Debian 13 sem systemd). O Clover não troca a
+base: atualizações de segurança, kernels, KDE Plasma 6 e PipeWire continuam
+vindo do Devuan e do Debian. O Firefox Stable vem do repositório APT oficial
+da Mozilla, configurado com assinatura e pinning; o Clover também acrescenta
+seu repositório próprio assinado para os pacotes do projeto. O resto desta
+página explica o que existe hoje, não o que seria bonito prometer.
 
 ## Ideias do projeto
 

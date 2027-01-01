@@ -2,6 +2,10 @@
 
 **Português** | [English](en/versoes.md)
 
+Este histórico registra o que entrou e o que foi corrigido. Não é currículo
+de gênio: boa parte é manutenção e conserto de coisa que quebrou, que também
+conta como trabalho.
+
 | Versão | Situação | Novidades |
 |---|---|---|
 | **26.12.40** | **Atual (Summit LTS)** | **Clover Fluent como padrão e layouts:** visual Clover Fluent/Dark (esquemas de cor, Plasma, Kvantum, Aurorae, ícones Fluent e GTK 3/4), papel de parede Coast of Emerald e layouts estilo BigLinux no Clover Themes; **Clover Sound com redução de ruído:** modelos nativos DFN3 e DPDFNet via LADSPA no PipeWire; **Boas-vindas em páginas** e **Clover Settings (GTK 3)**; **baixa memória:** zswap LZ4 com limite de pool e swapfile gerenciado no sistema instalado; zram reservado para a sessão live; **Sucuri:** biblioteca de apps instalados; **linha alfa:** Desktop em `27.01.9~alfa` (tag `27.01.9-alfa`), Summit LTS protegido no `26.12.40` |

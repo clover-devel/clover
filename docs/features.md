@@ -2,7 +2,13 @@
 
 **Português** | [English](en/features.md)
 
-O Clover é uma distro profissional e divertida, feita para a comunidade de hardware livre e software livre: funciona em PCs antigos e atuais, usa padrões abertos e não esconde dependências proprietárias. A base é enxuta, mas completa para o uso diário no KDE Plasma 6. As únicas imagens oficiais são Desktop e Summit; referências a Trinity, OpenBox e ferramentas de migração Lite descrevem compatibilidade com instalações antigas.
+O Clover é uma distro feita por um programador sem orçamento e por um cara
+que quer vender hardware recondicionado. Não vamos chamar isso de plataforma
+revolucionária: abaixo estão as peças e os limites que existem de verdade.
+Funciona em PCs antigos e atuais, usa padrões abertos e não esconde
+dependências proprietárias. As únicas imagens oficiais são Desktop e Summit;
+referências a Trinity, OpenBox e ferramentas de migração Lite descrevem
+compatibilidade com instalações antigas.
 
 ## Base do sistema e escolha do init
 

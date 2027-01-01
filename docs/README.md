@@ -6,6 +6,10 @@ Versão atual: **26.12.40** (Summit LTS, branch `main`, componente APT `main`). 
 
 Current release line: **26.12.40** (Summit LTS, branch `main`, APT component `main`). Desktop alpha: **27.01.9~alfa** (tag `27.01.9-alfa`, branch `alfa-27.01`, APT component `alfa`). Version scheme: `YY.MM.x`.
 
+O Clover é uma distro pequena, feita por um programador sem orçamento e por
+um cara que também quer vender hardware recondicionado. Aqui estão os detalhes
+de como ela funciona de verdade, sem promessa de departamento de marketing.
+
 ## Guias / Guides
 
 | Assunto / Topic | Português | English |

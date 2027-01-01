@@ -2,7 +2,11 @@
 
 **Português** | [English](en/servidor.md)
 
-O Clover não mantém uma edição/ISO Server. Os utilitários opcionais do pacote `clover-server` continuam disponíveis para administrar serviços, SSH, firewall, usuários e homelabs em instalações Devuan/Clover.
+Não existe ISO Server do Clover, apesar de ainda haver ferramentas para
+administrar servidores. O pacote opcional `clover-server` funciona em
+instalações Devuan/Clover e cuida de serviços, SSH, firewall, usuários e
+homelabs. Sem imagem separada e sem fingir que um punhado de scripts é uma
+equipe de operações.
 
 ## O que vem pronto
 

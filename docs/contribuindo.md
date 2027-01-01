@@ -2,7 +2,12 @@
 
 **Português** | [English](en/contributing.md)
 
-Obrigado por ajudar o Clover. Este guia mostra onde está cada coisa, como testar mudanças e como preparar uma versão com segurança.
+Obrigado por querer ajudar. O Clover é tocado por pouca gente e tem arquivo
+para todo lado, então este guia tenta poupar você de descobrir o repositório
+inteiro na base do susto.
+
+Este guia mostra onde está cada coisa, como testar mudanças e como preparar
+uma versão com segurança.
 
 Ao participar, siga o [Código de Conduta](../CODE_OF_CONDUCT.md) e consulte o
 [Manifesto Clover](manifesto-clover.md), que descreve os princípios do projeto.

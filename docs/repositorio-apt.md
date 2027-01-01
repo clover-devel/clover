@@ -2,6 +2,10 @@
 
 **Português** | [English](en/repositorio-apt.md)
 
+O repositório existe para distribuir os pacotes do Clover pelo APT, com
+assinatura verificável. Não é um espelho mágico nem substitui os repositórios
+do Devuan; os endereços e as regras abaixo dizem exatamente o que ele publica.
+
 O Clover tem um repositório APT próprio, assinado, publicado no GitHub Pages:
 
 - **Endereço:** `https://clover-devel.github.io/clover/debian`

@@ -4,6 +4,10 @@
 
 As únicas imagens mantidas são Desktop e Summit, ambas com KDE. Os pacotes e scripts legados descritos abaixo permanecem somente quando necessários para compatibilidade e migração de instalações antigas.
 
+Este é o mapa das peças. Se precisar descobrir por que o build ou uma
+instalação antiga fez alguma coisa esquisita, comece por aqui, não por um
+palpite aleatório no terminal.
+
 ## Estrutura do repositório
 
 ```text

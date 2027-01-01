@@ -2,7 +2,9 @@
 
 **Português** | [English](en/creditos.md)
 
-O Clover GNU/Linux é mantido por uma equipe pequena e por uma comunidade aberta.
+O Clover GNU/Linux é mantido por uma equipe pequena e por uma comunidade
+aberta. Fazer uma distro dá trabalho, e seria bem injusto fingir que um
+programador falido escreveu e testou tudo sozinho.
 
 | Nome | Função |
 |---|---|
@@ -19,7 +21,10 @@ O Clover GNU/Linux é mantido por uma equipe pequena e por uma comunidade aberta
 
 ## Como contribuir
 
-Testes de hardware, relatos de erros, sugestões de recursos, tradução, documentação e divulgação ajudam o projeto a evoluir. Abra uma issue ou um pull request pequeno no GitHub.
+Testes de hardware, relatos de erros, sugestões de recursos, tradução,
+documentação e divulgação ajudam o projeto a evoluir. Abra uma issue ou um
+pull request pequeno no GitHub. Se alguém ficou sem crédito, avise a gente
+para corrigir em vez de deixar a omissão virar tradição.
 
 Os créditos também aparecem no site oficial e na janela **Sobre o Clover** da Sucuri.
 
