@@ -1,0 +1,41 @@
+Architectures: amd64
+Codename: excalibur
+Components: main alfa
+Date: Fri, 01 Jan 2027 10:43:52 +0000
+Description: Repositorio APT oficial do Clover (Devuan Excalibur + SysVinit)
+Acquire-By-Hash: yes
+Label: Clover
+Origin: Clover
+Suite: excalibur
+MD5Sum:
+ 275911aba9c5a5f20be50baa05f47014              224 Release
+ f3e305ed159952e60d20aacea07b4587            50792 alfa/binary-amd64/Packages
+ 112dc9d20c37426cfcbbc6afe82eb0c9            15568 alfa/binary-amd64/Packages.bz2
+ bb287cba7783bb8966bc170362d7bb71            17395 alfa/binary-amd64/Packages.gz
+ 9ca7c3b7385e3180f233c8dc20943267            57686 main/binary-amd64/Packages
+ af583ba3300beca038e873bef25db946            18230 main/binary-amd64/Packages.bz2
+ b493583e4fdd6b24411a4c3f6f070dfb            20395 main/binary-amd64/Packages.gz
+SHA1:
+ 7fe1488f23aefbe9b85311bd4244ca284f705285              224 Release
+ 49df7975c4b411ce64d3f434a221f05847389f7a            50792 alfa/binary-amd64/Packages
+ 154dda6b8a61cfb29b84ca588e8e338613be19e0            15568 alfa/binary-amd64/Packages.bz2
+ 3b2eba603e92a7a09f94634bcb7257573af64c3a            17395 alfa/binary-amd64/Packages.gz
+ 4dc5efaae067780abb445180006721837fdec3fc            57686 main/binary-amd64/Packages
+ 8eafd182afc19775b13cd52cd4ed721fccf5cd8c            18230 main/binary-amd64/Packages.bz2
+ def9c017ab11eacd9117cb5fbc5bd3cc774efcf8            20395 main/binary-amd64/Packages.gz
+SHA256:
+ daa93c445441c5014746e4bf0c3e0caa6ee3fbe624f1df887f23fcb8d31c08c7              224 Release
+ 0b0b607f9e0019bfe18eba0b0951023496d0e47bb7d542642f32aa5cd123c216            50792 alfa/binary-amd64/Packages
+ cbd84ab206321b843cfc81980cdce34c1afddea841366e05dea30244fb1c5a8a            15568 alfa/binary-amd64/Packages.bz2
+ d9d0220b8da57d0c2b3b6a6766733d9378072f41558bb01178d6f67470e0194d            17395 alfa/binary-amd64/Packages.gz
+ 4344131abbea089f50b692606abf1b507f52e0d96acf83c76737b930826c32f8            57686 main/binary-amd64/Packages
+ 9585675fac9edfb76f6c7de4e9ef348b241f96e0a6f73dca9d0a6f39681d4b74            18230 main/binary-amd64/Packages.bz2
+ 605904b0bff4a3243cd9c0d6546334c964e5e58ae6ac9f736694ab9530736d3c            20395 main/binary-amd64/Packages.gz
+SHA512:
+ 96e4e5251fde9de62f626531df815b92e7dec40ecf4c954698543b75a906aabd47ed56e02e3504aa0256e6ee616456f20f52e07b70aaa81897b03c14423d6015              224 Release
+ ef07d081d35e55ee647509adc7f8980b15c4d72ededd85a683e6a5c98af2145e32ed456cb2b49d4a4a514e70d08b9e3ae3d523f0169da3f14f8e9907e160e2ee            50792 alfa/binary-amd64/Packages
+ b7ab23b4e142f0047df20ec847f11881fd2ee477e5ea9afb9617634cda0630b2df3b0099eff3debd79e28376061349107f81dc07ec11371882917449a82a569a            15568 alfa/binary-amd64/Packages.bz2
+ 16a344eea0ef5517ac4e73b03a7a10d898ea2276600732683982ddb9c9660fd394be58475df45d9e886e32320adf7b51e11efeda12c38b9ca6ea747c1fa970c3            17395 alfa/binary-amd64/Packages.gz
+ 672cf0c1e0d6bd5c969edc4822e3989b8458e9d7dc920774737af9bb78845199e11d00aca57e4bce2bb4b65802d61cc7ddc62745bfa767d3d958e82d580eba06            57686 main/binary-amd64/Packages
+ 202a0ecd7f5be4e26ece69fee81663ba44e5caa77bd9dd8f220f8297d479cfda5797b7c6bca1cdbb4689da15e5797e5f339ffe95a7cae280a1644ed1ef521847            18230 main/binary-amd64/Packages.bz2
+ 4b410a82a857b9a4df261b283415f657eb381706f6f748a0556fa9c21469280f71d83207885b48efe18bcdd39bf9e3f4707e1278b0e90b7cb279ba7f50450a93            20395 main/binary-amd64/Packages.gz

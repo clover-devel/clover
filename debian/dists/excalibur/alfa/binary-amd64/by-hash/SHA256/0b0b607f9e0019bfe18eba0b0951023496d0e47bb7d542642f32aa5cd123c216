@@ -1,0 +1,908 @@
+Package: clover-apt-guard
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 68
+Depends: apt, dpkg
+Filename: pool/alfa/clover-apt-guard_27.01.9~alfa_all.deb
+Size: 4950
+MD5sum: c95b6415158be0b4329136e8b9db674b
+SHA1: 63b021766ab2548e8813c312fd7e7c137901163c
+SHA256: cbbe409d1678d58bd32588f8d3793b273f2a5945012b9a26f4f3c4de727d1eca
+SHA512: ad7d7d3f05ee0d229b8d4c7b66e3ecab7cc0ea4a42f0b69f544b0e7f0dfe0402b773ad022392cef7901ce893df116a21800d60f2a6543eb1506b8c0200275869
+Description: APT and shell safety guards against system breakage
+ APT pre-install hook that blocks installing systemd/snapd and blocks
+ removing/core-destroying the SysVinit base and Clover packages, plus the
+ clover-safety checker, the /usr/local/bin/rm wrapper and interactive shell
+ guards for rm, dd, mkfs, wipefs, fdisk, parted, chmod, chown and sudo.
+ Override with CLOVER_ALLOW_BREAK=1 or CLOVER_ALLOW_DESTRUCTIVE=1.
+
+Package: clover-archive-keyring
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: misc
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 20
+Depends: gnupg
+Filename: pool/alfa/clover-archive-keyring_27.01.9~alfa_all.deb
+Size: 3000
+MD5sum: e1da140f54e0231689f3fad70ace004d
+SHA1: 52229d1e7d84802cd9c949d462e5b44563ba2fa8
+SHA256: 92225250c76a4bc3ce8ca5d3f8d1381df0d6eb1b0e8f6d848a3e2bc6994c6f1e
+SHA512: 819ce8ce2242f2c472cef9d2e52ba959ae864e278dc7708ab4d0cf1ba8bbb45e7a37ac3d3109a033d5d6fda295c06d05599aff506af3e2a408d9be4244be77ed
+Description: GnuPG keyring for the official Clover APT repository
+ Installs /usr/share/keyrings/clover-archive-keyring.gpg, used with signed-by
+ by the clover-repo APT source. The matching private key never leaves the
+ GitHub Actions secret store.
+
+Package: clover-base-config
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 140380
+Depends: base-files, sysvinit-core, adduser
+Filename: pool/alfa/clover-base-config_27.01.9~alfa_all.deb
+Size: 92453790
+MD5sum: 36e16bf1c3d7c0c666897239484ce893
+SHA1: 6805824289374c18e8ef072d89209122ea9abd9a
+SHA256: 96a3b2c3761107ca3f29bbdd33d19659e6fec4c220fb74a61204c9de6009a7fd
+SHA512: 3a1d8e082673a79c34bd53b66b3564e8d912fca86279d84ae4f01743fcc2c29bb7996e5619a102674bd2228b8dc272a952fdf1923178538a0f91dbaaa4073440
+Description: Clover branding, defaults and SysVinit helpers
+ Branding (os-release), sysctl tuning, zram SysVinit service, SDDM live
+ autologin, skeleton files (KDE layout, KWin low-consumption config),
+ wallpapers/icons and the Flathub remote file. All files are owned by this
+ package; /etc/os-release and /usr/lib/os-release use dpkg-divert because
+ base-files owns them in Debian/Devuan.
+
+Package: clover-calamares
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 2396
+Depends: calamares, squashfs-tools, btrfs-progs, xfsprogs, e2fsprogs, dosfstools, bash, rsync
+Conflicts: calamares-settings-debian
+Replaces: calamares-settings-debian
+Filename: pool/alfa/clover-calamares_27.01.9~alfa_all.deb
+Size: 1007418
+MD5sum: 33b80a3a6b98cbcdfdb94995f6697ba6
+SHA1: c0645f54118f7c620b074cbfeb295820014ddc06
+SHA256: d1173939b00f2274b1989a37e8db2884a2de675256f47bf7ff39916894067a36
+SHA512: fcfcec5f9f13d64fa4840ab5acc9fddb3ca134bf42050d19492c733b72deb801846d65af1950d8014ee0f0c6b0081efbbee621be86abce0edffcc377ea260f17
+Description: Calamares installer configuration and branding for Clover GNU/Linux
+ Calamares configuration for Clover GNU/Linux (SysVinit): Clover branding,
+ slideshow presenting the distro with clover-wordmark.png and Zilla Slab font,
+ partitioning, GRUB bootloader (BIOS+UEFI), post-install cleanup (remove live
+ leftovers, autologin, live sudoers, installer shortcut and enable services
+ with update-rc.d). Universal: locale and keyboard are chosen by the user in
+ the installer.
+
+Package: clover-conky
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: utils
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 148
+Depends: conky-all, python3, python3-gi, gir1.2-gtk-3.0
+Recommends: lm-sensors
+Filename: pool/alfa/clover-conky_27.01.9~alfa_all.deb
+Size: 11084
+MD5sum: 411c3737b4a871b5d59aa72ad3476332
+SHA1: fd81d91e14821c0bd4a997b6d0d9603e5a34c48c
+SHA256: 820656f2ee13902cdd96ec35c5a6b0b25734ee3e188e780733da98736dc9e3b0
+SHA512: 37b33ec1ad7c00853b9884730f1ae7d785a876f50f2281f3efc27c5ef4019bdd0844259055783e87ed30d22a32c11309421d8cb2a0266f03fe9a0a8fa1efb6e6
+Description: Clonky presets and Clonky front-end
+ Ships ready-to-use Clonky presets (system, network, clock, processes,
+ power and storage) and a GTK 3/CLI manager compatible with Clonky
+ preset folders. Presets are live widgets with the Clover Breath colours.
+
+Package: clover-core
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 280
+Depends: bash, python3, coreutils, findutils, grep, sed
+Recommends: clover-base-config, clover-magic, clover-power
+Filename: pool/alfa/clover-core_27.01.9~alfa_all.deb
+Size: 28470
+MD5sum: 482447b05a6949f89cd3b90ac0541c6f
+SHA1: 8d1f68016038b2f80203e3f40557acf027556394
+SHA256: 041face995644130d4056f84fe22e9b4f45b4825377bf847618c3b4d2d57b178
+SHA512: 6f74303a18b0bb6dec7cb99f61fa46af185371593736e95e1e117c83d7316712465905bea4dc62f58cb9434b4c7bf866b50efca95bfe0c3551eb44cc99ddc5ab
+Description: Clover shared library and unified command line (clover)
+ Provides the shared shell library (/usr/lib/clover/libclover.sh), the Python
+ package clover_core (structured logging, edition/init detection, action pack
+ schema validation, session mode helper and backend bridge) and the unified
+ 'clover' command. 'clover <module>' routes to the existing tools
+ (clover-init, clover-power, clover-doctor, clover-services, clover-look,
+ clover-zram and all other clover-* commands) while keeping every legacy
+ command working as before. Supports --json, --dry-run, --text, --quiet and
+ the optional --fun desktop banner. No systemd dependency.
+
+Package: clover-design
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: metapackages
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 4
+Depends: gimp, inkscape, krita, blender, kdenlive, obs-studio
+Filename: pool/alfa/clover-design_27.01.9~alfa_all.deb
+Size: 690
+MD5sum: 0edbe6b9f540e8fd513ed6871a1f0755
+SHA1: 2df4a5d308055ce497f5639065bc14ff631f4c79
+SHA256: ec8c1e6867b5d2e5f42566f41b51664658d1bec204d2a6efe6f7013b9e328dc3
+SHA512: 1b16d54c629aed1944beb73e4382181363da67a43de2c972dfb17abb0e12f597002cc8613502cc98a966b318039b0d27a7f711e731eccc0c7f372e02ae83d5fb
+Description: Ferramentas para designers e criadores no Clover (metapacote)
+ GIMP (imagem), Inkscape (vetor), Krita (pintura digital), Blender (3D),
+ Kdenlive (video) e OBS Studio (gravacao/transmissao).
+
+Package: clover-desktop-release
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 24
+Provides: clover-release
+Depends: clover-base-config, clover-edition (>= 26.12.27), clover-desktop
+Conflicts: clover-summit-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Replaces: clover-summit-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Filename: pool/alfa/clover-desktop-release_27.01.9~alfa_all.deb
+Size: 1138
+MD5sum: 851328968af80013c2b4377d1f16a531
+SHA1: c3d51767e0184ab45adfd13ff85c50df5a277f03
+SHA256: 6418597bc26281ad04e79ead9ea7613cf7783ae6fddb785f98da424945f5e3f4
+SHA512: f544efeed36e6602d22286d8328da97c5a9479145f5f384457fc482aeb87a004e045e0d1166b22931d4d293fd83b00ec70b7b455f4ecbf4a2ddbda8aa8938a6f
+Description: Clover Desktop release identity and packages
+ Marks the system as Clover Desktop (Clover GNU/Linux), pulls the desktop
+ package set and writes the identity to /etc/os-release, /usr/lib/os-release,
+ /etc/lsb-release, /etc/issue, /etc/motd, GRUB and /etc/clover-release.
+ Cannot be installed with clover-summit-release or clover-server-release.
+
+Package: clover-desktop
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: metapackages
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 4
+Depends: clover-base-config, clover-edition (>= 26.12.27), clover-ui, clover-magic, clover-conky, clover-snapshot, clover-power, clover-sound, clover-themes, yogurt, clover-repo, clover-archive-keyring, clover-apt-guard, plasma-desktop, plasma-workspace, kwin-x11, sddm, sddm-theme-breeze, systemsettings, qt-style-kvantum, breeze-icon-theme, breeze-gtk-theme, xserver-xorg, xserver-xorg-input-libinput, xserver-xorg-video-intel, xserver-xorg-video-amdgpu, xserver-xorg-video-nouveau, xserver-xorg-video-radeon, xserver-xorg-video-vesa, xserver-xorg-video-fbdev, dolphin, konsole, kate, kde-config-sddm, packagekit-tools, kde-config-updates, apt-config-icons-large, apt-config-icons-hidpi, apt-config-icons-large-hidpi
+Filename: pool/alfa/clover-desktop_27.01.9~alfa_all.deb
+Size: 1076
+MD5sum: ff79c873ab0c7a86821af69085d50d9f
+SHA1: 5ae8679543486f72330fd4ad009a9c6468409216
+SHA256: a6b3bd01f70de2519300e6ad6615353cf268ba682091cc4a1b4ae69d897c7013
+SHA512: 69262eebab978bf7f5831426e71e2180a54ec1783bdc69617b6548841355a19c153c6a708e050e6a79719dc80a3c8481943e528ac93b0564fdc8fb437700e891
+Description: Clover desktop package set (meta package)
+ Pulls the Clover desktop: identity and release helper, Sucuri
+ (Python + GTK 3), Conky presets with Clonky, Clover Snapshot
+ (create a live ISO of this system), power profiles and thermal tuning
+ without systemd, Yogurt (CLI + GUI) and the Clover
+ Store, the signed APT repository, the safety guard, KDE Plasma 6 (X11,
+ SDDM login), X11 drivers, Breeze icons/GTK theme and Discover (legacy
+ optional store).
+
+Package: clover-devel
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: metapackages
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 4
+Depends: git, build-essential, gcc, g++, make, cmake, ninja-build, pkg-config, gdb, clang, lld, rustc, cargo, python3, python3-dev, python3-pip, python3-venv, nodejs, npm, jq, tree, shellcheck, vim-tiny
+Filename: pool/alfa/clover-devel_27.01.9~alfa_all.deb
+Size: 882
+MD5sum: 75b280d86a1e2ee227ac072c03360246
+SHA1: f9bc5be88f45a9ba25efdddf0577ada1e5411c9c
+SHA256: 623dbe97e854fc2778a422301b2ef0bd673ec5e13477ea4bb4801183689be7ab
+SHA512: b94e929f9a16bebea79c7d109d4caa38e49e9d3cd364aca04bd8ba0781a3c32a715b630c4ac8c7d9d0508cfdf15af80bc2ba8a3fdf998980983db94e085e532e
+Description: Ferramentas para desenvolvedores no Clover (metapacote)
+ Git, compiladores GCC/G++ e Clang/LLD, make, cmake e ninja, pkg-config,
+ GDB, Rust (rustc e cargo), Python 3 com pip/venv e headers, Node.js com
+ npm, jq, tree, shellcheck e vim-tiny. Base pronta para C/C++, Rust,
+ Python, JavaScript/Node e shell. O comando clover-dev prepara Podman
+ rootless ou Docker com SysVinit (sem systemd) e abre um shell no projeto
+ com clover-dev shell.
+
+Package: clover-dotfiles
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 100
+Depends: bash, less
+Filename: pool/alfa/clover-dotfiles_27.01.9~alfa_all.deb
+Size: 5036
+MD5sum: c18e6d2cf2746c33bdab4a8569f3ae57
+SHA1: ea8c22b668f243747ab3d29b1f11584f5f954929
+SHA256: 7aa5374c4c634e014ebc62dbcf98f728bd29d1e0b8bc046f736784057a96ce9a
+SHA512: 85253532f440fbd0dd0e6bdc73a3a538947a4b04f29f1c4fbe7ea9debf693bcc9a650d3272b1f0ca2b0a447e403f56333ff2ccd1566271d251a4743b28196a11
+Description: Clover Lite shared dotfiles and desktop helpers
+ Usable shell defaults (bash prompt, aliases, history, completion, inputrc),
+ Picom and Conky defaults, and small startup helpers shared by the Clover Lite
+ editions (Trinity and OpenBox). Files go to /etc/skel so new users get
+ them automatically without overwriting existing user settings.
+
+Package: clover-edition
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 32
+Depends: clover-base-config
+Filename: pool/alfa/clover-edition_27.01.9~alfa_all.deb
+Size: 3892
+MD5sum: 9496f8d2b8871466432cb8b93634e25c
+SHA1: 01dd3c1544403c905fe803072b2622ef2c6dfc8e
+SHA256: 71ea67db96b6afb7370387117ac92b3f5dc9dc13b20859980d786096c36e000b
+SHA512: 33e49537110586b7c9d5f4760ca4029e9ae93134a6af19436801cff64acfadeed8b2b50ad380ac994d35d6a477fe31bfc59bc6051cb882d38f3548ef0efd7987
+Description: Clover release helper (edition identity scripts)
+ Provides /usr/lib/clover/apply-release and the apply-edition wrapper. The
+ installed release package (clover-desktop-release, clover-summit-release or
+ clover-server-release) determines the edition identity written to
+ /etc/os-release, /usr/lib/os-release, /etc/lsb-release, /etc/issue,
+ /etc/motd, GRUB and /etc/clover-release.
+
+Package: clover-extras
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: metapackages
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 4
+Depends: libreoffice-writer (>= 4:26~), libreoffice-calc (>= 4:26~), libreoffice-impress (>= 4:26~), libreoffice-draw (>= 4:26~), libreoffice-gtk3 (>= 4:26~), libreoffice-l10n-pt-br, gimp, inkscape, krita, blender, kdenlive, obs-studio, git, build-essential, cmake, gdb, python3-pip, python3-venv, jq, tree, shellcheck, vim-tiny
+Filename: pool/alfa/clover-extras_27.01.9~alfa_all.deb
+Size: 976
+MD5sum: 4b7f604bafd06d7b8e9c0d3340903494
+SHA1: c98d354a42423a8ef86d67ded45c4bf13f001f17
+SHA256: 495d58c3570ffbabe532f0f77a89f22d6236700b8739ece4848f140726412287
+SHA512: 15669d8ae98ef30555be37312cb019acd1dec96a9ce7788d9cad3f13fcb603630a769eba7e4df94f22a4194681a7e7d55ef8a28a32bc6bb460e8eff2d5e99967
+Description: Extras do Clover: escritorio, design e desenvolvimento (metapacote)
+ Instala os aplicativos pesados que nao cabem no ISO padrao (~1 GB):
+ LibreOffice Fresh 26.x do backports (a restricao >= 4:26~ forca a serie
+ Fresh em vez da 25.2 da base), GIMP, Inkscape, Krita, Blender, Kdenlive,
+ OBS Studio, git, build-essential, cmake, gdb, Python 3 com pip/venv, jq,
+ tree, shellcheck e vim-tiny. Saida de ~1,5-2 GB extras no sistema.
+ Os 47 wallpapers do Clover (Emerald Coast padrao, Foxy incluido) e os wallpapers Breath
+ (Bamboo, North, Foreland) ja vem no pacote base.
+
+Package: clover-gaming
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: metapackages
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 56
+Depends: gamemode, mangohud, goverlay, vkbasalt, vulkan-tools, mesa-vulkan-drivers, libvulkan1, vulkan-validationlayers, wine, wine64, winetricks, mesa-utils
+Filename: pool/alfa/clover-gaming_27.01.9~alfa_all.deb
+Size: 3588
+MD5sum: c071ef766c744f3ed314cedd6dde6aa5
+SHA1: 6e88cd3f2243d69ee8df3f29b671ef87a5f8de72
+SHA256: 2607808d93f24717fb3ae2dcae108850482b9bc67a497b880ef8e8539febd9e8
+SHA512: ce553625511bc67a5772bbd273613b248c25ce38d7e5a1078bb27a9a9970650446c803428285b5d6d3202fb27a10db930212de3d5c802f6d2e3aebeb9944cf82
+Description: Otimizacao para jogos no Clover (metapacote, estilo MX Linux)
+ Pilha de jogos do Clover: GameMode (gamemoderun), MangoHud e GOverlay
+ (desempenho na tela), vkBasalt, Vulkan/Mesa (radv/ANV), ferramentas Vulkan,
+ validacao Vulkan, Wine 10, Winetricks e utilitarios Mesa. O comando
+ clover-gaming aplica vm.max_map_count alto, limites altos de descritores
+ para Wine/Proton, adiciona o usuario aos grupos input/video/render e traz
+ MangoHud padrao em /etc/skel. Usa SysVinit, sem systemd. Junto com o
+ Steam/Lutris via Flatpak (acao Jogos da Central), deixa o sistema pronto
+ para Proton, Wine e emuladores. Para NVIDIA, instale tambem o driver pela
+ acao Drivers NVIDIA.
+
+Package: clover-liquorix
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: kernel
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 60
+Depends: apt, ca-certificates, curl, gnupg, clover-magic
+Filename: pool/alfa/clover-liquorix_27.01.9~alfa_all.deb
+Size: 6964
+MD5sum: 5674ab94ecdf2c0b87cf045d253dc5c9
+SHA1: c1e4d125fbc962d4760af949876204c1d94fb5be
+SHA256: 015392555b6ad35cd25415c4717f9a1aab9f81919d0d063943aeff31588bbee2
+SHA512: 559164567d60ababb2c1b9f0fe169295f0e768fbb9d7bed8ad790f4bf00cb89ae2f6ac25d50f60d02147b9b068fab0f798165bb8d0bdeaddf8c99d9a5e5a418b
+Description: Liquorix kernel upstream repository for Clover
+ Adds the signed Liquorix upstream APT repository (liquorix.net, Debian
+ trixie/amd64), its keyring and an opt-in pin, plus the clover-liquorix
+ helper to install, remove and check the low-latency Liquorix kernel.
+ The default Clover LTS and backports kernels stay installed in GRUB.
+
+Package: clover-lite-release
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 24
+Provides: clover-release
+Depends: clover-base-config, clover-edition (>= 26.12.27), clover-trinity, clover-openbox, clover-dotfiles
+Conflicts: clover-desktop-release, clover-summit-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-summit-lite-release
+Replaces: clover-desktop-release, clover-summit-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-summit-lite-release
+Filename: pool/alfa/clover-lite-release_27.01.9~alfa_all.deb
+Size: 1090
+MD5sum: 4eda5576f1a350beb6f2b6b64d6ff87a
+SHA1: 9d27f7c86edac5c3bcd6ebb2307437c4d7adc99d
+SHA256: b2cbe0be862e7aa75cad134be47e7b1683a7a886e7691a94aeeb5963270401c8
+SHA512: cf8a67973f0f66e5d92e60503ddecd38e9e9dba5333d8bfcd04513fac90a986acf4a7d5b99893d433520c66ae870a3450bdc4f8ddbfa976a5021d5f764620a8d
+Description: Clover Lite release identity and packages
+ Marks the system as Clover Lite (Lite) with both Trinity Desktop and OpenBox
+ available offline, and writes the identity to /etc/os-release,
+ /usr/lib/os-release, /etc/lsb-release, /etc/issue, /etc/motd, GRUB and
+ /etc/clover-release.
+
+Package: clover-magic
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 1436
+Depends: clover-core, clover-ui, zenity, bash, python3, python3-gi, gir1.2-gtk-3.0, coreutils, util-linux, bsdextrautils, apt, curl, wget, xz-utils, unzip, file, desktop-file-utils, xdg-utils, libfuse2t64
+Recommends: polkitd, kdialog, konsole
+Filename: pool/alfa/clover-magic_27.01.9~alfa_all.deb
+Size: 240672
+MD5sum: f5e908e88a614704be97f73fcd935b24
+SHA1: bfd8d9a926ee89d921d3e6670553372a0e858050
+SHA256: a54d1f1228ba669dc7122862178ac7f23778a7ee7cf4974de3c9a74b811616cd
+SHA512: cb18b965e84670a0f3116265eaa96a4d33fa3784e677443f9e0039d4e120149d7257f96591f8b8d905571da474b7bae5257013f056984cdb7013d3f4977dd6ea
+Description: Sucuri and tools (Python + GTK 3, native theme)
+ Tools of the Clover desktop: central-clover (control center with categories,
+ search, action list with install state and exact command preview), clover-
+ magic-cmd (shows and runs the exact command in a terminal), clover-services
+ (service manager for SysVinit with repair), clover-hardware (detects and installs
+ GPU, Wi-Fi, firmware and microcode drivers), clover-init (SysVinit or runit at boot),
+ clover-doctor (local health check with sanitized report), clover-terminal (picks
+ the terminal used by Sucuri and apps), clover-apparmor (AppArmor status and
+ hardening), clover-firewall (UFW and kernel network hardening),
+ clover-enterprise-gui (GTK 3 + Clover-UI enterprise dashboard), clover-rescue
+ (recovery tools panel that opens tools directly), clover-look (Clover Light/
+ Dark and Breeze for Plasma, Trinity, OpenBox, GTK 2/3/4 apps and login screens,
+ with dark mode), clover-help,
+ clover-welcome (page-based welcome wizard with reopen and "do not open again" autostart choice),
+ clover-settings (big-settings style GTK 3 panel: init, autostart, devices, zram, swappiness, themes, browser, firewall, AppArmor),
+ clover-zram (zram manager: algorithm, percent of RAM, priority, enable/disable the SysVinit service),
+ clover-install (Calamares or simple fallback), clover-migrate
+ (update and sync without reinstalling), clover-migrate-lite (Lite editions:
+ disables/removes SDDM and installs/configures TDM or LightDM),
+ clover-typography-sync (merge
+ typography/hinting/DPI into existing profiles without overwriting
+ preferences), clover-wallpaper-sync (copy the Plasma wallpaper to the
+ SDDM Breeze theme), clover-update-check (daily update notification), clover-upgrade-27.01
+ (Desktop/Lite upgrade to the 27.01 alfa component; Summit LTS stays on 26.12.40 main),
+ clover-backup (simple home folder backup), clover-store-catalog
+ (Discover AppStream catalog) and clover-am (AppImage apps with AM and AM-GUI).
+ AM (ivan-hc/AM, GPL-3.0-or-later) is vendored in /opt/am with the /usr/local/bin/am
+ wrapper; AMSYNC=1 keeps the AM core updated by this package while apps still update.
+ All graphical tools are Python + GTK 3 and use the native GTK 3 theme (no custom styling).
+
+Package: clover-multimedia
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: metapackages
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 4
+Depends: vlc, mpv, audacity, ffmpeg, handbrake, yt-dlp, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-libav, gstreamer1.0-alsa
+Filename: pool/alfa/clover-multimedia_27.01.9~alfa_all.deb
+Size: 802
+MD5sum: 973b64dbccb32f0d8246bb33c1180a95
+SHA1: 08260a1e30364d0fa4d30fea1bb17528404b6e2a
+SHA256: 0d4268e1add55c4864e1ad0bb1992bfdbd3f7b96f8e79a1875c0e4818ea21df9
+SHA512: 214e772cc61974fa6de69eb7da9ecbd4f46072ee1977f183f1aeeb69d1abeaf4309911949410b066f8906883e75bee9e7a15d099ca062ff68e76d9ca5ace9803
+Description: Kit multimidia do Clover: video, audio e downloads (metapacote)
+ VLC e MPV (reproduzir qualquer video e musica), Audacity (gravar e editar
+ audio), FFmpeg e HandBrake (converter video), yt-dlp (baixar videos e
+ musicas) e os plugins do GStreamer (formatos e codecs). Tudo nos
+ repositorios oficiais e do Clover, com atualizacao pelo APT.
+
+Package: clover-openbox-release
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 24
+Provides: clover-release
+Depends: clover-base-config, clover-edition (>= 26.12.27), clover-openbox, clover-dotfiles
+Conflicts: clover-desktop-release, clover-summit-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Replaces: clover-desktop-release, clover-summit-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Filename: pool/alfa/clover-openbox-release_27.01.9~alfa_all.deb
+Size: 1082
+MD5sum: e77c283837c8dd57f0c69cbcb1a7883c
+SHA1: 7bd0035f9bb77fa49700a316105edcb5560b8287
+SHA256: 7a949c3177b688d4ee6b7b0f0a7263c586db56ce4272d73d7759242a578d4669
+SHA512: 4182d2538e584d5ce9c386d8ed7204a01446f6791c2bea76e179cfa3f63294c7732a8acc131fd20dd2aaff16083591f4841981b7f43b843431cbcaccb9e6b7c9
+Description: Clover Lite OpenBox release identity
+ Marks the system as Clover Lite OpenBox (Lite), pulls pure OpenBox with
+ Polybar and writes the identity to /etc/os-release, /usr/lib/os-release,
+ /etc/lsb-release, /etc/issue, /etc/motd, GRUB and /etc/clover-release.
+
+Package: clover-openbox
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: metapackages
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 320
+Depends: clover-base-config, clover-ui, clover-magic, clover-sound, clover-themes, clover-dotfiles, clover-conky, openbox, obconf, polybar, fonts-font-awesome, rofi, dunst, picom, conky-all, pcmanfm, lxterminal, feh, scrot, lxappearance, lxpolkit, xarchiver, network-manager-gnome, blueman, pavucontrol, brightnessctl, breeze-icon-theme, breeze-cursor-theme, gtk2-engines-murrine, gtk2-engines-pixbuf, xdg-desktop-portal-gtk, libnotify-bin, lightdm, lightdm-gtk-greeter
+Filename: pool/alfa/clover-openbox_27.01.9~alfa_all.deb
+Size: 9786
+MD5sum: dd985c6455d4d3ed4c8d266b0e2e8abe
+SHA1: aa57ebd74d145f84ac0569a8d153a908f8b50995
+SHA256: a17fcd18bdeb6a9ee387ec42b8bb1c1a12427b46b92faccc5ae5475da89317d1
+SHA512: c944ea65e1d3c200d967a6a077514a923fe8a2c193fcebe987ddcc7c848101e161ac9e52d8300394e5c6f69aa8be573812e356cd45bdfcfcb47d7d604406954e
+Description: Clover Lite OpenBox + Polybar desktop layout and dotfiles
+ Pure OpenBox with a Clover Breath theme, pre-configured LightDM login,
+ Polybar status bar, Rofi launcher, Dunst notifications, Picom, Conky, Clover
+ menu entries and daily quality of life keybindings.
+
+Package: clover-plymouth
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 272
+Depends: plymouth, initramfs-tools
+Recommends: clover-base-config
+Filename: pool/alfa/clover-plymouth_27.01.9~alfa_all.deb
+Size: 149642
+MD5sum: c1aa39c4bed634660ea949d95bd96f39
+SHA1: 39e154309580238b789b958c2a7afe5d154ddd2d
+SHA256: 010584054e3da0e1678844a01432781118ad14b99d4dd8afd73e6318cb640f1c
+SHA512: 13ce57b843d281195a555238c4fc1d9f0503887ae36130d084d94b8a932d6e93792e4a86ed7c0286a09dad6041ba8d051a2a6bf8bb64d0dfd823809c3b746e59
+Description: Clover GNU/Linux Plymouth boot theme (logo + SysVinit/runit commands)
+ Original boot splash theme for Clover GNU/Linux. Shows the Clover logo on a
+ dark Coast of Emerald background, a text-drawn progress indicator and the
+ live boot commands of the active init: SysVinit init scripts (/etc/rcS.d,
+ /etc/rc2.d -> "sysvinit: running /etc/init.d/<service> start") or runit
+ services (/etc/service -> "runit: sv status /etc/service/<service>").
+ No systemd dependency; works with SysVinit (default) and runit.
+
+Package: clover-power
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 92
+Depends: python3, power-profiles-daemon, iw, lm-sensors, pciutils, coreutils, procps, sysvinit-utils
+Filename: pool/alfa/clover-power_27.01.9~alfa_all.deb
+Size: 8430
+MD5sum: a4607ab90caa06bdd5fd1b34f65f7283
+SHA1: aeb0ec50fae71827096dc8d0c7c753810ca99989
+SHA256: 3825f2c7002daf9cc6e9a5830b44715755c633c78e7fae16db789b7dfe92c0b8
+SHA512: 84ff3f6e4c9aa22ffe715c6f90ea3ffff0d638e8145f1f18112eeb778972cc8235bab5a1d6685e1c86a4301e747b38fe6a1f740ca125b5afe52b477a061fd178
+Description: Power profiles and thermal tuning for Clover without systemd
+ Adds a SysVinit service for power-profiles-daemon and the clover-power
+ command (status, list, set balanced|power-saver|performance, thermal).
+ Adds clover-thermal: audio power save, Wi-Fi power save via iw, safe
+ MacBook fan floor on applesmc and temperature readings. Useful for
+ MacBooks, Broadcom Wi-Fi and laptops. No systemd and no systemctl.
+
+Package: clover-repo
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 28
+Depends: clover-archive-keyring, apt
+Filename: pool/alfa/clover-repo_27.01.9~alfa_all.deb
+Size: 1448
+MD5sum: b30b78e9fab967ac96003a5685af11a8
+SHA1: 4100c8bab3424dc698c2fd73008c625fff47e899
+SHA256: 86b37870074004f29d0a53dde6302f4f828f3197ca229782b550e48d3234d33b
+SHA512: 4cb4ae369854cf645e80f5d52b8bfb55d04413848942802ebe614d417b4d796426cf7cb570ea6426aa71b797f82515c5ce0fcc7b5c4f7bd1c6f0c8bf31789140
+Description: Official Clover APT repository (GitHub Pages)
+ Adds /etc/apt/sources.list.d/clover.list pointing to the signed Clover
+ repository on GitHub Pages and pins its origin above the base archives,
+ so local and rebuilt packages are installed as updates.
+
+Package: clover-rescue
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: metapackages
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 4
+Depends: gparted, testdisk, smartmontools, gddrescue, partclone, fsarchiver, memtest86+, timeshift
+Filename: pool/alfa/clover-rescue_27.01.9~alfa_all.deb
+Size: 676
+MD5sum: ac6629720c4951d4584fdf05d4c900a1
+SHA1: ca2460393c5c28eee74469887d23ee9d82a7f0e1
+SHA256: cd253cb6ef450bdd40cf85a6ff6e2a8d361b866f6851adf28a4799a775dd6771
+SHA512: 99eb3450b33a35461839a9050b5eb2c85ee4beaa1bbbaf1fa6e8ba5091496b166bcc36525208190b43f579c441c9bb0513c2341640e29f5e2d7ca56521108c35
+Description: Ferramentas de recuperacao e manutencao do Clover (metapacote)
+ GParted, TestDisk/PhotoRec, smartmontools, GNU ddrescue, partclone,
+ fsarchiver, memtest86+ e Timeshift, integrados ao clover-rescue.
+
+Package: clover-server-release
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 24
+Provides: clover-release
+Depends: clover-base-config, clover-edition (>= 26.12.27), clover-server
+Conflicts: clover-desktop-release, clover-summit-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Replaces: clover-desktop-release, clover-summit-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Filename: pool/alfa/clover-server-release_27.01.9~alfa_all.deb
+Size: 1344
+MD5sum: 466a3e13a02466b10c0603eca9f20dfe
+SHA1: 4e1d025112450234156646134a050a9f8e7ebe6f
+SHA256: 9e0b106bf02dab4ebf0df06143d981ce208e30be711188d7623c8e6512cd84c8
+SHA512: 079854d9f8cee2d4b6ed91436c63ca2f4342cb85a1cb0b2aba511f7c645939ec7b086df8c72d0898c076de918ed11dc17f1a1817f739a66d18fa5fbb6d4204bd
+Description: Clover Server release identity and packages
+ Marks the system as Clover Server, pulls the server helpers and writes the
+ identity to /etc/os-release, /usr/lib/os-release, /etc/lsb-release,
+ /etc/issue, /etc/motd, GRUB and /etc/clover-release. A Server system can
+ have a desktop after migrating its release to Desktop with clover-convert.
+ Cannot be installed with clover-summit-release.
+
+Package: clover-server
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 56
+Depends: bash, python3, openssh-server, ufw, cron, adduser
+Recommends: fail2ban, unattended-upgrades, borgbackup, tmux, htop, ncdu
+Filename: pool/alfa/clover-server_27.01.9~alfa_all.deb
+Size: 7694
+MD5sum: df1b8e9dc745e6ed1a84a440a764249a
+SHA1: 363ed2f826266a3a4247125caa1cafdc5dcb53e9
+SHA256: 1c0ebea90319616a44579330b2a48e204c9dc66b736c8ccee5de0b06a0a7e010
+SHA512: e78fb823aeeb6b9b0952e0929f82287f2bc18df70fdf48e3cc9318d407e62aaa6f97baf694cfb639c3b0158b0216f5257f7a1840e5cb1e2c059f8d19cb2ffa7f
+Description: Clover Server admin helpers (sysadmin, homelab and enterprise)
+ Command line helpers for Clover Server: clover-server with status,
+ doctor, service, ssh, firewall, user, share, homelab, enterprise check and
+ enterprise harden; clover-server-install starts the Calamares installer from
+ the live console. No desktop environment, SysVinit only, no systemd.
+
+Package: clover-snapshot
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 56
+Depends: python3, python3-gi, gir1.2-gtk-3.0, clover-base-config, rsync, squashfs-tools, xorriso, grub-pc-bin, grub-efi-amd64-bin, mtools, zstd, live-boot, live-boot-initramfs-tools, live-config, live-config-sysvinit, live-tools, user-setup, coreutils, util-linux
+Filename: pool/alfa/clover-snapshot_27.01.9~alfa_all.deb
+Size: 9176
+MD5sum: 8e418e3b838d6a2d424c2b847f780ee5
+SHA1: bc7de827fc612d691f2f6de313b81ba61d65465f
+SHA256: e689b58fec9139d77d797a4a92d6cb4af882650a69bbf6ae353affb98a322a57
+SHA512: 0792483fd03116e0c12c1f31dff7d047534977052adc717c4d3e3a58b438b8c5545539e08b69ac64035acb7d1c7ffb127169c797f48a68c313641c5977fb4aa9
+Description: Clover Snapshot: turn this Clover system into a live ISO
+ Creates a bootable hybrid BIOS/UEFI ISO from the current Clover system,
+ like MX Snapshot. It copies the installed packages, settings and optional
+ home folders, builds a zstd or xz SquashFS, adds the Clover GRUB theme and
+ menu, and writes the ISO plus a SHA256 checksum. Includes a GTK 3 window
+ and command line options for name, version, output, /home and exclusions.
+ Clover stays a solid base for building and sharing custom distros.
+
+Package: clover-sound-models
+Architecture: amd64
+Version: 27.01.9~alfa
+Priority: optional
+Section: sound
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 21428
+Recommends: clover-sound
+Filename: pool/alfa/clover-sound-models_27.01.9~alfa_amd64.deb
+Size: 9792664
+MD5sum: e1835319bf3e37bd0b2afef1c60b8a3f
+SHA1: 5a7ccfdc4ada9adb24a777d249423c9667ab9194
+SHA256: 7fbc56af249a799c0304392d02a30e8f0b6af32ad52050906f9fec9612ff230a
+SHA512: 9beef7fa4a5453834ca9f340f74e53664604fb80c155864585f57385017da805531941d854f4f71f2ad510fa8303f006d4b25b99426a2f8d9801d762bc120602
+Description: Clover Sound native noise reduction models (DFN3 and DPDFNet)
+ LADSPA plugins built from biglinux/speech-enhancement-native for the
+ Clover Sound microphone and sound output noise reduction. Includes
+ DeepFilterNet3 (libdfn3_ladspa.so), DPDFNet (libdpdfnet_native.so) and
+ the BigLinux look-ahead limiter (liblimiter_ladspa.so). Upstream code is
+ Apache-2.0/MIT; model notices are in /usr/share/doc/clover-sound-models.
+
+Package: clover-sound
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: sound
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 184
+Depends: clover-ui, clover-sound-models, python3, python3-gi, gir1.2-gtk-3.0, pipewire, pipewire-bin, wireplumber, pipewire-pulse
+Recommends: pulseaudio-utils, alsa-utils, rtkit, libpipewire-0.3-modules
+Filename: pool/alfa/clover-sound_27.01.9~alfa_all.deb
+Size: 55070
+MD5sum: 42e079caca0cfe338ad5de1905f184ab
+SHA1: 52c716e08b05cadc1f935c7525f497b3fbc63c00
+SHA256: 172bc173892890967c13915bdcacc3ff525f91218641b3b66373f90d1aff6ac7
+SHA512: 49e15e413367f07405c8c68bbfc336a348933bcd524f4c5818cf5a5b0f67446a0b5f7d1928948853ae2367caddcffed107cda892d161a090c43326d622eca9a3
+Description: Clover Sound (GTK 3 audio control center, no systemd)
+ Native GTK 3 + Clover-UI sound center adapted from the ideas of BigLinux
+ BigSound without BigLinux components. Controls outputs, microphones and
+ per-program volume/mute through PipeWire/WirePlumber (wpctl), with pactl and
+ amixer fallbacks. Includes sound modes, saved profiles, a 6-band PipeWire
+ filter-chain equalizer sink, microphone and sound-output noise reduction
+ with native DeepFilterNet3 and DPDFNet models, a voice gate, diagnostics and
+ a command line. It never calls systemctl and works on SysVinit, runit and
+ any other init.
+
+Package: clover-summit-lite-release
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 24
+Provides: clover-release
+Depends: clover-base-config, clover-edition (>= 26.12.27), clover-trinity, clover-openbox, clover-dotfiles, libreoffice-writer (>= 4:26~), libreoffice-calc (>= 4:26~), libreoffice-impress (>= 4:26~), libreoffice-draw (>= 4:26~), libreoffice-gtk3 (>= 4:26~), libreoffice-l10n-pt-br, fonts-crosextra-carlito, fonts-crosextra-caladea, fonts-liberation
+Conflicts: clover-desktop-release, clover-summit-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release
+Replaces: clover-desktop-release, clover-summit-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release
+Filename: pool/alfa/clover-summit-lite-release_27.01.9~alfa_all.deb
+Size: 1266
+MD5sum: 2f7ba1a714768762947a43b696903aac
+SHA1: 81800d213283cecdb2dbffd3b3c6e1a04e32e7bc
+SHA256: 3167098675569db9165f7331f3a27217b09c9f006d64b83ae416101a7759fc7b
+SHA512: 88df7c052469b10edb6f1269ed83a1cebc1419a8ffca1421fb5cdf595cd2e99775bc824239145e1a2a75e81dc48432de88477628fc61aa37abcea8d89c29aee4
+Description: Clover Summit Lite release identity and packages
+ Marks the system as Clover Summit Lite (LTS) with both Trinity Desktop and OpenBox
+ available offline, and writes the identity to /etc/os-release,
+ /usr/lib/os-release, /etc/lsb-release, /etc/issue, /etc/motd, GRUB and
+ /etc/clover-release.
+
+Package: clover-summit-openbox-release
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 24
+Provides: clover-release
+Depends: clover-base-config, clover-edition (>= 26.12.27), clover-openbox, clover-dotfiles, libreoffice-writer (>= 4:26~), libreoffice-calc (>= 4:26~), libreoffice-impress (>= 4:26~), libreoffice-draw (>= 4:26~), libreoffice-gtk3 (>= 4:26~), libreoffice-l10n-pt-br, fonts-crosextra-carlito, fonts-crosextra-caladea, fonts-liberation
+Conflicts: clover-desktop-release, clover-summit-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-lite-release, clover-summit-lite-release
+Replaces: clover-desktop-release, clover-summit-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-lite-release, clover-summit-lite-release
+Filename: pool/alfa/clover-summit-openbox-release_27.01.9~alfa_all.deb
+Size: 1282
+MD5sum: 9c7ae701c19d1829b543d9428d8a1538
+SHA1: 9d4f5bcbed5f14063e6077f0bb0e52b3a4b9485d
+SHA256: f55cdbf1461bfaa9125f5748c3992d19a64c6bfca4f2574a46087447d035ae78
+SHA512: 1840c3e38c1e389d96a55efe6f1e8ec92a8e82955cb60a050c65f61451267e1bff350fce1df085e8d0d0400a49fdc81919ddbd251cafd4571fc9919252fe28c3
+Description: Clover Summit Lite OpenBox release identity
+ Marks the system as Clover Summit Lite OpenBox (LTS), pulls pure OpenBox with
+ Polybar and LibreOffice Fresh, and writes the identity to /etc/os-release,
+ /usr/lib/os-release, /etc/lsb-release, /etc/issue, /etc/motd, GRUB and
+ /etc/clover-release.
+
+Package: clover-summit-release
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 24
+Provides: clover-release
+Depends: clover-base-config, clover-edition (>= 26.12.27), clover-desktop, libreoffice-writer (>= 4:26~), libreoffice-calc (>= 4:26~), libreoffice-impress (>= 4:26~), libreoffice-draw (>= 4:26~), libreoffice-gtk3 (>= 4:26~), libreoffice-l10n-pt-br, fonts-crosextra-carlito, fonts-crosextra-caladea, fonts-liberation
+Conflicts: clover-desktop-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Replaces: clover-desktop-release, clover-server-release, clover-trinity-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Filename: pool/alfa/clover-summit-release_27.01.9~alfa_all.deb
+Size: 1310
+MD5sum: ca2e36b445658f49cf7b7abd7acb0586
+SHA1: f66649fcc7835c5aa544b811a023df919d92db7f
+SHA256: e6b0c75e7dcc6977b1d514132d93297f640387286cd4af327a6c6809b73fda8e
+SHA512: cd1193a1771cbd2eea4548569524f1568d7723f0cd0e3fe8541d2205612a31627228e16b4127d770ffabd9c94cd1766826f1a80a7f0df50bb5d57296cb740dfb
+Description: Clover Summit release identity and packages
+ Marks the system as Clover Summit (LTS), pulls the desktop package set and
+ LibreOffice Fresh, and writes the identity to /etc/os-release,
+ /usr/lib/os-release, /etc/lsb-release, /etc/issue, /etc/motd, GRUB and
+ /etc/clover-release. Cannot be installed with clover-desktop-release or
+ clover-server-release.
+
+Package: clover-summit-trinity-release
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 24
+Provides: clover-release
+Depends: clover-base-config, clover-edition (>= 26.12.27), clover-trinity, clover-dotfiles, libreoffice-writer (>= 4:26~), libreoffice-calc (>= 4:26~), libreoffice-impress (>= 4:26~), libreoffice-draw (>= 4:26~), libreoffice-gtk3 (>= 4:26~), libreoffice-l10n-pt-br, fonts-crosextra-carlito, fonts-crosextra-caladea, fonts-liberation
+Conflicts: clover-desktop-release, clover-summit-release, clover-server-release, clover-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Replaces: clover-desktop-release, clover-summit-release, clover-server-release, clover-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Filename: pool/alfa/clover-summit-trinity-release_27.01.9~alfa_all.deb
+Size: 1268
+MD5sum: a11bb99ea559475387762b6e8c5aab86
+SHA1: 27c4263d9861a7f85325067b317c68fe0400ccde
+SHA256: 2010f1e0f07cbf8038b7c6f6a3910dfe883abd1fee84333006983cae0ae22638
+SHA512: f6bcfd6b50ec6d4e3a6d5a27b40b302f502aa26749a26519fc9d1f76ae99df31ce803ee6f46617a1617f3fe57757520c1ad654b460b392ccd2d38d6964539d77
+Description: Clover Summit Lite Trinity release identity
+ Marks the system as Clover Summit Lite Trinity (LTS), pulls the Trinity
+ desktop and LibreOffice Fresh, and writes the identity to /etc/os-release,
+ /usr/lib/os-release, /etc/lsb-release, /etc/issue, /etc/motd, GRUB and
+ /etc/clover-release.
+
+Package: clover-themes
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: desktop
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 180
+Depends: clover-ui, clover-magic, python3, python3-gi, gir1.2-gtk-3.0, librsvg2-common
+Recommends: qdbus6, plasma-workspace, breeze-icon-theme
+Filename: pool/alfa/clover-themes_27.01.9~alfa_all.deb
+Size: 84656
+MD5sum: 87b49d01c645e852fd5a2119de4ea169
+SHA1: b6eab97a29d1f6bf2f34924b11dc0c7df34bb380
+SHA256: fb9dc91825ad369d2c7546f2377a920a99073fd4797e96e405b2a928b052216e
+SHA512: ac0c555d341ae5629e2164716527cd40b2f32b0975e9d3e1afbc8074a8985140c524beca187c39460aaf6268116b828d70e050c8b598c690fdae071d8e1ad5bf
+Description: Clover Themes (GTK 3 themes, layouts and wallpapers for Plasma 6 and TDE)
+ Native GTK 3 + Clover-UI theme center adapted from the ideas of BigLinux
+ Themes GUI, without BigLinux components. Applies Clover Light, Clover Dark,
+ Breeze and Breeze Dark through clover-look to KDE Plasma 6, Trinity Desktop,
+ OpenBox and GTK 2/3/4 apps. Includes Clover desktop layouts (panel height,
+ visibility, floating style; layouts change only the panel and never the theme
+ or wallpaper), Clover wallpaper selection and previews. It never re-applies
+ settings after the user changes them by hand; settings change only when the
+ user clicks Apply.
+ Works on SysVinit, runit and any other init; it never calls systemctl.
+
+Package: clover-trinity-release
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 24
+Provides: clover-release
+Depends: clover-base-config, clover-edition (>= 26.12.27), clover-trinity, clover-dotfiles
+Conflicts: clover-desktop-release, clover-summit-release, clover-server-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Replaces: clover-desktop-release, clover-summit-release, clover-server-release, clover-summit-trinity-release, clover-openbox-release, clover-summit-openbox-release, clover-lite-release, clover-summit-lite-release
+Filename: pool/alfa/clover-trinity-release_27.01.9~alfa_all.deb
+Size: 1066
+MD5sum: f4ff80da8f9034c99923f9dfdb16c8d2
+SHA1: cecea66999439607d81880524d6749ca1b13b0eb
+SHA256: f5e4354c859e06ceb68834eb914ee18c4488d9559a3a946e60f680704dec049a
+SHA512: 0efa9c4f9b9c45550056140e38a674602eaf3e03c0de2765ffbfdf079d9cc1ecaba1011ab7db5d6b6a39cddc984a1742bc11216b6a59b2fb6b32c22c6d2026e1
+Description: Clover Lite Trinity release identity
+ Marks the system as Clover Lite Trinity (Lite), pulls the Trinity desktop and
+ writes the identity to /etc/os-release, /usr/lib/os-release, /etc/lsb-release,
+ /etc/issue, /etc/motd, GRUB and /etc/clover-release.
+
+Package: clover-trinity
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: metapackages
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 1740
+Depends: clover-base-config, clover-ui, clover-magic, clover-sound, clover-themes, clover-dotfiles, clover-conky, tdebase-trinity, tdeutils-trinity, tdegraphics-trinity, tdemultimedia-trinity, tdeartwork-trinity, tde-i18n-ptbr-trinity, tdm-trinity, network-manager-gnome, blueman, pavucontrol, brightnessctl, breeze-icon-theme, breeze-cursor-theme, gtk2-engines-murrine, gtk2-engines-pixbuf, xdg-desktop-portal-gtk, xarchiver, picom, conky-all
+Filename: pool/alfa/clover-trinity_27.01.9~alfa_all.deb
+Size: 1323712
+MD5sum: fbd29d17f5d4f522f635efd7d18b71c2
+SHA1: 61add6fd79a97d7a9ae290210ea46dab207fe6fe
+SHA256: f47e4f5d49762860a4639a88a71497d8817dab1f1d777a8c22fef1b34536937f
+SHA512: 947ff9f67f10a804e276c664aa145975d7b1c2afdf7f1d70e121f5a197eeb3ffea49559d4dead64791f70c91e1ff23b19ee107df42766955eead9ba5d8fc7d2b
+Description: Clover Lite Trinity desktop layout and dotfiles
+ Trinity Desktop Environment (TDE) with the Clover Breath color scheme and
+ window style, TDM (Trinity Display Manager) as the login screen,
+ trinity-clover-logo as the TDE menu and About Trinity logo, clover-wave as
+ the default wallpaper, Clover menu entries, Picom, Conky and daily quality
+ of life defaults.
+
+Package: clover-ui
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 52
+Depends: python3, python3-gi, gir1.2-gtk-3.0, librsvg2-common
+Filename: pool/alfa/clover-ui_27.01.9~alfa_all.deb
+Size: 8314
+MD5sum: bbd0c36d3523362dc7b0df83f20ba358
+SHA1: edac37d17cf51d56e1bfc3e213a66d385baf1959
+SHA256: f4da628df9c2a4ff6c63eb1f945fab4976248d4e4e72ec07ffac1088192227cb
+SHA512: f8e0435f399418873aa84b34c4047d0ee41c26e328cc02f40705a5da3dea3c05609d2fa38b0100f1e9173cb9e75d9d36539cc8bc333a1a21530e4c9fad625f5a
+Description: Shared UI tokens, icon resolver, metrics guards and edition profile
+ Small shared module used by the Clover GTK 3 tools (central-clover,
+ clover-doctor-gui, clover-rescue and yogurt-gui). It keeps one deterministic
+ icon resolver (active theme icon, then a bundled Clover icon, then one clean
+ fallback), shared design tokens (spacing, card/sidebar sizes, line limits),
+ guarded read-only system metrics (memory, disk, kernel, init) with an
+ explicit fallback instead of "?", and edition profile detection
+ (desktop, Summit LTS, Server, netinstall) from /etc/clover-release,
+ /etc/os-release or /etc/clover/edition. No custom GTK CSS is used.
+
+Package: clover-vscode
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: devel
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 36
+Depends: apt, ca-certificates
+Filename: pool/alfa/clover-vscode_27.01.9~alfa_all.deb
+Size: 2060
+MD5sum: 9a36f7d79522aca559dad1d25c69f95b
+SHA1: 393bb0ea4ca88ba9a289f97c44d4687cbad51b1d
+SHA256: 69f99df6b32822cfa97e2f37feaaf5cff3f52f4615fef1ae46bbdce1a4afcbfd
+SHA512: e14fd6df0bff09f3c6be9f8fd4184b6816d0689f84d1ee6075ad39ec1481dc69e5cdfc6cdee7f2f2cfc9730564249ea6d6fbdb1c5c757e5c2d80d309c46eb1bd
+Description: Repositorio oficial do Visual Studio Code para o Clover
+ Adiciona a chave da Microsoft e a fonte APT assinada (deb822) do Visual
+ Studio Code em /etc/apt/sources.list.d/vscode.sources, com Signed-By em
+ /usr/share/keyrings/microsoft.gpg, e atualiza as listas do APT. Depois,
+ instale o editor com: sudo apt install code (ou pela Sucuri, acao
+ VS Code). O proprio APT cuida das atualizacoes, sem snap e sem baixar
+ instaladores soltos. O repositorio do Clover nao hospeda o .deb do editor:
+ o APT baixa direto do repositorio oficial da Microsoft.
+
+Package: clover-vscodium
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: devel
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 36
+Depends: apt, ca-certificates
+Filename: pool/alfa/clover-vscodium_27.01.9~alfa_all.deb
+Size: 1788
+MD5sum: 3422f6a5e16355be2470ad33da9e4ab7
+SHA1: df0e45a003ea931547e66cb5469895ad4abc19a1
+SHA256: 85a9d659f83bb05ee700e9943ac4ba207f7978b30e4eeffa566afccb69dcc47a
+SHA512: 4dd721affa27c11aecbca1fb70d215b8852d30c647dc436711e7e1ebaf60d2feec017a6f1ae849310f85599d43918bd6b467f9e42392be402fc7880e1d2be1c3
+Description: Repositorio oficial do VSCodium para o Clover
+ Adiciona a chave do VSCodium e a fonte APT assinada (deb822) do VSCodium
+ em /etc/apt/sources.list.d/vscodium.sources, com Signed-By em
+ /usr/share/keyrings/vscodium.gpg, e atualiza as listas do APT. Depois,
+ instale o editor com: sudo apt install codium (ou pela Sucuri, acao
+ VSCodium). O VSCodium e um VS Code livre, sem telemetria da Microsoft, e as
+ atualizacoes vem pelo APT. O repositorio do Clover nao hospeda o .deb do
+ editor: o APT baixa direto do repositorio oficial do VSCodium.
+
+Package: yogurt
+Architecture: all
+Version: 27.01.9~alfa
+Priority: optional
+Section: admin
+Maintainer: Clover GNU/Linux <clover@localhost>
+Installed-Size: 992
+Depends: clover-ui, python3, python3-gi, gir1.2-gtk-3.0, apt, dpkg, bash, ca-certificates, tar, gzip, xz-utils, unzip, bzip2
+Recommends: clover-magic, pkexec, flatpak
+Filename: pool/alfa/yogurt_27.01.9~alfa_all.deb
+Size: 716392
+MD5sum: 03a04cd043ca36bb96327fe287c14f47
+SHA1: b9ea8f29cd327c6acf5bb5a4a615909a573a1fe6
+SHA256: a29df253d86c63df34a3244229f645c45161170fe4f7a8ca0ff2e11fdb4e851e
+SHA512: 6abf2ea2090f0b876cfa1e0ab45d5e79a51d9f49769dc1b52cdc22702ed2afb4315f05b96a753bfa9c8fdaf67bd83d9490d41190ce5be2b1d9bd63b45a4d84b7
+Description: Yogurt unified package manager (APT, Flatpak, Homebrew, AM) and .deb builder
+ Yogurt gives Clover GNU/Linux one interface for four package sources:
+ APT/dpkg, Flatpak, Homebrew/Linuxbrew and AM AppImages. The CLI 'yogurt'
+ searches, inspects, installs, removes, updates and upgrades packages across
+ all sources (with source prefixes such as apt:, flatpak:, brew: and am:).
+ It also turns compatible GitHub/GitLab releases with Linux binaries into
+ .deb packages that apt and yogurt can install (yogurt build / yogurt install URL).
+ The graphical tool 'yogurt-gui' (Python 3 + GTK 3, native theme) offers
+ tabs (Explore, Installed, Sources, GitHub/GitLab), a sidebar with categories
+ and grouped backends (APT, Flatpak, Homebrew, AM), grid and list views, app
+ icons, package details, install/remove/update/upgrade/clean actions, a
+ GitHub/GitLab URL installer and clover-magic-cmd terminal integration.
+
