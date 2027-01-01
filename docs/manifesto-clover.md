@@ -1,74 +1,67 @@
 # Manifesto Clover
 
-O Clover é uma distribuição comunitária baseada no Devuan. Queremos que seja
-confiável para trabalho e uso diário, acolhedora para quem está começando e
-flexível para quem sabe exatamente o que precisa. Este manifesto expressa
-princípios para decisões e contribuições; não é uma promessa de que todo
-recurso já esteja implementado.
+Vamos tirar a pose: Clover é uma distro feita por um programador que está
+falido, teimoso e aparentemente incapaz de deixar o `systemd` em paz, junto
+com um cara que quer vender hardware recondicionado. Não é uma revolução,
+não vai salvar o Linux e com certeza não vai pagar as contas de ninguém.
+Depois de dias mexendo nisso sem esperar retorno nenhum, essa porra ainda é
+só uma tentativa de fazer uma distro útil para máquinas que ainda têm lenha
+para queimar. Não temos dinheiro, equipe ou juízo de empresa grande.
 
-## Princípios
+## O que a gente tenta fazer
 
-1. **O usuário vem primeiro.** Decisões devem partir de necessidades reais:
-   instalar, aprender, trabalhar, criar, administrar e recuperar o sistema.
-   Facilidade não deve tirar controle de quem deseja aprofundar-se.
-2. **Todo nível de experiência merece respeito.** Iniciantes precisam de
-   caminhos claros e explicações sem condescendência; usuários intermediários
-   precisam de ferramentas previsíveis; pessoas avançadas precisam de acesso
-   transparente às escolhas e aos detalhes.
-3. **Liberdade de software importa.** Preferimos software livre, formatos
-   abertos e fontes verificáveis. Componentes não livres necessários a alguns
-   hardwares devem ser identificados e não confundidos com software livre.
-   Escolhas de terceiros não devem ser escondidas nem impostas sem necessidade.
-4. **Estabilidade também é um recurso.** O Clover acompanha o Devuan estável,
-   atualmente Excalibur, e só avaliará uma nova base Devuan após lançamento e
-   validação. Não será rolling release. Atualizações devem ser assinadas,
-   previsíveis e testadas na medida permitida pelos recursos do projeto.
-5. **Compatibilidade preserva o trabalho das pessoas.** Buscamos aderir a
-   POSIX e às interfaces Unix quando forem adequadas. Extensões específicas
-   de Linux ou Devuan são válidas quando necessárias, mas devem ser
-   identificadas, documentadas e não apresentadas como portáveis.
-6. **Ferramentas devem ser compreensíveis e combináveis.** Preferimos
-   componentes com responsabilidades claras, interfaces estáveis e
-   comportamento observável. Automação deve ajudar sem esconder comandos,
-   mudanças ou consequências importantes.
-7. **Personalização sem obrigação de complexidade.** Camadas configuráveis,
-   escolhas explícitas e documentação avançada podem oferecer a flexibilidade
-   admirada em Arch e Gentoo. Usar o Clover não deve exigir compilação local,
-   manutenção manual constante ou abandonar uma base estável.
-8. **Eficiência amplia acesso.** O sistema deve evitar consumo desnecessário
-   de memória, armazenamento, rede e energia, inclusive em computadores
-   modestos. Desempenho não justifica sacrificar segurança ou confiabilidade.
-9. **Segurança é responsabilidade contínua.** Repositórios assinados,
-   permissões cuidadosas, atualizações compreensíveis e divulgação responsável
-   de vulnerabilidades fazem parte da manutenção — sem alegar segurança
-   absoluta.
-10. **A comunidade é universal.** Ninguém deve ser excluído por origem,
-    nacionalidade, idioma, raça, gênero, orientação, deficiência, religião,
-    idade, renda, experiência ou qualquer outra condição pessoal. Acessibilidade
-    e tradução são parte do produto, não favores.
-11. **Mérito é contribuição, não identidade.** Propostas e responsabilidades
-    devem considerar competência demonstrada, qualidade, cooperação,
-    confiabilidade e impacto para usuários. Mérito não autoriza assédio,
-    discriminação ou barreiras arbitrárias de entrada.
-12. **Poder vem acompanhado de responsabilidade.** Float (`floatingskies`),
-    fundador e BDFL do Clover, tem a decisão final sobre direção técnica e de
-    produto. Deve explicar decisões relevantes, ouvir a comunidade e aceitar
-    revisão factual. A função não dá imunidade ao Código de Conduta nem
-    transforma discordância respeitosa em falta de lealdade.
-13. **Manutenção é trabalho de primeira classe.** Correções, testes,
-    documentação, tradução, acessibilidade, revisão e suporte são contribuições
-    tão importantes quanto novos recursos. Preferimos mudanças pequenas,
-    sustentáveis e verificáveis a promessas difíceis de manter.
-14. **Aprendemos sem perder a memória.** O Clover respeita a história do Unix,
-    do Linux, do Devuan e do software livre, ao mesmo tempo que responde às
-    necessidades atuais. Compatibilidade e inovação devem ser avaliadas com
-    cuidado, transparência e benefício concreto.
+1. **Fazer o computador funcionar.** Instalar, iniciar, trabalhar e navegar
+   sem precisar sacrificar uma tarde inteira a um ritual de terminal. Se
+   quebrar, tentar explicar o que aconteceu em vez de chamar isso de
+   "experiência de aprendizado".
+2. **Deixar o usuário mandar.** O Clover usa Devuan e não vem com `systemd`.
+   É uma escolha teimosa, sim. Se você não liga para isso, ótimo, pode usar
+   outra distro e viver em paz.
+3. **Aproveitar hardware usado.** Computador velho não vira lixo só porque
+   alguém decidiu que o modelo novo é mais brilhante. Queremos que máquinas
+   recondicionadas continuem úteis. Também existe um interesse comercial em
+   vender algumas delas, então não vamos bancar os santos: hardware também
+   paga conta, pelo menos na teoria.
+4. **Não vender fumaça.** Clover não é rolling release, não é indestrutível
+   e não tem uma equipe secreta corrigindo tudo enquanto a gente dorme.
+   A base acompanha o Devuan estável, e o que não foi testado continua sendo
+   uma aposta, não uma promessa.
+5. **Preferir software livre e falar claro.** Quando houver componente
+   proprietário ou firmware necessário, vamos dizer. Esconder isso para
+   deixar a página mais bonita seria uma bela palhaçada.
+6. **Manter as coisas compreensíveis.** Ferramentas devem fazer o que dizem,
+   mostrar mudanças importantes e deixar algum rastro quando dão errado.
+   Automação é útil; magia opaca é só um jeito sofisticado de descobrir
+   depois que alguma coisa quebrou.
+7. **Não exigir doutorado para usar a distro.** Quem gosta de mexer pode
+   mexer. Quem só quer abrir o navegador não deveria ter de compilar metade
+   do sistema ou decorar um grimório de comandos.
+8. **Cuidar de máquinas modestas.** Memória, armazenamento, rede e bateria
+   não são infinitos, apesar de alguns programas agirem como se fossem.
+   Tentar economizar recursos não é desculpa para abandonar segurança ou
+   estabilidade.
+9. **Aceitar que manutenção é trabalho.** Testes, documentação, correções,
+   tradução e suporte contam. Recurso novo dá print bonito, mas não conserta
+   sozinho a porcaria que já está quebrada.
+10. **Tratar pessoas como gente.** Pode xingar o bug, o init, o build e até
+    o código escrito às três da manhã. Não use isso como desculpa para
+    assediar, discriminar ou humilhar quem está tentando ajudar. Já existe
+    sofrimento suficiente neste repositório.
+11. **Ser honesto sobre quem decide.** Float (`floatingskies`) é o fundador
+    e BDFL, então tem a palavra final sobre a direção do Clover. Isso não
+    transforma opinião em fato nem dá passe livre para fazer besteira sem
+    ouvir ninguém.
+12. **Fazer o que dá, sem fingir que dá para tudo.** Este projeto é pequeno,
+    os recursos são limitados e o mantenedor principal não está recebendo
+    salário por cada noite perdida. Vamos priorizar o que ajuda usuários e
+    que alguém consegue manter depois.
 
-## Como usar este manifesto
+## Se quiser contribuir
 
-Ao propor uma mudança, explique o problema que resolve, quem será beneficiado,
-quais são os custos de manutenção e como verificar o resultado. Em caso de
-conflito entre princípios, documente o compromisso escolhido e seus motivos.
+Explique o problema, diga como reproduzir e, se puder, ajude a testar a
+correção. Não precisa escrever um manifesto para cada bug. E se algo estiver
+uma merda, pode dizer que está uma merda, de preferência explicando onde e
+como melhorar.
 
 Leia também o [Código de Conduta](../CODE_OF_CONDUCT.md) e o
 [guia de contribuição](contribuindo.md).
